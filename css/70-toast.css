@@ -1,11 +1,49 @@
-/* Toast notifikasi */
-.toast-container { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
-.toast {
-  background: var(--bg-elevated); border: 1px solid var(--border-light); color: var(--text-main);
-  padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.45); animation: slideUp 0.2s ease;
+/* ==========================================================================
+   70-toast.css — Toast notifikasi (js/03-utils.js: showToast(msg, type))
+   Tipe yang dipakai JS: success (default), warn, error. Kelas lain = netral.
+   Hanya token dari 00-base.css (tanpa hex baru). JS menyetel opacity/transform
+   inline saat menutup (transisi 0.2s), jadi jangan beri transition pada .toast.
+   Catatan: 90-overrides.css masih menimpa .toast-container (max-width) —
+   nilai di sini disamakan; dilebur di langkah 11. role="status"/aria-live
+   untuk #toastContainer butuh index.html → langkah 12.
+   ========================================================================== */
+
+.toast-container {
+  position: fixed; z-index: 100;
+  bottom: max(var(--sp-4), env(safe-area-inset-bottom, 0px));
+  right: max(var(--sp-4), env(safe-area-inset-right, 0px));
+  max-width: min(92vw, 380px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2);
+  pointer-events: none;
 }
-.toast.success { border-left: 4px solid var(--green); }
-.toast.warn { border-left: 4px solid var(--amber); }
-.toast.error { border-left: 4px solid var(--red); }
+
+.toast {
+  display: flex; align-items: flex-start; gap: var(--sp-3);
+  background: var(--bg-elevated); border: 1px solid var(--border-light);
+  color: var(--text-main);
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg);
+  font-size: 13px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere;
+  box-shadow: var(--shadow-md);
+  animation: slideUp 0.2s var(--ease);
+}
+
+/* Status: bar kiri (inset, tidak menggeser isi) + ikon bulat kecil */
+.toast.success, .toast.warn, .toast.error { padding-left: var(--sp-3); }
+.toast.success::before, .toast.warn::before, .toast.error::before {
+  flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px;
+  display: grid; place-items: center; border-radius: 50%;
+  font-size: 11px; font-weight: 800; line-height: 1;
+}
+.toast.success { box-shadow: inset 3px 0 0 var(--green), var(--shadow-md); }
+.toast.success::before { content: "✓"; background: var(--green-bg); color: var(--green-text); }
+.toast.warn { box-shadow: inset 3px 0 0 var(--amber), var(--shadow-md); }
+.toast.warn::before { content: "!"; background: var(--amber-bg); color: var(--amber-text); }
+.toast.error { box-shadow: inset 3px 0 0 var(--red), var(--shadow-md); }
+.toast.error::before { content: "✕"; background: var(--red-bg); color: var(--red-text); }
+
 @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Ponsel: toast memenuhi lebar aman agar teks panjang tidak terlalu sempit */
+@media (max-width: 700px) {
+  .toast-container { left: max(var(--sp-3), env(safe-area-inset-left, 0px)); right: max(var(--sp-3), env(safe-area-inset-right, 0px)); max-width: none; align-items: stretch; }
+}
