@@ -4,7 +4,7 @@ function renderBacksoundPads() {
   grid.innerHTML = '';
 
   if (bgOrder.length === 0) {
-    grid.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:var(--text-muted); padding:6px 2px;">Belum ada lagu pengiring. Klik <b>+ Tambah Pengiring</b> atau tekan ikon 🎹 pada lagu di Rundown untuk menyematkan lagu pengiring naik panggung.</div>`;
+    grid.innerHTML = `<div class="empty-note empty-note-sm">Belum ada lagu pengiring. Klik <b>+ Tambah Pengiring</b> atau tekan ikon 🎹 pada lagu di Rundown untuk menyematkan lagu pengiring naik panggung.</div>`;
     updateBgButtons();
     return;
   }

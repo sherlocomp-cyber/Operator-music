@@ -96,6 +96,8 @@ def run(browser, name, url, wav):
                alert: !!document.querySelector('.toast.error[role="alert"]') };
     }''')
     check('semua modal punya role=dialog, judul, tombol Tutup berlabel', a11y['n'] >= 8 and not a11y['bad'], str(a11y['bad']))
+    lbl = pg.evaluate('''() => [...document.querySelectorAll('.cue-card .btn-icon')].filter(b => !b.getAttribute('aria-label')).length''')
+    check('tombol ikon kartu cue punya aria-label', pg.locator('.cue-card .btn-icon').count() >= 4 and lbl == 0, str(lbl))
     check('toast: aria-live + galat role=alert', a11y['live'] == 'polite' and a11y['alert'])
 
     check('tanpa error JS', not errs, str(errs[:3]))

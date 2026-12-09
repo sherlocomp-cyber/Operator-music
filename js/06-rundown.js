@@ -20,7 +20,7 @@ function renderCueList() {
   if (mainOrder.length === 0) {
     cueListEl.innerHTML = `
       <div class="empty-state">
-        <div style="font-size:38px; margin-bottom:10px;">🎶</div>
+        <div class="empty-ico">🎶</div>
         <h3>Siap Mengatur Acara Anda</h3>
         <p>Tarik & lepaskan file <b>MP3, MP4, WAV, atau file .ZIP hasil download Google Drive</b> ke sini, atau tambahkan <b>Link YouTube</b> dari guru.</p>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
@@ -34,7 +34,7 @@ function renderCueList() {
   }
 
   if (filteredIds.length === 0) {
-    cueListEl.innerHTML = `<div style="text-align:center; padding:36px; color:var(--text-muted); font-size:13px;">Tidak ada lagu di kategori/pencarian ini.</div>`;
+    cueListEl.innerHTML = `<div class="empty-note">Tidak ada lagu di kategori/pencarian ini.</div>`;
     updateUpNext();
     return;
   }
@@ -82,13 +82,13 @@ function renderCueList() {
       </div>
 
       <div class="cue-actions">
-        ${!isYT ? `<button class="btn-icon btn-pin ${c.inBacksound ? 'btn-pin-active' : ''}" title="${c.inBacksound ? 'Tersemat di Lagu Pengiring' : 'Jadikan Lagu Pengiring Naik Panggung'}">🎹</button>` : ''}
+        ${!isYT ? `<button class="btn-icon btn-pin ${c.inBacksound ? 'btn-pin-active' : ''}" aria-label="Lagu pengiring naik panggung" aria-pressed="${c.inBacksound ? 'true' : 'false'}" title="${c.inBacksound ? 'Tersemat di Lagu Pengiring' : 'Jadikan Lagu Pengiring Naik Panggung'}">🎹</button>` : ''}
         <button class="btn-play-row">${isCurrentlyPlaying ? '❚❚ PAUSE' : '▶ PLAY'}</button>
         ${!isLocked ? `
-          <button class="btn-icon btn-up" title="Naik" ${realIdx === 0 ? 'disabled' : ''}>▲</button>
-          <button class="btn-icon btn-down" title="Turun" ${realIdx === mainOrder.length - 1 ? 'disabled' : ''}>▼</button>
-          <button class="btn-icon btn-edit" title="Edit">✏️</button>
-          <button class="btn-icon btn-del" title="Hapus">✕</button>
+          <button class="btn-icon btn-up" aria-label="Naikkan urutan" title="Naik" ${realIdx === 0 ? 'disabled' : ''}>▲</button>
+          <button class="btn-icon btn-down" aria-label="Turunkan urutan" title="Turun" ${realIdx === mainOrder.length - 1 ? 'disabled' : ''}>▼</button>
+          <button class="btn-icon btn-edit" aria-label="Edit detail lagu" title="Edit">✏️</button>
+          <button class="btn-icon btn-del" aria-label="Hapus lagu dari rundown" title="Hapus">✕</button>
         ` : ''}
       </div>
     `;

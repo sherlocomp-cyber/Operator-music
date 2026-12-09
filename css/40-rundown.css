@@ -33,6 +33,11 @@
   margin-bottom: var(--sp-4); color: var(--text-muted);
 }
 .empty-state p b { color: var(--text-secondary); font-weight: 600; }
+.empty-ico { font-size: 38px; line-height: 1; margin-bottom: var(--sp-3); }
+/* Catatan kosong ringkas (filter/pencarian tanpa hasil; Deck B kosong) */
+.empty-note { text-align: center; padding: var(--sp-5) var(--sp-4); color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.empty-note b { color: var(--text-secondary); font-weight: 600; }
+.empty-note-sm { grid-column: 1 / -1; text-align: left; padding: var(--sp-1) 2px; font-size: 12px; }
 
 /* ---------- Kartu cue ---------- */
 .cue-card {
