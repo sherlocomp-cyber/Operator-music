@@ -96,6 +96,7 @@ async function removeFromBacksound(id) {
   const c = cuesMap.get(id);
   if (!c) return;
   if (activeBgId === id) { bgMedia.pause(); activeBgId = null; }
+  const pos = bgOrder.indexOf(id);
   c.inBacksound = false;
   bgOrder = bgOrder.filter(x => x !== id);
   if (!c.inMain) {
@@ -109,6 +110,20 @@ async function removeFromBacksound(id) {
   renderCueList();
   renderBacksoundPads();
   updateHeaderStats();
+  showUndoToast(`"${c.title}" dikeluarkan dari Pengiring.`, async () => {
+    c.inBacksound = true;
+    if (!cuesMap.has(id)) { // sudah terhapus dari penyimpanan: pulihkan dari blob di memori
+      c.inMain = false;
+      if (c.blob) c.objectUrl = URL.createObjectURL(c.blob);
+      cuesMap.set(id, c);
+    }
+    if (!bgOrder.includes(id)) bgOrder.splice(pos < 0 ? bgOrder.length : pos, 0, id);
+    saveOrders();
+    await saveCueMetadata(c);
+    renderCueList();
+    renderBacksoundPads();
+    updateHeaderStats();
+  });
 }
 
 function updateBgButtons() {
