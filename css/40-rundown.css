@@ -1,73 +1,170 @@
-/* Panel kiri: kartu lagu (cue-card), empty state */
+/* ==========================================================================
+   40-rundown.css — Panel kiri: daftar cue (kartu lagu), badge, empty state
+   Hanya token dari 00-base.css (tanpa hex baru). Selector & kelas lama
+   dipertahankan karena dipakai js/06-rundown.js.
+   Catatan: 90-overrides.css masih menimpa .btn-icon (32px), .btn-play-row
+   (min-width 82 / tinggi 34), .cue-title (14px) dan latar .next-cue;
+   nilai di sini sengaja disamakan agar peleburan di langkah 11 tanpa efek.
+   Status kartu: aktif = hijau (bar kiri + cincin), berikutnya = amber
+   (bar kiri), selesai = redup. Bar memakai inset box-shadow, bukan border,
+   supaya isi kartu tidak bergeser saat status berubah.
+   ========================================================================== */
+
+/* ---------- Wadah daftar ---------- */
 .cue-list-container {
-  flex: 1; overflow-y: auto; padding: 12px;
-  display: flex; flex-direction: column; gap: 8px;
+  flex: 1; overflow-y: auto;
+  padding: var(--sp-3);
+  padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: var(--sp-2);
 }
 
+/* ---------- State kosong ---------- */
 .empty-state {
-  margin: auto; text-align: center; padding: 38px 22px;
-  border: 2px dashed var(--border-light); border-radius: 16px;
+  margin: auto; text-align: center;
+  padding: var(--sp-5) var(--sp-5);
+  border: 1px dashed var(--border-light); border-radius: var(--r-xl);
   color: var(--text-muted); max-width: 440px;
 }
-.empty-state h3 { color: var(--text-main); margin-bottom: 8px; font-size: 17px; }
-.empty-state p { font-size: 13px; line-height: 1.55; margin-bottom: 18px; }
+.empty-state h3 {
+  color: var(--text-main); margin-bottom: var(--sp-2);
+  font-size: 16px; font-weight: 650; letter-spacing: -0.01em;
+}
+.empty-state p {
+  font-size: 13px; line-height: 1.6;
+  margin-bottom: var(--sp-4); color: var(--text-muted);
+}
+.empty-state p b { color: var(--text-secondary); font-weight: 600; }
 
+/* ---------- Kartu cue ---------- */
 .cue-card {
   background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 11px; padding: 10px 12px;
+  border-radius: var(--r-lg); padding: var(--sp-2) var(--sp-3);
   display: grid; grid-template-columns: auto 1fr auto;
-  align-items: center; gap: 11px; transition: 0.14s;
+  align-items: center; gap: var(--sp-3);
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease),
+              box-shadow 0.14s var(--ease), opacity 0.14s var(--ease);
 }
-.cue-card:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
-.cue-card.played-cue { opacity: 0.6; background: #0f1624; }
-.cue-card.played-cue:hover { opacity: 0.94; }
+@media (hover: hover) {
+  .cue-card:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
+}
+
+/* Selesai: redup, pulih saat disorot */
+.cue-card.played-cue { opacity: 0.6; background: var(--bg-panel); }
+.cue-card.played-cue .cue-title { color: var(--text-secondary); }
+@media (hover: hover) {
+  .cue-card.played-cue:hover { opacity: 0.94; }
+}
+
+/* Berikutnya: bar amber di kiri */
+.cue-card.next-cue:not(.active-cue) {
+  background: linear-gradient(90deg, var(--amber-bg), var(--bg-card) 60%);
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+
+/* Aktif (tayang): hijau, bar kiri + cincin halus */
 .cue-card.active-cue {
   opacity: 1; border-color: var(--green);
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(20, 29, 47, 0.96) 65%);
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+  background: linear-gradient(90deg, var(--green-bg), var(--bg-card) 65%);
+  box-shadow: inset 3px 0 0 var(--green), 0 0 0 3px var(--green-bg);
 }
-.cue-card.next-cue:not(.active-cue) { border-left: 4px solid var(--amber); }
-.cue-card.dragging { opacity: 0.35; }
-.cue-card.drop-above { box-shadow: 0 -3px 0 0 var(--accent); }
 
-.cue-left { display: flex; align-items: center; gap: 7px; }
-.drag-handle { cursor: grab; color: var(--text-muted); font-size: 15px; padding: 4px 2px; }
+.cue-card.dragging { opacity: 0.35; }
+/* Spesifisitas dinaikkan agar penanda drop tetap terlihat di kartu aktif/berikutnya */
+.cue-list-container .cue-card.drop-above { box-shadow: 0 -3px 0 0 var(--accent); }
+
+/* ---------- Kiri: pegangan geser + nomor ---------- */
+.cue-left { display: flex; align-items: center; gap: var(--sp-2); }
+.drag-handle {
+  cursor: grab; color: var(--text-muted); font-size: 16px; line-height: 1;
+  padding: var(--sp-1) 2px; transition: color 0.14s var(--ease);
+}
+.drag-handle:hover { color: var(--text-secondary); }
+.drag-handle:active { cursor: grabbing; }
 .locked .drag-handle { display: none; }
 
 .cue-num {
   background: var(--bg-app); border: 1px solid var(--border);
-  color: var(--text-secondary); font-family: monospace; font-weight: 800;
-  font-size: 12px; padding: 5px 7px; border-radius: 7px; min-width: 36px; text-align: center; cursor: pointer;
+  color: var(--text-secondary);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-weight: 700; font-size: 12px; line-height: 1.4;
+  padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm);
+  min-width: 40px; text-align: center; cursor: pointer;
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
 }
-.active-cue .cue-num { background: var(--green); color: #022c1b; border-color: var(--green); }
-.played-cue:not(.active-cue) .cue-num { background: rgba(16, 185, 129, 0.15); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+@media (hover: hover) {
+  .cue-num:hover { border-color: var(--border-strong); color: var(--text-main); }
+}
+.active-cue .cue-num { background: var(--green); color: var(--bg-app); border-color: var(--green); }
+.played-cue:not(.active-cue) .cue-num {
+  background: var(--green-bg); color: var(--green-text); border-color: var(--green-bg);
+}
 
+/* ---------- Tengah: judul, badge, meta ---------- */
 .cue-info { min-width: 0; cursor: pointer; }
-.cue-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
-.cue-title { font-weight: 700; font-size: 13.5px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cue-title-row {
+  display: flex; align-items: center; gap: 6px var(--sp-2);
+  margin-bottom: var(--sp-1); flex-wrap: wrap;
+}
+.cue-title {
+  font-weight: 600; font-size: 14px; letter-spacing: -0.005em;
+  color: var(--text-main); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; max-width: 100%;
+}
 
-.badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; text-transform: uppercase; flex-shrink: 0; }
-.badge-audio { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
-.badge-video { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
-.badge-yt { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-.badge-autonext { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-.badge-next { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
-.badge-done { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+/* Badge: warna semantik hanya untuk status; tipe file dibuat netral */
+.badge {
+  font-size: 10px; font-weight: 700; line-height: 1.4; letter-spacing: 0.04em;
+  padding: 1px 6px; border-radius: var(--r-sm); border: 1px solid transparent;
+  text-transform: uppercase; flex-shrink: 0;
+}
+.badge-audio { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border); }
+.badge-video { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); }
+.badge-yt { background: var(--red-bg); color: var(--red-text); border-color: var(--red-bg); }
+.badge-autonext { background: var(--green-bg); color: var(--green-text); border-color: var(--green-bg); }
+.badge-next { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-bg); }
+.badge-done { background: transparent; color: var(--text-muted); border-color: var(--border); }
 
-.cue-meta { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.cue-note-pill { color: #fbbf24; font-weight: 600; background: rgba(245, 158, 11, 0.1); padding: 1px 6px; border-radius: 4px; }
+.cue-meta {
+  font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; gap: 2px var(--sp-3); flex-wrap: wrap;
+}
+.cue-meta > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cue-note-pill {
+  color: var(--amber-text); font-weight: 600; background: var(--amber-bg);
+  padding: 1px 6px; border-radius: var(--r-sm);
+}
 
-.cue-actions { display: flex; align-items: center; gap: 4px; }
+/* ---------- Kanan: aksi ---------- */
+.cue-actions { display: flex; align-items: center; gap: var(--sp-1); }
+
 .btn-icon {
-  width: 29px; height: 29px; padding: 0; font-size: 12px;
-  background: var(--bg-app); border: 1px solid var(--border); color: var(--text-muted); border-radius: 7px;
+  width: 32px; height: 32px; padding: 0; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-app); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: var(--r-md);
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
 }
 .btn-icon:hover:not(:disabled) { color: var(--text-main); border-color: var(--border-light); background: var(--bg-elevated); }
-.btn-pin-active { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan); }
+.btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-pin-active,
+.btn-pin-active:hover:not(:disabled) { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan); }
 
 .btn-play-row {
-  height: 31px; padding: 0 11px; font-size: 12px;
-  background: var(--green); color: #022c1b; font-weight: 800; border-radius: 8px;
+  min-width: 82px; height: 34px; padding: 0 var(--sp-3);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+  background: var(--green); color: var(--bg-app); border-radius: var(--r-md);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.14s var(--ease), transform 0.08s var(--ease), filter 0.14s var(--ease);
 }
-.btn-play-row:hover { background: var(--green-dark); color: #fff; }
-.active-cue .btn-play-row { background: var(--amber); color: #241300; }
+.btn-play-row:hover { background: var(--green-dark); color: var(--bg-app); }
+.btn-play-row:active { transform: scale(0.97); }
+.active-cue .btn-play-row { background: var(--amber); color: var(--bg-app); }
+.active-cue .btn-play-row:hover { background: var(--amber); filter: brightness(1.08); }
+
+/* ---------- Layar sentuh: target >= 40 px ---------- */
+@media (pointer: coarse) {
+  .cue-card { padding: var(--sp-2) var(--sp-3); }
+  .cue-actions .btn-icon { width: 40px; height: 40px; font-size: 14px; }
+  .cue-actions .btn-play-row { min-height: 40px; height: 40px; }
+  .cue-num { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+}
