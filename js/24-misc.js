@@ -25,3 +25,17 @@ document.getElementById('btnCopyRundown').addEventListener('click', async () => 
   try { await navigator.clipboard.writeText(txt); showToast('Rundown disalin ke clipboard.'); }
   catch (_) { showToast('Gagal menyalin rundown.', 'error'); }
 });
+
+// peringatan menetap di Deck A selama Loop atau MC Bicara aktif
+const liveWarn = document.createElement('div');
+liveWarn.className = 'live-warn'; liveWarn.hidden = true;
+liveWarn.setAttribute('role', 'status');
+document.querySelector('.transport-grid').before(liveWarn);
+function updLiveWarn() {
+  const msg = [];
+  if ($('btnDuck').classList.contains('ducked')) msg.push('🎤 Volume masih dikecilkan untuk MC (D untuk kembali)');
+  if ($('btnLoop').classList.contains('loop-active')) msg.push('🔁 Loop aktif: titik jeda & berhenti tidak berjalan');
+  liveWarn.textContent = msg.join('\n');
+  liveWarn.hidden = !msg.length;
+}
+['btnDuck', 'btnLoop'].forEach(id => new MutationObserver(updLiveWarn).observe($(id), { attributes: true, attributeFilter: ['class'] }));
