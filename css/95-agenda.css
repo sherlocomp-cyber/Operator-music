@@ -89,6 +89,7 @@
 .ag-stat b { display: block; font-size: 17px; font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-main); }
 .ag-stat span { font-size: 11px; color: var(--text-muted); }
 .ag-toolbar { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.ag-toolbar .form-control { width: auto; } /* dropdown filter tidak melebar penuh (width:100% dari 80-modals) */
 textarea.form-control { resize: vertical; font-family: var(--font-mono); font-size: 12px; user-select: text; }
 
 /* ----- Layar sentuh ----- */

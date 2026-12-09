@@ -116,6 +116,8 @@ textarea.form-control { resize: vertical; min-height: 64px; }
   font-size: 12.5px; line-height: 1.55;
 }
 .info-box b, .info-box strong { color: var(--text-main); }
+.info-box.is-warn { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+.info-box.is-ok   { background: var(--green-bg); color: var(--green-text); border-color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
 
 /* ----- Daftar file GDrive ----- */
 .gdrive-file-list {

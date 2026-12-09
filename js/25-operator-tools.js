@@ -85,7 +85,7 @@ async function runPreflight() {
   add('wakeLock' in navigator ? 'ok' : 'warn', 'wakeLock' in navigator ? 'Layar dijaga tetap menyala saat aplikasi dipakai' : 'Browser tidak bisa menjaga layar — atur waktu layar mati ke maksimal.');
   const worst = rows.some(r => r[0] === 'err') ? 'err' : rows.some(r => r[0] === 'warn') ? 'warn' : 'ok';
   $('ckVerdict').textContent = { err: '❌ Ada yang harus diperbaiki sebelum acara', warn: '⚠️ Hampir siap — periksa catatan di bawah', ok: '✅ Siap untuk acara!' }[worst];
-  const col = { ok: '#6ee7b7', warn: '#fbbf24', err: '#fca5a5' }, ic = { ok: '✅', warn: '⚠️', err: '❌' };
+  const col = { ok: 'var(--green)', warn: 'var(--amber)', err: 'var(--red)' }, ic = { ok: '✅', warn: '⚠️', err: '❌' };
   $('ckList').innerHTML = rows.map(([l, t]) => `<div style="padding:8px 10px; border-radius:8px; background:var(--bg-app); border-left:4px solid ${col[l]}; font-size:13px;">${ic[l]} ${escapeHtml(t)}</div>`).join('');
 }
 $('btnCheck').addEventListener('click', () => { $('checkModal').classList.add('open'); runPreflight(); });

@@ -29,7 +29,7 @@ function stopBadge(c) {
 }
 function agendaPill(id) {
   const it = agenda.find(a => a.cueId === id);
-  return it ? `<span class="cue-note-pill" style="color:#67e8f9;background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}</span>` : '';
+  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}</span>` : '';
 }
 
 // --- auto-stop di titik berhenti ---

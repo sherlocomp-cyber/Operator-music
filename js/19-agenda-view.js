@@ -31,17 +31,17 @@ function renderAgenda() {
   $('agSummary').textContent = agenda.length ? `${agenda.length} segmen • ${agenda.filter(a => a.cueId && cuesMap.has(a.cueId)).length} sudah ada lagu • ${missing} perlu lagu` : '';
   $('agMeta').textContent = [agendaMeta.title, agendaMeta.date, agendaMeta.venue].filter(Boolean).join(' • ');
   const w = agendaMeta.warnings || [];
-  $('agWarn').innerHTML = w.length ? `<div class="info-box" style="border-color:rgba(245,158,11,.4); color:#fde68a; background:var(--amber-bg);">⚠️ Catatan dari AI:<br>${w.map(x => '• ' + escapeHtml(x)).join('<br>')}</div>` : '';
+  $('agWarn').innerHTML = w.length ? `<div class="info-box is-warn">⚠️ Catatan dari AI:<br>${w.map(x => '• ' + escapeHtml(x)).join('<br>')}</div>` : '';
   const st = agStats();
   const em = agendaMeta;
-  $('agEventInfo').innerHTML = !em.eventStart ? '<div class="info-box" style="border-color:rgba(245,158,11,.4); color:#fde68a; background:var(--amber-bg);">⏳ <b>Acara belum dimulai.</b> Hitungan acara dan segmen otomatis mulai saat lagu yang sudah terhubung ke segmen diputar pertama kali. Untuk uji coba suara, putar lagu yang belum terhubung, atau tekan <b>↺ Reset Waktu Acara</b> setelahnya.</div>'
-    : !em.eventEnd ? `<div class="info-box" style="border-color:rgba(16,185,129,.4); color:#6ee7b7; background:rgba(16,185,129,.1);">▶ Acara berjalan sejak <b>${hm(em.eventStart)}</b>. Memutar lagu dari segmen otomatis mencatat jam mulainya.</div>`
+  $('agEventInfo').innerHTML = !em.eventStart ? '<div class="info-box is-warn">⏳ <b>Acara belum dimulai.</b> Hitungan acara dan segmen otomatis mulai saat lagu yang sudah terhubung ke segmen diputar pertama kali. Untuk uji coba suara, putar lagu yang belum terhubung, atau tekan <b>↺ Reset Waktu Acara</b> setelahnya.</div>'
+    : !em.eventEnd ? `<div class="info-box is-ok">▶ Acara berjalan sejak <b>${hm(em.eventStart)}</b>. Memutar lagu dari segmen otomatis mencatat jam mulainya.</div>`
     : `<div class="info-box">✅ Acara selesai pukul <b>${hm(em.eventEnd)}</b> • total <b>${fmtDur((em.eventEnd - em.eventStart) / 60000)}</b>.</div>`;
   $('agStats').innerHTML = st ? `<div class="ag-stats">
     <div class="ag-stat"><b>${fmtDur(st.plan)}</b><span>Total rencana${st.range ? ' • ' + st.range : ''}</span></div>
     <div class="ag-stat"><b>${st.firstStart ? fmtDur(st.running) : '—'}</b><span>${st.endT ? 'Total acara • ' + hm(st.firstStart) + '–' + hm(st.endT) : st.firstStart ? 'Berjalan sejak ' + hm(st.firstStart) : 'Acara belum dimulai'}</span></div>
     <div class="ag-stat"><b>${fmtDur(st.remain)}</b><span>Sisa${st.firstStart && !st.endT ? ' • selesai ±' + hm(st.est) : ''}</span></div>
-    <div class="ag-stat"><b style="color:${st.delta > 2 ? '#f87171' : st.delta < -2 ? '#6ee7b7' : 'inherit'}">${st.doneCount ? (st.delta > 0 ? '+' : '') + Math.round(st.delta) + ' mnt' : '—'}</b><span>Selisih vs rencana</span></div>
+    <div class="ag-stat"><b style="color:${st.delta > 2 ? 'var(--red-text)' : st.delta < -2 ? 'var(--green-text)' : 'inherit'}">${st.doneCount ? (st.delta > 0 ? '+' : '') + Math.round(st.delta) + ' mnt' : '—'}</b><span>Selisih vs rencana</span></div>
     <div class="ag-stat"><b>${fmtDur(st.songs)}</b><span>Total durasi lagu</span></div></div>` : '';
   if (!agenda.length) { box.innerHTML = '<div class="info-box">Belum ada rundown acara. Tambah segmen manual (＋ Segmen) atau buka tab “Impor dari AI”.</div>'; return; }
   let cur = agenda.findIndex(a => a.cueId && a.cueId === currentCueId && !a.done);
@@ -60,7 +60,7 @@ function renderAgenda() {
       : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
     const label = i === cur ? (live ? 'SEKARANG' : 'BERIKUTNYA') : (live && i === nxt ? 'BERIKUTNYA' : '');
     const dur = a.actualStart && a.actualEnd ? Math.max(1, Math.round((a.actualEnd - a.actualStart) / 60000)) : null;
-    const actual = a.actualStart ? `<div style="font-size:10.5px; color:#6ee7b7; margin-top:3px;">▶ ${hm(a.actualStart)}${a.actualEnd ? ' → ' + hm(a.actualEnd) : ''}</div>` : '';
+    const actual = a.actualStart ? `<div style="font-size:10.5px; color:var(--green-text); margin-top:3px;">▶ ${hm(a.actualStart)}${a.actualEnd ? ' → ' + hm(a.actualEnd) : ''}</div>` : '';
     const seg = !a.actualStart ? `<button class="btn" data-act="start" data-n="${i}" style="padding:6px 10px;">⏱ Mulai segmen</button>` : !a.actualEnd ? `<button class="btn btn-primary" data-act="end" data-n="${i}" style="padding:6px 10px;">✔ Selesaikan</button>` : `<button class="btn" data-act="reset" data-n="${i}" style="padding:6px 10px;">↺ Ulang</button>`;
     const el = document.createElement('div');
     el.className = 'ag-item' + (i === cur ? ' now' : '') + (a.done ? ' done' : '');
