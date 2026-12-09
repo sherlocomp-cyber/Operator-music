@@ -18,10 +18,15 @@ document.querySelectorAll('.filter-pill').forEach(pill => {
 });
 
 document.getElementById('btnResetPlayed').addEventListener('click', async () => {
-  for (const id of mainOrder) { const c = cuesMap.get(id); if (c) { c.isPlayed = false; await saveCueMetadata(c); } }
-  updateHeaderStats();
-  renderCueList();
-  showToast('Status putar direset ke Belum Diputar.');
+  const played = mainOrder.map(id => cuesMap.get(id)).filter(c => c && c.isPlayed);
+  if (!played.length) return showToast('Belum ada lagu yang berstatus Selesai.', 'warn');
+  const setPlayed = async (value) => {
+    for (const c of played) { if (!cuesMap.has(c.id)) continue; c.isPlayed = value; await saveCueMetadata(c); }
+    updateHeaderStats();
+    renderCueList();
+  };
+  await setPlayed(false);
+  showUndoToast(`Status ${played.length} lagu direset.`, () => setPlayed(true));
 });
 
 document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderCueList(); });
