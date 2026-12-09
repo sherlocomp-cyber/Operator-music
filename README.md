@@ -10,7 +10,19 @@ Aplikasi operator musik panggung (dual-deck) untuk acara sekolah/madrasah. Murni
 | Mengembangkan / debug | Buka `index.html` langsung di browser (file CSS/JS dimuat terpisah) |
 | Membuat ulang file tunggal | `python3 build.py` → `dist/stagecue-pro.html` |
 
-Catatan: pustaka JSZip dimuat dari CDN (dibutuhkan hanya untuk membuka `.zip`); lagu YouTube butuh internet.
+Catatan: JSZip sudah tertanam (offline); hanya lagu YouTube yang butuh internet.
+
+## Publish (otomatis lewat GitHub Actions)
+
+| Hasil | Alamat | Workflow |
+|---|---|---|
+| Halaman web | `https://sherlocomp-cyber.github.io/Operator-music/` | `.github/workflows/pages.yml` |
+| APK Android | [Release `apk-latest`](https://github.com/sherlocomp-cyber/Operator-music/releases/tag/apk-latest) → `StageCue-Pro.apk` | `.github/workflows/apk.yml` |
+
+- **Aktifkan Pages sekali saja:** repo → Settings → Pages → Source: **GitHub Actions**, lalu jalankan ulang workflow "Publish Page" (Actions → Run workflow).
+- Setiap push ke `main` membangun ulang keduanya. APK dibuat dengan Capacitor (`android-app/`), berupa APK *debug*: install langsung di Android dengan mengizinkan "sumber tidak dikenal".
+- Di APK, layar dijaga tetap menyala dan audio boleh diputar tanpa gesture ulang (`android-app/patch-android.py`).
+- Link YouTube di APK belum diuji; YouTube kadang menolak diputar dari aplikasi pembungkus. Lagu lokal/ZIP tidak terpengaruh.
 
 ## Struktur
 
@@ -18,7 +30,10 @@ Catatan: pustaka JSZip dimuat dari CDN (dibutuhkan hanya untuk membuka `.zip`); 
 index.html          kerangka HTML (markup + daftar <link>/<script>)
 css/                gaya, satu file per area layar (urutan nomor = urutan cascade)
 js/                 logika, satu file per fitur (urutan nomor = urutan muat, JANGAN diacak)
-build.py            gabung semuanya jadi satu HTML
+build.py            gabung semuanya jadi satu HTML (JSZip dari vendor/ ikut tertanam, ZIP bisa offline)
+vendor/             pustaka pihak ketiga (JSZip)
+android-app/        pembungkus Android (Capacitor), dibangun oleh workflow apk.yml
+.github/workflows/  publish Pages + build APK
 dist/               hasil build (dipakai operator)
 CATATAN.md          peta kode, keputusan, dan daftar perbaikan berikutnya
 ```

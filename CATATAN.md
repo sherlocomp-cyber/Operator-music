@@ -62,3 +62,8 @@ Fungsi dideklarasikan dua kali dan versi pertama tidak pernah dipakai (yang tera
 
 ## Langkah berikutnya
 Pilih satu dari "Kandidat perbaikan" (usul: no. 2 lalu no. 3, risikonya kecil), kerjakan di `index.html`, uji, lalu `python3 build.py`.
+
+## Publish (ditambahkan setelah refactor)
+- `vendor/jszip.min.js` menggantikan CDN jsdelivr; `build.py` meng-inline-kan `vendor/*` sebagai blok `<script>` sendiri.
+- `pages.yml`: GitHub Pages. **Belum aktif** sampai Settings → Pages → Source diset ke "GitHub Actions" (tidak bisa diatur dari sini), lalu jalankan ulang workflow.
+- `apk.yml`: Capacitor 7 + Java 21 → `StageCue-Pro.apk` di Release `apk-latest`. Build pertama sukses (4,1 MB). APK belum diuji di perangkat: izin penyimpanan/pemilih file, audio, YouTube.
