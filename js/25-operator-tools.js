@@ -1,4 +1,4 @@
-/* ===== 25-operator-tools.js: Alat operator (v3.3): auto-siap, volume per lagu, STOP darurat, layar penuh, wake lock, cek kesiapan ===== */
+/* ===== 25-operator-tools.js: Alat operator (v3.3): auto-siap, volume per lagu, STOP darurat, layar penuh, tema gelap/cerah, wake lock, cek kesiapan ===== */
 // ===== v3.3: praktis saat acara =====
 let autoReady = localStorage.getItem('stagecue_autoready') !== '0';
 const updAR = () => { $('btnAutoReady').textContent = '⏭ Auto-siap: ' + (autoReady ? 'ON' : 'OFF'); };
@@ -39,6 +39,32 @@ $('btnFull').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else (document.documentElement.requestFullscreen?.() || Promise.reject()).catch(() => showToast('Layar penuh tidak didukung browser ini.', 'warn'));
 });
+
+// tema gelap/cerah (token di css/00-base.css; pilihan tersimpan di localStorage `stagecue_theme`)
+(function initTheme() {
+  const KEY = 'stagecue_theme';
+  const apply = (t) => {
+    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    const b = $('btnTheme');
+    if (b) { b.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false'); b.title = t === 'light' ? 'Ganti ke tema gelap' : 'Ganti ke tema cerah'; }
+  };
+  let cur = 'dark';
+  try { cur = localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (_) {}
+  const full = $('btnFull');
+  if (full && !$('btnTheme')) {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.id = 'btnTheme'; b.textContent = '🌓';
+    b.setAttribute('aria-label', 'Ganti tema gelap/cerah');
+    full.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', () => {
+      cur = cur === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem(KEY, cur); } catch (_) {}
+      apply(cur);
+    });
+  }
+  apply(cur);
+})();
 
 // layar tetap menyala, status internet & baterai
 let wakeLock = null, batt = null, lowWarned = false;
