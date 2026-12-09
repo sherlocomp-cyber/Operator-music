@@ -16,6 +16,26 @@ Naikkan tampilan & pengalaman pakai ke standar profesional/premium (acuan: Linea
 7. Gaya penulisan CSS: header komentar file, selector lama dipertahankan, target sentuh ≥40 px lewat `@media (pointer: coarse)`, `font-variant-numeric: tabular-nums` untuk angka/waktu, `var(--font-mono)` untuk jam/kode, transisi hanya pada properti yang berubah (bukan `all`).
 8. Skala tombol yang berlaku (sudah di `20-buttons.css`): `.btn` (md) · `.btn-sm` · `.btn-lg`; varian `.btn-primary`, `.btn-yt`, `.btn-gdrive`, `.btn-lock-active`, `.btn-danger-outline`. Kelas `-sm`/`-lg` belum dipakai di HTML — bisa menggantikan inline `padding/font-size` pada langkah 12.
 
+## Aturan kerja bertahap (WAJIB, supaya aman saat kuota habis / pindah akun)
+1. **Satu langkah per giliran.** Kerjakan hanya satu baris dari tabel "Rencana". Jangan menggabung beberapa file dalam satu giliran, walaupun pengguna meminta "perbaiki semuanya": sisanya dicatat sebagai langkah berikutnya.
+2. **Urutan tiap langkah:** baca file target + token → review kritis (standar di bawah) → ubah dengan potongan kecil (Edit, bukan tulis ulang) → uji → **commit & push segera** → perbarui "Progres" di file ini → push lagi → tutup dengan blok CHECKPOINT.
+3. **Push segera.** Jangan menunda push ke akhir sesi. Satu langkah = satu commit, pesan commit memuat nomor langkah (contoh: `ui: langkah 4 — css/30-layout.css`).
+4. **Update handoff di commit yang sama atau segera sesudahnya.** Centang langkah di "Progres", tulis keputusan baru, dan isi satu "Langkah berikutnya" yang konkret. Jika handoff tidak diperbarui, langkah dianggap belum selesai.
+5. **Jika kuota hampir habis:** hentikan pekerjaan baru, push apa yang sudah jadi, perbarui handoff, lalu kirim CHECKPOINT.
+6. Setelah langkah 13 selesai: `python3 tests/smoke.py`, `python3 build.py`, commit `dist/`.
+
+## Standar review (berlaku di setiap langkah)
+Bertindaklah sebagai reviewer desain produk senior yang ketat, seolah aplikasi dinilai sebagai produk komersial papan atas. Untuk file yang sedang dikerjakan, cari dan **perbaiki**, jangan hanya mencatat:
+- Keputusan desain yang terlihat amatir
+- Spasi dan tipografi yang tidak konsisten
+- Hierarki visual yang lemah
+- Elemen UI yang tidak perlu
+- Pola navigasi yang lemah
+- Pengalaman mobile yang buruk
+
+Fokus perbaikan: hierarki visual, pasangan tipografi, sistem spasi yang konsisten (skala tetap, bukan angka acak), keselarasan warna, proporsi komponen, mikro-interaksi, detail halus (selection, scrollbar, fokus, angka tabular).
+Hindari tampilan "dashboard buatan AI" yang generik: tiap keputusan harus punya alasan jelas. Jangan puas dengan hasil sekadar "cukup". Batasan tetap berlaku: kestabilan LIVE > gaya, tidak mengubah ID/kelas yang dipakai JS, hanya token dari `00-base.css`.
+
 ## Hasil audit (awal)
 **Sudah baik**
 - `00-base.css` sudah memuat sistem token "Stage Dark" (permukaan berlapis, semantik hijau/amber/merah/cyan, radius, bayangan, font sistem offline, `:focus-visible`, `.sr-only`, `.ico`).
