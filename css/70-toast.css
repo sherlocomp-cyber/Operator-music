@@ -3,9 +3,9 @@
    Tipe yang dipakai JS: success (default), warn, error. Kelas lain = netral.
    Hanya token dari 00-base.css (tanpa hex baru). JS menyetel opacity/transform
    inline saat menutup (transisi 0.2s), jadi jangan beri transition pada .toast.
-   Catatan: 90-overrides.css masih menimpa .toast-container (max-width) —
-   nilai di sini disamakan; dilebur di langkah 11. role="status"/aria-live
-   untuk #toastContainer butuh index.html → langkah 12.
+   Catatan: 90-overrides.css masih menimpa .toast-container (max-width
+   min(92vw, 380px)) — nilai di sini disamakan; dilebur di langkah 11.
+   role="status"/aria-live untuk #toastContainer butuh index.html → langkah 12.
    ========================================================================== */
 
 .toast-container {
@@ -42,8 +42,3 @@
 .toast.error::before { content: "✕"; background: var(--red-bg); color: var(--red-text); }
 
 @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-/* Ponsel: toast memenuhi lebar aman agar teks panjang tidak terlalu sempit */
-@media (max-width: 700px) {
-  .toast-container { left: max(var(--sp-3), env(safe-area-inset-left, 0px)); right: max(var(--sp-3), env(safe-area-inset-right, 0px)); max-width: none; align-items: stretch; }
-}
