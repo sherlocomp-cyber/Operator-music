@@ -39,3 +39,45 @@ function updLiveWarn() {
   liveWarn.hidden = !msg.length;
 }
 ['btnDuck', 'btnLoop'].forEach(id => new MutationObserver(updLiveWarn).observe($(id), { attributes: true, attributeFilter: ['class'] }));
+
+// bar kontrol cepat (ponsel, tablet, layar pendek): tombol penting & pengiring selalu terlihat
+const liveBar = document.createElement('nav');
+liveBar.className = 'live-bar';
+liveBar.setAttribute('aria-label', 'Kontrol cepat');
+liveBar.innerHTML = `
+  <div class="lb-now"><span id="lbTitle"></span><span id="lbTime"></span></div>
+  <div class="lb-row">
+    <button class="btn btn-primary lb-play" id="lbPlay">▶ Putar</button>
+    <button class="btn" id="lbFade">🔉 Fade</button>
+    <button class="btn lb-stop" id="lbStop">🛑 STOP</button>
+    <button class="btn" id="lbDuck">🎤 MC</button>
+  </div>
+  <div class="lb-row lb-pads" id="lbPads"></div>`;
+document.querySelector('main.workspace').after(liveBar);
+$('lbPlay').addEventListener('click', () => togglePlayPause());
+$('lbFade').addEventListener('click', () => toggleFadePauseResume());
+$('lbStop').addEventListener('click', () => panicStop());
+$('lbDuck').addEventListener('click', () => toggleDuck());
+
+function updLiveBar() {
+  $('lbTitle').textContent = $('npTitle').textContent;
+  $('lbTime').textContent = $('timeRemaining').textContent;
+  $('lbPlay').textContent = $('btnPlayPause').classList.contains('is-playing') ? '❚❚ Jeda' : '▶ Putar';
+  $('lbPlay').disabled = !mainOrder.length;
+  $('lbFade').disabled = $('btnFadePause').disabled;
+  $('lbDuck').classList.toggle('ducked', $('btnDuck').classList.contains('ducked'));
+}
+function updLivePads() {
+  $('lbPads').replaceChildren(...bgOrder.filter(id => cuesMap.has(id)).map((id, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (activeBgId === id && !bgMedia.paused ? ' lb-on' : '');
+    b.textContent = `🎹 ${i + 1} · ${cuesMap.get(id).title}`;
+    b.addEventListener('click', () => toggleBacksoundPad(id));
+    return b;
+  }));
+}
+const lbWatch = new MutationObserver(updLiveBar);
+['btnPlayPause', 'btnFadePause', 'btnDuck', 'npTitle', 'timeRemaining', 'cueList'].forEach(id =>
+  lbWatch.observe($(id), { attributes: true, childList: true }));
+new MutationObserver(updLivePads).observe($('bgPadsGrid'), { childList: true });
+updLiveBar();
