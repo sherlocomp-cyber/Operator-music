@@ -45,9 +45,10 @@ const liveBar = document.createElement('nav');
 liveBar.className = 'live-bar';
 liveBar.setAttribute('aria-label', 'Kontrol cepat');
 liveBar.innerHTML = `
-  <div class="lb-now"><span id="lbTitle"></span><span id="lbTime"></span></div>
+  <div class="lb-now"><span id="lbTitle"></span><span id="lbNext" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--amber-text)"></span><span id="lbTime"></span></div>
   <div class="lb-row">
     <button class="btn btn-primary lb-play" id="lbPlay">▶ Putar</button>
+    <button class="btn" id="lbSkip">⏭ Berikut</button>
     <button class="btn" id="lbFade">🔉 Fade</button>
     <button class="btn lb-stop" id="lbStop">🛑 STOP</button>
     <button class="btn" id="lbDuck">🎤 MC</button>
@@ -55,6 +56,11 @@ liveBar.innerHTML = `
   <div class="lb-row lb-pads" id="lbPads"></div>`;
 document.querySelector('main.workspace').after(liveBar);
 $('lbPlay').addEventListener('click', () => togglePlayPause());
+$('lbSkip').addEventListener('click', () => {
+  const live = isCurrentYouTube() ? ytState === 1 : !media.paused;
+  if (live && !confirm('Lagu utama sedang berputar. Ganti ke lagu berikutnya sekarang?')) return;
+  $('btnPlayNext').click();
+});
 $('lbFade').addEventListener('click', () => toggleFadePauseResume());
 $('lbStop').addEventListener('click', () => panicStop());
 $('lbDuck').addEventListener('click', () => toggleDuck());
@@ -64,6 +70,9 @@ function updLiveBar() {
   $('lbTime').textContent = $('timeRemaining').textContent;
   $('lbPlay').textContent = $('btnPlayPause').classList.contains('is-playing') ? '❚❚ Jeda' : '▶ Putar';
   $('lbPlay').disabled = !mainOrder.length;
+  const hasNext = $('upNextCard').style.display !== 'none';
+  $('lbSkip').disabled = !hasNext;
+  $('lbNext').textContent = hasNext ? 'Berikutnya: ' + $('upNextTitle').textContent : '';
   $('lbFade').disabled = $('btnFadePause').disabled;
   $('lbDuck').classList.toggle('ducked', $('btnDuck').classList.contains('ducked'));
 }
@@ -77,7 +86,7 @@ function updLivePads() {
   }));
 }
 const lbWatch = new MutationObserver(updLiveBar);
-['btnPlayPause', 'btnFadePause', 'btnDuck', 'npTitle', 'timeRemaining', 'cueList'].forEach(id =>
+['btnPlayPause', 'btnFadePause', 'btnDuck', 'npTitle', 'timeRemaining', 'cueList', 'upNextCard', 'upNextTitle'].forEach(id =>
   lbWatch.observe($(id), { attributes: true, childList: true }));
 new MutationObserver(updLivePads).observe($('bgPadsGrid'), { childList: true });
 updLiveBar();
