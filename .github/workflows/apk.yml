@@ -33,6 +33,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Siapkan Chromium
+        run: pip install playwright && playwright install --with-deps chromium
+      - name: Tes asap (harus lulus sebelum APK dibuat)
+        run: python3 tests/smoke.py
+
       - name: Build web (satu file HTML)
         run: |
           mkdir -p android-app/www

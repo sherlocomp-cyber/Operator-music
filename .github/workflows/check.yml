@@ -1,0 +1,25 @@
+name: Check
+
+# Tes untuk pull request / dijalankan manual. Push ke main sudah dites oleh pages.yml dan apk.yml.
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaks JS
+        run: for f in js/*.js; do node --check "$f"; done
+      - name: dist/ harus sesuai hasil build
+        run: |
+          python3 build.py -o /tmp/dist-check.html
+          diff -q /tmp/dist-check.html dist/stagecue-pro.html || { echo "dist/ belum diperbarui: jalankan python3 build.py"; exit 1; }
+      - name: Siapkan Chromium
+        run: pip install playwright && playwright install --with-deps chromium
+      - name: Tes asap
+        run: python3 tests/smoke.py

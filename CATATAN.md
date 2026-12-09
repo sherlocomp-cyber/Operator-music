@@ -60,8 +60,15 @@ Fungsi dideklarasikan dua kali dan versi pertama tidak pernah dipakai (yang tera
 5. Penamaan campur Indonesia/Inggris dan versi di komentar (`v3.1`, `v3.2`, `v3.5`) bisa dirapikan.
 6. Tambah tes otomatis untuk fungsi murni (`matchScore`, `syncOrderFromAgenda`, `agStats`).
 
+## Tes & aturan kerja (ditambahkan)
+- `CLAUDE.md` memuat aturan untuk sesi Claude berikutnya (urutan file, jangan edit dist/, data tersimpan, dst.).
+- `tests/smoke.py` (Chromium headless): muat tanpa error, impor rundown AI, impor WAV nyata, putar, titik berhenti, bertahan setelah reload; dijalankan untuk `index.html` dan hasil build.
+- `build.py` menolak jika `index.html` tidak cocok dengan isi `css/`/`js/` atau urutannya salah.
+- CI: `pages.yml` dan `apk.yml` menjalankan tes sebelum publish; `check.yml` untuk pull request (termasuk cek `dist/` terbaru).
+- Dari "Kandidat perbaikan", tes no. 6 baru sebagian (jalur utama); fungsi murni belum dites satu per satu.
+
 ## Langkah berikutnya
-Pilih satu dari "Kandidat perbaikan" (usul: no. 2 lalu no. 3, risikonya kecil), kerjakan di `index.html`, uji, lalu `python3 build.py`.
+Pilih satu dari "Kandidat perbaikan" (usul: no. 2 lalu no. 3, risikonya kecil), kerjakan di `index.html`, jalankan `python3 tests/smoke.py`, lalu `python3 build.py`.
 
 ## Publish (ditambahkan setelah refactor)
 - `vendor/jszip.min.js` menggantikan CDN jsdelivr; `build.py` meng-inline-kan `vendor/*` sebagai blok `<script>` sendiri.

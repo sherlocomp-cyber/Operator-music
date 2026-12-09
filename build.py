@@ -26,6 +26,15 @@ def build():
     if not css_files or not js_files:
         sys.exit('index.html tidak berisi tag css/ atau js/ yang dikenali')
 
+    # jaga-jaga: file baru di css/ atau js/ yang lupa didaftarkan di index.html (atau sebaliknya)
+    for folder, listed in (('css', css_files), ('js', js_files)):
+        on_disk = sorted(f'{folder}/{n}' for n in os.listdir(os.path.join(ROOT, folder)) if n.endswith('.' + folder))
+        if on_disk != sorted(listed):
+            sys.exit(f'{folder}/: daftar di index.html tidak sama dengan isi folder.\n'
+                     f'  belum terdaftar: {sorted(set(on_disk) - set(listed))}\n  tidak ada di disk: {sorted(set(listed) - set(on_disk))}')
+        if listed != sorted(listed):
+            sys.exit(f'{folder}/: urutan di index.html harus sesuai nomor file (urutan muat).')
+
     css = '\n\n'.join(f'/* --- {p} --- */\n' + read(p) for p in css_files)
     js = '\n\n'.join(f'/* --- {p} --- */\n' + read(p) for p in js_files)
     if '</script' in js.lower():

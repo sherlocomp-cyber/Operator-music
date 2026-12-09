@@ -23,6 +23,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaks JS
+        run: for f in js/*.js; do node --check "$f"; done
+      - name: Siapkan Chromium
+        run: pip install playwright && playwright install --with-deps chromium
+      - name: Tes asap (harus lulus sebelum publish)
+        run: python3 tests/smoke.py
       - name: Build satu file HTML
         run: |
           mkdir _site

@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Tes asap StageCue Pro di Chromium headless.
+
+Pakai:  pip install playwright && playwright install chromium
+        python3 tests/smoke.py
+
+Menguji versi sumber (index.html) DAN versi gabungan (hasil build.py):
+  1. halaman dimuat tanpa error JS, fungsi inti tersedia
+  2. impor rundown dari JSON (jalur "Impor dari AI") + render laporan PDF
+  3. impor file audio nyata -> tampil di rundown -> diputar -> berhenti
+  4. titik berhenti otomatis menghentikan lagu
+Keluar dengan kode 1 jika ada yang gagal.
+"""
+import math, os, struct, subprocess, sys, tempfile, wave
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FAILS = []
+
+
+def check(label, cond, detail=''):
+    print(('  ok   ' if cond else '  GAGAL'), label, detail if not cond else '')
+    if not cond:
+        FAILS.append(label)
+
+
+def make_wav(path, seconds=4, freq=440, rate=22050):
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.writeframes(b''.join(struct.pack('<h', int(9000 * math.sin(2 * math.pi * freq * i / rate))) for i in range(rate * seconds)))
+
+
+def run(browser, name, url, wav):
+    print(f'[{name}]')
+    ctx = browser.new_context()  # profil bersih -> IndexedDB kosong
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+    pg.goto(url)
+    pg.wait_for_timeout(800)
+
+    fns = ['renderCueList', 'renderAgenda', 'renderCuePoints', 'loadCue', 'buildReportHtml', 'checkStopPoints',
+           'syncOrderFromAgenda', 'runPreflight', 'initApp', 'closeModal', 'saveCueMetadata', 'showToast']
+    missing = [f for f in fns if pg.evaluate(f'typeof {f}') != 'function']
+    check('fungsi inti tersedia', not missing, str(missing))
+    check('JSZip tersedia', pg.evaluate('typeof JSZip') == 'function')
+
+    # rundown dari JSON
+    pg.evaluate('''() => {
+      document.getElementById('btnAgenda').click();
+      document.getElementById('agInput').value = JSON.stringify({event:{title:"Tes"},items:[
+        {no:1,time:"08:00",duration_min:5,type:"mc",title:"Pembukaan",needs_music:false},
+        {no:2,time:"08:05",duration_min:10,type:"performance",title:"Nada Tes",performer:"4B",needs_music:true,song_hint:"nada tes"}]});
+      document.getElementById('btnAgApply').click();
+    }''')
+    pg.wait_for_timeout(300)
+    check('impor rundown AI: 2 segmen', pg.evaluate('document.querySelectorAll("#agList .ag-item").length') == 2)
+    check('laporan PDF tersusun', pg.evaluate('buildReportHtml().length') > 1000)
+    pg.evaluate("closeModal('agendaModal')")
+
+    # impor audio nyata
+    pg.set_input_files('#fileInput', wav)
+    pg.wait_for_timeout(1000)
+    check('lagu muncul di rundown', pg.locator('.cue-card').count() == 1)
+    dur = pg.evaluate('[...cuesMap.values()][0]?.duration || 0')
+    check('durasi terbaca (~4 dtk)', 3 < dur < 5, str(dur))
+    pg.evaluate('autoMatch(true)')  # sama dengan tombol "Cocokkan Lagu Otomatis"
+    check('lagu cocok ke segmen lewat nama', pg.evaluate('agenda[1].cueId !== null'))
+
+    # putar
+    pg.locator('.btn-play-row').first.click()
+    pg.wait_for_timeout(1500)
+    check('lagu berputar (currentTime naik)', pg.evaluate('media.currentTime') > 0.5 and not pg.evaluate('media.paused'))
+    check('status ON AIR', 'ON AIR' in pg.inner_text('#playerStatusPill'))
+    check('segmen otomatis mulai', pg.evaluate('!!agenda[1].actualStart && !!agendaMeta.eventStart'))
+
+    # titik berhenti di ~2 dtk
+    pg.evaluate('''() => { const c = cuesMap.get(currentCueId); c.cuePoints = [{time: 2.5, label: 'tes', stop: true}]; }''')
+    pg.wait_for_timeout(2600)
+    check('titik berhenti menghentikan lagu', pg.evaluate('media.paused'))
+
+    # persistensi: muat ulang, lagu harus tetap ada (IndexedDB)
+    pg.reload(); pg.wait_for_timeout(1000)
+    check('lagu bertahan setelah reload', pg.locator('.cue-card').count() == 1)
+
+    check('tanpa error JS', not errs, str(errs[:3]))
+    ctx.close()
+
+
+def main():
+    tmp = tempfile.mkdtemp()
+    wav = os.path.join(tmp, 'nada-tes.wav')
+    make_wav(wav)
+    dist = os.path.join(tmp, 'gabungan.html')
+    subprocess.run([sys.executable, os.path.join(ROOT, 'build.py'), '-o', dist], check=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+        run(b, 'sumber: index.html', 'file://' + os.path.join(ROOT, 'index.html'), wav)
+        run(b, 'gabungan: build.py', 'file://' + dist, wav)
+        b.close()
+    print('\nSEMUA LULUS' if not FAILS else f'\n{len(FAILS)} GAGAL: {FAILS}')
+    sys.exit(1 if FAILS else 0)
+
+
+if __name__ == '__main__':
+    main()
