@@ -1,55 +1,146 @@
-/* Header: logo, judul acara, progres, jam */
+/* ==========================================================================
+   10-header.css — Header: merek, judul acara, progres, jam, aksi cepat
+   Hanya memakai token dari 00-base.css. Selector & ID tidak berubah.
+   ========================================================================== */
 header {
-  background: rgba(13, 19, 32, 0.96);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 18px;
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   flex-wrap: wrap;
-  z-index: 30;
+  gap: 10px 16px;
+  padding: 10px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* ---------- Merek + judul acara ---------- */
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 320px; }
+
 .logo-badge {
-  background: linear-gradient(135deg, var(--accent), var(--cyan));
-  width: 40px; height: 40px; border-radius: 11px;
-  display: grid; place-items: center;
-  font-weight: 900; font-size: 16px; color: #02121f;
   flex-shrink: 0;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  color: var(--bg-app);
+  font-size: 15px; font-weight: 800; letter-spacing: 0.02em;
   box-shadow: 0 4px 16px var(--accent-glow);
 }
 
-.event-meta-wrap { min-width: 0; }
+.event-meta-wrap { min-width: 0; flex: 1; }
+
 .event-title-input {
-  background: transparent; border: 1px solid transparent;
-  color: var(--text-main); font-size: 16px; font-weight: 700;
-  padding: 3px 8px; margin-left: -8px; border-radius: 7px;
-  width: 270px; max-width: 100%; transition: 0.2s;
+  width: 100%; max-width: 360px;
+  margin-left: -8px; padding: 3px 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--text-main);
+  font-size: 16px; font-weight: 700; line-height: 1.3;
+  text-overflow: ellipsis;
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
-.event-title-input:hover, .event-title-input:focus {
-  border-color: var(--border-light); background: var(--bg-card); outline: none;
+.event-title-input:hover { border-color: var(--border-light); }
+.event-title-input:focus {
+  outline: none;
+  background: var(--bg-card);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
 }
 
+/* ---------- Baris status kecil ---------- */
 .event-progress-line {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 11.5px; color: var(--text-muted); margin-top: 2px;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 2px;
+  font-size: 11.5px; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
+.event-progress-line > span:empty { display: none; }
+
 .mini-progress-track {
-  width: 85px; height: 5px; background: var(--bg-card); border-radius: 99px; overflow: hidden;
+  width: 88px; height: 5px;
+  background: var(--bg-elevated);
+  border-radius: 99px; overflow: hidden;
 }
 .mini-progress-fill {
   height: 100%; width: 0%;
   background: linear-gradient(90deg, var(--accent), var(--green));
-  transition: width 0.3s ease;
+  border-radius: inherit;
+  transition: width 0.3s var(--ease);
 }
 
-.top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+/* ---------- Jam + aksi ---------- */
+.top-actions {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 6px;
+}
+
 .clock-box {
-  background: var(--bg-app); border: 1px solid var(--border);
-  padding: 7px 12px; border-radius: 9px;
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 14.5px; font-weight: 700; color: var(--cyan);
+  padding: 6px 12px;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--cyan-text);
+  font-family: var(--font-mono);
+  font-size: 15px; font-weight: 700; line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Tombol ikon tunggal (layar penuh, data, salin, pintasan, hapus) dibuat ringkas & seragam */
+header #btnFull,
+header #btnData,
+header #btnCopyRundown,
+header #btnShortcuts,
+header #btnClearAll { min-width: 36px; padding-left: 9px; padding-right: 9px; }
+
+/* STOP darurat: selalu mudah ditemukan, warna merah dari token (inline style tetap berlaku) */
+header #btnPanic {
+  font-weight: 800; letter-spacing: 0.04em;
+  box-shadow: 0 0 0 1px var(--red-bg), 0 4px 14px -4px var(--red);
+}
+header #btnPanic:hover:not(:disabled) { filter: brightness(1.1); }
+
+/* Aksi merusak dipisah dari utilitas lain */
+header #btnClearAll { margin-left: 8px; position: relative; }
+header #btnClearAll::before {
+  content: ""; position: absolute; left: -7px; top: 22%; bottom: 22%;
+  width: 1px; background: var(--border-light);
+}
+
+/* ---------- Saat tayang (lagu utama sedang diputar) ---------- */
+header { transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+body.on-air header {
+  border-bottom-color: var(--green);
+  box-shadow: 0 2px 24px -4px var(--green-bg), var(--shadow-sm);
+}
+
+/* ---------- Tablet: header ikut tergulung bersama halaman ---------- */
+@media (max-width: 1050px) {
+  header { position: sticky; top: 0; }
+  .brand { flex-basis: 100%; }
+}
+
+/* ---------- Ponsel: satu baris aksi yang bisa digeser, tinggi header terbatas ---------- */
+@media (max-width: 700px) {
+  header { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+  .event-title-input { max-width: 100%; font-size: 15px; }
+  .mini-progress-track { width: 64px; }
+
+  .top-actions {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .top-actions > * { flex-shrink: 0; scroll-snap-align: start; }
+  .top-actions .btn { min-height: 40px; white-space: nowrap; }
+  header #btnClearAll { margin-left: 4px; }
 }
