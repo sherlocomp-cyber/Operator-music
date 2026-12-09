@@ -112,7 +112,7 @@ textarea.form-control { resize: vertical; min-height: 64px; }
   padding: var(--sp-3) var(--sp-4);
   background: var(--accent-bg); color: var(--accent-text);
   border: 1px solid var(--border-light); border-radius: var(--r-md);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 currentColor; /* ikut warna teks: varian inline amber/hijau dari JS ikut berubah */
   font-size: 12.5px; line-height: 1.55;
 }
 .info-box b, .info-box strong { color: var(--text-main); }

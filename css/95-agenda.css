@@ -1,33 +1,112 @@
-/* Rundown Acara, titik berhenti, agenda (v3.2) */
-/* ===== v3.2: agenda, stop point, data ===== */
+/* ==========================================================================
+   95-agenda.css — Titik mulai/jeda/berhenti (komponen Deck A), Rundown Acara
+   Hanya token dari 00-base.css (tanpa hex/rgba mentah). Dimuat terakhir:
+   menimpa .cp-chip.*, .scrubber-pin.*, .btn-giant-play.awaiting dari 50.
+   Kelas/ID tidak diubah (dipakai js/11-cuepoints.js, 19-agenda-view.js).
+   Border semi-transparan memakai color-mix() dengan fallback token solid
+   (WebView lama mengabaikan baris color-mix dan memakai fallback).
+   ========================================================================== */
+
+/* ----- Baris input penanda: input selebar penuh, 4 tombol di bawahnya ----- */
 .cuepoints-input-row { flex-wrap: wrap; }
 .cuepoints-input-row input { flex-basis: 100%; }
-.btn-stoppt { background: var(--red-bg); border: 1px solid rgba(239,68,68,.45); color: #fca5a5; padding: 5px 10px; font-size: 11.5px; }
-.btn-startpt { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.4); color: #6ee7b7; padding: 5px 10px; font-size: 11.5px; }
-.cp-chip.stop { border-color: var(--red); } .cp-chip.stop .cp-time { color: #f87171; }
-.cp-chip.start { border-color: var(--green); } .cp-chip.start .cp-time { color: var(--green); }
-.scrubber-pin.stop { background: var(--red); } .scrubber-pin.pause { background: var(--cyan); }
-.btn-pausept { background: var(--cyan-bg); border: 1px solid rgba(6,182,212,.5); color: #67e8f9; padding: 5px 10px; font-size: 11.5px; }
-.cp-chip.pause { border-color: var(--cyan); } .cp-chip.pause .cp-time { color: #67e8f9; }
-.btn-giant-play.awaiting { animation: pulseAlert .9s infinite; box-shadow: 0 0 0 3px var(--cyan), 0 5px 16px rgba(6,182,212,.4); } .scrubber-pin.start { background: var(--green); }
-.badge-miss { background: var(--red-bg); color: #fca5a5; }
-.badge-warn { background: var(--amber-bg); color: var(--amber); }
-.agtab { padding: 7px 12px; font-size: 12.5px; background: var(--bg-app); color: var(--text-muted); border: 1px solid var(--border); }
-.agtab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.agpane { display: none; flex-direction: column; gap: 12px; } .agpane.active { display: flex; }
-.ag-list { display: flex; flex-direction: column; gap: 8px; }
-.ag-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
-.ag-item.now { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
-.ag-item.done { opacity: .5; }
-.ag-time { font-family: monospace; font-weight: 800; color: var(--cyan); font-size: 15px; }
-.ag-title { font-weight: 700; font-size: 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.ag-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.ag-music { font-size: 12px; color: #fbbf24; margin-top: 3px; }
-.ag-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
-.ag-side select { max-width: 230px; font-size: 12px; padding: 6px; }
-.ag-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.ag-stat { background: var(--bg-app); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-.ag-stat b { display: block; font-size: 17px; font-family: monospace; } .ag-stat span { font-size: 11px; color: var(--text-muted); }
-.ag-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-textarea.form-control { resize: vertical; font-family: monospace; font-size: 12px; user-select: text; }
-@media (max-width: 700px) { .ag-item { grid-template-columns: 1fr; } .ag-side { align-items: stretch; } .ag-side select { max-width: none; } }
+.cuepoints-input-row .btn,
+.cuepoints-input-row .btn-pausept,
+.cuepoints-input-row .btn-stoppt,
+.cuepoints-input-row .btn-startpt { flex: 1 1 auto; min-height: 34px; white-space: nowrap; }
+
+/* ----- Tombol titik: skala .btn-sm, varian status ----- */
+.btn-pausept, .btn-stoppt, .btn-startpt {
+  padding: var(--sp-1) var(--sp-3); min-height: 34px;
+  font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border-light); border-radius: var(--r-md);
+}
+.btn-stoppt  { background: var(--red-bg);   color: var(--red-text);   border-color: var(--red); }
+.btn-startpt { background: var(--green-bg); color: var(--green-text); border-color: var(--green); }
+.btn-pausept { background: var(--cyan-bg);  color: var(--cyan-text);  border-color: var(--cyan); }
+.btn-stoppt  { border-color: color-mix(in srgb, var(--red) 55%, transparent); }
+.btn-startpt { border-color: color-mix(in srgb, var(--green) 50%, transparent); }
+.btn-pausept { border-color: color-mix(in srgb, var(--cyan) 55%, transparent); }
+@media (hover: hover) {
+  .btn-stoppt:hover:not(:disabled), .btn-startpt:hover:not(:disabled), .btn-pausept:hover:not(:disabled) { filter: brightness(1.25); }
+  .btn-stoppt:hover:not(:disabled)  { border-color: var(--red); }
+  .btn-startpt:hover:not(:disabled) { border-color: var(--green); }
+  .btn-pausept:hover:not(:disabled) { border-color: var(--cyan); }
+}
+
+/* ----- Chip & pin penanda ----- */
+.cp-chip.stop  { border-color: var(--red); }   .cp-chip.stop  .cp-time { color: var(--red-text); }
+.cp-chip.start { border-color: var(--green); } .cp-chip.start .cp-time { color: var(--green-text); }
+.cp-chip.pause { border-color: var(--cyan); }  .cp-chip.pause .cp-time { color: var(--cyan-text); }
+.cp-chip .cp-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.scrubber-pin.stop { background: var(--red); }
+.scrubber-pin.pause { background: var(--cyan); }
+.scrubber-pin.start { background: var(--green); }
+
+/* Menunggu klik Mulai setelah titik jeda otomatis */
+.btn-giant-play.awaiting { animation: pulseAlert .9s infinite; box-shadow: 0 0 0 3px var(--cyan), var(--shadow-md); }
+
+/* ----- Badge status agenda (dasar badge di 40-rundown.css) ----- */
+.badge-miss { background: var(--red-bg); color: var(--red-text); }
+.badge-warn { background: var(--amber-bg); color: var(--amber-text); }
+
+/* ----- Tab modal agenda ----- */
+.agtab {
+  flex: 1 1 auto; white-space: nowrap;
+  padding: var(--sp-2) var(--sp-3); min-height: 36px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.2;
+  background: var(--bg-app); color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+}
+@media (hover: hover) {
+  .agtab:not(.active):hover { color: var(--text-main); background: var(--bg-card); border-color: var(--border-light); }
+}
+.agtab.active { background: var(--accent); color: var(--text-main); border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.agpane { display: none; flex-direction: column; gap: var(--sp-3); }
+.agpane.active { display: flex; }
+
+/* ----- Daftar segmen ----- */
+.ag-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.ag-item {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: var(--sp-3); align-items: center;
+  padding: var(--sp-3);
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg);
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+/* Segmen berjalan: pola yang sama dengan kartu aktif (border + cincin 3px) */
+.ag-item.now { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-bg); }
+.ag-item.done { opacity: .55; }
+.ag-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; color: var(--cyan-text); }
+.ag-title { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; font-weight: 650; font-size: 14px; color: var(--text-main); }
+.ag-sub { margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+.ag-music { margin-top: var(--sp-1); font-size: 12px; color: var(--amber-text); }
+.ag-side { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-end; }
+.ag-side select { max-width: 230px; font-size: 12px; padding: var(--sp-2); }
+
+/* ----- Statistik & toolbar ----- */
+.ag-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-2); }
+.ag-stat { padding: var(--sp-2) var(--sp-3); background: var(--bg-app); border: 1px solid var(--border); border-radius: var(--r-md); }
+.ag-stat b { display: block; font-size: 17px; font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-main); }
+.ag-stat span { font-size: 11px; color: var(--text-muted); }
+.ag-toolbar { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+textarea.form-control { resize: vertical; font-family: var(--font-mono); font-size: 12px; user-select: text; }
+
+/* ----- Layar sentuh ----- */
+@media (pointer: coarse) {
+  .cuepoints-input-row .btn, .cuepoints-input-row .btn-pausept,
+  .cuepoints-input-row .btn-stoppt, .cuepoints-input-row .btn-startpt { min-height: 44px; }
+  .agtab { min-height: 40px; }
+  .ag-toolbar .btn { min-height: 40px; }
+  textarea.form-control { font-size: 16px; }
+}
+
+/* ----- Ponsel ----- */
+@media (max-width: 700px) {
+  /* Empat tombol penanda: grid 2×2 */
+  .cuepoints-input-row .btn, .cuepoints-input-row .btn-pausept,
+  .cuepoints-input-row .btn-stoppt, .cuepoints-input-row .btn-startpt { flex: 1 1 calc(50% - var(--sp-1)); }
+  .ag-item { grid-template-columns: 1fr; }
+  .ag-side { align-items: stretch; }
+  .ag-side select { max-width: none; }
+  .agtab { flex: 1 1 0; min-width: 0; white-space: normal; text-align: center; }
+}
