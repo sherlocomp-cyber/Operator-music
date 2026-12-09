@@ -19,7 +19,7 @@ button {
     transform 0.1s var(--ease),
     filter 0.15s var(--ease);
 }
-button:active:not(:disabled) { transform: scale(0.97); }
+button:active:not(:disabled) { transform: scale(0.98); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 button .ico { pointer-events: none; }
 
@@ -46,12 +46,11 @@ button .ico { pointer-events: none; }
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  box-shadow: 0 4px 14px -2px var(--accent-glow);
 }
 .btn-primary:active:not(:disabled) { background: var(--accent-hover); box-shadow: none; }
 
@@ -64,7 +63,7 @@ button .ico { pointer-events: none; }
 .btn-yt:hover:not(:disabled) {
   background: var(--red-solid);
   border-color: var(--red-solid);
-  color: #fff;
+  color: var(--on-red);
 }
 
 /* ---------- Google Drive (aksen lembut) ---------- */
@@ -75,7 +74,7 @@ button .ico { pointer-events: none; }
 }
 .btn-gdrive:hover:not(:disabled) {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ---------- Status aktif (mis. kunci edit menyala) ---------- */
@@ -96,7 +95,7 @@ button .ico { pointer-events: none; }
 .btn-danger-outline:hover:not(:disabled) {
   background: var(--red-solid);
   border-color: var(--red-solid);
-  color: #fff;
+  color: var(--on-red);
 }
 
 /* ---------- Layar sentuh: target minimal 40 px ---------- */
