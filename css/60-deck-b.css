@@ -5,9 +5,7 @@
    .bg-pad-del — klik hapus dideteksi lewat classList, jadi jangan diganti nama).
    Identitas Deck B = cyan (judul, pad aktif, crossfade). Kartu sendiri memakai
    border netral seperti Deck A agar kedua deck setara secara hierarki.
-   Catatan: beberapa tombol di index.html masih punya gaya inline (padding,
-   warna cyan #67e8f9 di "+ Tambah Pengiring" dan persen volume) — dirapikan
-   di langkah 12.
+   Gaya inline Deck B di index.html sudah dipindah ke kelas di bawah (langkah 12c).
    ========================================================================== */
 
 /* ---------- Kartu & header ---------- */
@@ -27,6 +25,10 @@
   display: flex; align-items: center; gap: var(--sp-2);
 }
 .deck-b-controls { display: flex; align-items: center; gap: var(--sp-2); }
+.btn-deckb {
+  padding: var(--sp-1) var(--sp-3); font-size: 11px;
+  color: var(--cyan-text); border-color: var(--border-light); border-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+}
 
 /* ---------- Pad pengiring ---------- */
 .bg-pads-grid {
@@ -67,6 +69,11 @@
 .bg-pad-del:hover { color: var(--red-text); background: var(--red-bg); }
 
 /* ---------- Footer: volume, fade stop, crossfade ---------- */
+.bg-volume { display: flex; align-items: center; gap: 6px; min-width: 130px; }
+.bg-volume-ico { font-size: 12px; }
+.bg-volume input[type="range"] { width: 90px; accent-color: var(--cyan); cursor: pointer; }
+.bg-volume-text { font-size: 11px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--cyan-text); }
+.deck-b-footer .btn { padding: var(--sp-2) var(--sp-3); font-size: 11.5px; }
 .deck-b-footer {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--sp-3); flex-wrap: wrap;

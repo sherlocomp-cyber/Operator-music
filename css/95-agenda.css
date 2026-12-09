@@ -10,6 +10,7 @@
 /* ----- Baris input penanda: input selebar penuh, 4 tombol di bawahnya ----- */
 .cuepoints-input-row { flex-wrap: wrap; }
 .cuepoints-input-row input { flex-basis: 100%; }
+.cuepoints-input-row .btn { padding: var(--sp-1) var(--sp-3); font-size: 11.5px; }
 .cuepoints-input-row .btn,
 .cuepoints-input-row .btn-pausept,
 .cuepoints-input-row .btn-stoppt,

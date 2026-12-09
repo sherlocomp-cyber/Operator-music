@@ -43,7 +43,7 @@
       <button class="btn btn-gdrive" id="btnOpenGDrive">☁️ GDrive</button>
       <button class="btn" id="btnToggleLock">🔓 Edit</button>
       <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
-      <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)" style="background:var(--red); border-color:var(--red); color:#fff;">🛑 STOP</button>
+      <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)">🛑 STOP</button>
       <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek</button>
       <button class="btn" id="btnFull" title="Layar penuh">⛶</button>
       <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
@@ -124,7 +124,7 @@
           <div class="cuepoints-box">
             <div class="cuepoints-input-row">
               <input type="text" id="cpLabelInput" placeholder="Catatan tanda detik (misal: Stop puisi) lalu tekan Enter" />
-              <button class="btn btn-primary" id="btnAddCuePoint" style="padding:5px 10px; font-size:11.5px;" disabled>+ Tandai Detik</button>
+              <button class="btn btn-primary" id="btnAddCuePoint" disabled>+ Tandai Detik</button>
               <button class="btn-pausept" id="btnAddPause" disabled title="Lagu otomatis jeda di detik ini, lanjut saat Anda klik Mulai">⏸ Titik Pause</button>
               <button class="btn-stoppt" id="btnAddStop" disabled title="Lagu otomatis berhenti di detik ini">⏹ Titik Berhenti</button>
               <button class="btn-startpt" id="btnAddStart" disabled title="Lagu mulai dari detik ini">▶ Titik Mulai</button>
@@ -155,9 +155,9 @@
 
         <div class="deck-b-card">
           <div class="deck-b-header">
-            <div class="deck-b-title">🎹 Deck B: Pengiring Siswa Naik Panggung & Siap-Siap (Auto-Loop)</div>
+            <div class="deck-b-title" title="Pengiring siswa naik panggung &amp; siap-siap (auto-loop)">🎹 Deck B · Pengiring</div>
             <div class="deck-b-controls">
-              <button class="btn" id="btnAddBgFiles" style="padding:4px 9px; font-size:11px; border-color:rgba(6,182,212,0.4); color:#67e8f9;">+ Tambah Pengiring</button>
+              <button class="btn btn-deckb" id="btnAddBgFiles">+ Tambah Pengiring</button>
               <input type="file" id="bgFileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
             </div>
           </div>
@@ -165,12 +165,12 @@
           <div class="bg-pads-grid" id="bgPadsGrid"></div>
 
           <div class="deck-b-footer">
-            <div style="display:flex; align-items:center; gap:6px; min-width:130px;">
-              <span style="font-size:12px;">🔈</span>
-              <input type="range" id="bgVolumeSlider" min="0" max="1" step="0.02" value="0.65" style="width:90px; accent-color:var(--cyan); cursor:pointer;" />
-              <span id="bgVolumeText" style="font-size:11px; font-family:monospace; color:#67e8f9;">65%</span>
+            <div class="bg-volume">
+              <span class="bg-volume-ico">🔈</span>
+              <input type="range" id="bgVolumeSlider" min="0" max="1" step="0.02" value="0.65" />
+              <span id="bgVolumeText" class="bg-volume-text">65%</span>
             </div>
-            <button class="btn" id="btnBgFadeStop" disabled style="padding:8px 10px; font-size:11.5px;">🔉 Fade Stop Pengiring (B)</button>
+            <button class="btn" id="btnBgFadeStop" disabled>🔉 Fade Stop Pengiring (B)</button>
             <button class="btn-crossfade" id="btnCrossfade" disabled title="Kecilkan lagu pengiring perlahan lalu langsung putar lagu utama berikutnya">🔀 Fade Pengiring & Putar Utama (X)</button>
           </div>
           <video id="bgMedia" hidden playsinline loop></video>

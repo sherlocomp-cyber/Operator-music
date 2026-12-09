@@ -98,8 +98,9 @@ header #btnCopyRundown,
 header #btnShortcuts,
 header #btnClearAll { min-width: 36px; padding-left: 9px; padding-right: 9px; }
 
-/* STOP darurat: selalu mudah ditemukan, warna merah dari token (inline style tetap berlaku) */
+/* STOP darurat: selalu mudah ditemukan, warna merah dari token (selector ID menang atas .btn) */
 header #btnPanic {
+  background: var(--red); border-color: var(--red); color: var(--text-main);
   font-weight: 800; letter-spacing: 0.04em;
   box-shadow: 0 0 0 1px var(--red-bg), 0 4px 14px -4px var(--red);
 }
