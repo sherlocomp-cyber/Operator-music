@@ -56,6 +56,13 @@
   --r-xl: 16px;
   --radius: 14px;
 
+  /* Skala spasi (kelipatan 4): pakai ini, bukan angka acak */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+
   /* Bayangan */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.55);

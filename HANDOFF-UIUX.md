@@ -73,8 +73,15 @@ Hindari tampilan "dashboard buatan AI" yang generik: tiap keputusan harus punya 
 - [x] 1. HANDOFF-UIUX.md dibuat
 - [x] 2. css/10-header.css — token penuh, `position:sticky` ≤1050 px, strip aksi geser ≤700 px, `#btnPanic` & `#btnClearAll` diberi perlakuan khusus lewat selector ID (inline style STOP tetap berlaku)
 - [x] 3. css/20-buttons.css — transisi per-properti, hover primer pakai `--accent-hover` (bukan `#2563eb`), varian YT/GDrive/lock/danger pakai token, `.btn-sm/.btn-lg`, `min-height:40px` hanya untuk `pointer: coarse`
-- [ ] 4. css/30-layout.css ← **berikutnya** (baca dulu file-nya; ia mendefinisikan `.workspace`, `.panel`, `.panel-header`)
-- [ ] 5–13 belum
+- [x] 4. css/30-layout.css — grid `minmax(0, …)` (kolom tak melebar), `.panel` pakai `--shadow-md`, drag-zone pakai token (bukan biru lama), header panel seragam 48 px, judul panel 12px/650/tracking .08em (tidak berteriak), `#cueCount` mono tabular, judul `display:block` (memperbaiki "( 0 )" bercelah), segmented control filter dengan hover/active berkedalaman, pencarian fokus dengan ring `--accent-bg`, safe-area untuk APK, sentuh ≥34/40 px (input 16px anti-zoom iOS), ≤700 px filter & pencarian selebar penuh. **Token baru di `00-base.css`: `--sp-1..--sp-5` (skala spasi 4/8/12/16/24)** — pakai di langkah berikutnya. Diuji: `tests/smoke.py` lulus; screenshot 1440/1024/768/390 tanpa overflow horizontal.
+- [ ] 5. css/40-rundown.css ← **berikutnya** (kartu cue, filter, state kosong, status aktif/berikutnya/selesai; ganti hex ke token, pakai `--sp-*`)
+- [ ] 6–13 belum
+
+## Temuan yang ditunda dari langkah 4 (jangan lupa)
+- Emoji 🔍 / 🎵 / 🎛️ di judul panel & pencarian masih emoji → ganti ke SVG `.ico` di langkah 12 (butuh ubah `index.html`).
+- Header panel di ponsel (≤700 px): tombol "Reset Status Putar" / "Auto-siap" turun baris di bawah judul (tinggi ±81 px). Pertimbangkan menu aksi ringkas di langkah 12.
+- Belum ada penanganan landscape ponsel (tinggi ≤500 px).
+- `90-overrides.css` baris 28–38 masih menimpa `.workspace`/`.panel`; lebur di langkah 11.
 
 ## Catatan untuk sesi berikutnya
 - Belum ada pengujian visual; semua perubahan baru dibaca dari kode (tidak ada browser di sesi ini).
