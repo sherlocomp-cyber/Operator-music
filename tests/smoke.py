@@ -84,6 +84,20 @@ def run(browser, name, url, wav):
     pg.reload(); pg.wait_for_timeout(1000)
     check('lagu bertahan setelah reload', pg.locator('.cue-card').count() == 1)
 
+    # aksesibilitas: dialog, tombol tutup, toast
+    a11y = pg.evaluate('''() => {
+      const ms = [...document.querySelectorAll('.modal-backdrop')];
+      const ok = m => { const d = m.querySelector('.modal'); const t = d && document.getElementById(d.getAttribute('aria-labelledby'));
+        return d && d.getAttribute('role') === 'dialog' && d.getAttribute('aria-modal') === 'true' && t && t.textContent.trim()
+          && m.querySelector('.modal-header .btn-icon[aria-label="Tutup"]'); };
+      showToast('x', 'error');
+      return { n: ms.length, bad: ms.filter(m => !ok(m)).map(m => m.id),
+               live: document.getElementById('toastContainer').getAttribute('aria-live'),
+               alert: !!document.querySelector('.toast.error[role="alert"]') };
+    }''')
+    check('semua modal punya role=dialog, judul, tombol Tutup berlabel', a11y['n'] >= 8 and not a11y['bad'], str(a11y['bad']))
+    check('toast: aria-live + galat role=alert', a11y['live'] == 'polite' and a11y['alert'])
+
     check('tanpa error JS', not errs, str(errs[:3]))
     ctx.close()
 

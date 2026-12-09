@@ -4,6 +4,7 @@ function showToast(msg, type = 'success') {
   const el = document.createElement('div');
   el.className = `toast ${type}`;
   el.textContent = msg;
+  if (type === 'error') el.setAttribute('role', 'alert'); // galat dibacakan segera oleh pembaca layar
   container.appendChild(el);
   setTimeout(() => {
     el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = '0.2s';

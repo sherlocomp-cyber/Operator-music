@@ -188,13 +188,13 @@
     </section>
   </main>
 
-  <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
   <div class="modal-backdrop" id="ytModal">
-    <div class="modal" style="max-width:480px;">
+    <div class="modal" style="max-width:480px;" role="dialog" aria-modal="true" aria-labelledby="ytModalTitle">
       <div class="modal-header">
-        <h3 style="font-size:15px;">▶️ Tambah Lagu dari Link YouTube</h3>
-        <button class="btn-icon" onclick="closeModal('ytModal')">✕</button>
+        <h3 id="ytModalTitle" style="font-size:15px;">▶️ Tambah Lagu dari Link YouTube</h3>
+        <button class="btn-icon" aria-label="Tutup" onclick="closeModal('ytModal')">✕</button>
       </div>
       <div class="modal-body">
         <div class="info-box">
@@ -221,10 +221,10 @@
   </div>
 
   <div class="modal-backdrop" id="editModal">
-    <div class="modal" style="max-width:460px;">
+    <div class="modal" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
       <div class="modal-header">
-        <h3 style="font-size:15px;">✏️ Edit Detail Penampilan</h3>
-        <button class="btn-icon" onclick="closeModal('editModal')">✕</button>
+        <h3 id="editModalTitle" style="font-size:15px;">✏️ Edit Detail Penampilan</h3>
+        <button class="btn-icon" aria-label="Tutup" onclick="closeModal('editModal')">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="editCueId" />
@@ -253,10 +253,10 @@
   </div>
 
   <div class="modal-backdrop" id="gdriveModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gdriveModalTitle">
       <div class="modal-header">
-        <h3 style="font-size:15px;">☁️ Kumpulkan File dari Guru via Google Drive</h3>
-        <button class="btn-icon" onclick="closeModal('gdriveModal')">✕</button>
+        <h3 id="gdriveModalTitle" style="font-size:15px;">☁️ Kumpulkan File dari Guru via Google Drive</h3>
+        <button class="btn-icon" aria-label="Tutup" onclick="closeModal('gdriveModal')">✕</button>
       </div>
       <div class="modal-body">
         <div class="tabs">
@@ -294,8 +294,8 @@
   </div>
 
   <div class="modal-backdrop" id="dataModal">
-    <div class="modal" style="max-width:500px;">
-      <div class="modal-header"><h3 style="font-size:15px;">💾 Simpan / Pindah Pengaturan</h3><button class="btn-icon" onclick="closeModal('dataModal')">✕</button></div>
+    <div class="modal" style="max-width:500px;" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+      <div class="modal-header"><h3 id="dataModalTitle" style="font-size:15px;">💾 Simpan / Pindah Pengaturan</h3><button class="btn-icon" aria-label="Tutup" onclick="closeModal('dataModal')">✕</button></div>
       <div class="modal-body">
         <div class="info-box">File JSON berisi urutan rundown, catatan, titik mulai/berhenti, penanda detik, lagu pengiring, volume, dan rundown acara. <b>File audio/video tidak ikut</b> (terlalu besar): di perangkat baru, muat JSON lalu tambahkan ZIP/file yang sama — otomatis terpasang berdasarkan nama file.</div>
         <button class="btn btn-primary" id="btnExportJson">⬇️ Simpan Pengaturan (.json)</button>
@@ -306,8 +306,8 @@
   </div>
 
   <div class="modal-backdrop" id="agendaModal">
-    <div class="modal" style="max-width:960px;">
-      <div class="modal-header"><h3 style="font-size:15px;">📅 Rundown Acara</h3><button class="btn-icon" onclick="closeModal('agendaModal')">✕</button></div>
+    <div class="modal" style="max-width:960px;" role="dialog" aria-modal="true" aria-labelledby="agendaModalTitle">
+      <div class="modal-header"><h3 id="agendaModalTitle" style="font-size:15px;">📅 Rundown Acara</h3><button class="btn-icon" aria-label="Tutup" onclick="closeModal('agendaModal')">✕</button></div>
       <div class="modal-body">
         <div style="display:flex; gap:6px;">
           <button class="agtab active" data-pane="agView">📅 Tampilan Rundown</button>
@@ -351,8 +351,8 @@
   </div>
 
   <div class="modal-backdrop" id="agEditModal">
-    <div class="modal" style="max-width:480px;">
-      <div class="modal-header"><h3 style="font-size:15px;" id="agEditHead">✏️ Segmen</h3><button class="btn-icon" onclick="closeModal('agEditModal')">✕</button></div>
+    <div class="modal" style="max-width:480px;" role="dialog" aria-modal="true" aria-labelledby="agEditHead">
+      <div class="modal-header"><h3 style="font-size:15px;" id="agEditHead">✏️ Segmen</h3><button class="btn-icon" aria-label="Tutup" onclick="closeModal('agEditModal')">✕</button></div>
       <div class="modal-body">
         <div class="form-group"><label>Nama segmen</label><input id="aeTitle" class="form-control" /></div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
@@ -371,8 +371,8 @@
   </div>
 
   <div class="modal-backdrop" id="checkModal">
-    <div class="modal" style="max-width:580px;">
-      <div class="modal-header"><h3 style="font-size:15px;">✅ Cek Kesiapan Acara</h3><button class="btn-icon" onclick="closeModal('checkModal')">✕</button></div>
+    <div class="modal" style="max-width:580px;" role="dialog" aria-modal="true" aria-labelledby="checkModalTitle">
+      <div class="modal-header"><h3 id="checkModalTitle" style="font-size:15px;">✅ Cek Kesiapan Acara</h3><button class="btn-icon" aria-label="Tutup" onclick="closeModal('checkModal')">✕</button></div>
       <div class="modal-body">
         <div id="ckVerdict" style="font-weight:800; font-size:15px;"></div>
         <div id="ckList" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -383,10 +383,10 @@
 
   <div class="modal-backdrop" id="shortcutsModal">
 
-    <div class="modal" style="max-width:440px;">
+    <div class="modal" style="max-width:440px;" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
       <div class="modal-header">
-        <h3 style="font-size:15px;">⌨️ Tombol Pintas Operator (Keyboard)</h3>
-        <button class="btn-icon" onclick="closeModal('shortcutsModal')">✕</button>
+        <h3 id="shortcutsModalTitle" style="font-size:15px;">⌨️ Tombol Pintas Operator (Keyboard)</h3>
+        <button class="btn-icon" aria-label="Tutup" onclick="closeModal('shortcutsModal')">✕</button>
       </div>
       <div class="modal-body" style="gap:9px;">
         <div style="display:flex; justify-content:space-between;"><span>Play / Pause Lagu Utama</span><kbd>Spasi</kbd></div>
