@@ -28,5 +28,5 @@ python3 build.py           # perbarui dist/
 
 ## Catatan teknis
 - Fungsi bernama sama tidak boleh dideklarasikan dua kali (yang terakhir diam-diam menang). Itu sumber kode mati yang sudah dibersihkan sekali.
-- `css/90-overrides.css` menimpa aturan di file CSS sebelumnya; cek di sana jika perubahan gaya tidak berefek.
+- `css/90-overrides.css` sudah dihapus (dilebur ke file asal). `css/95-agenda.css` dimuat terakhir dan menimpa gaya penanda detik/Deck A; cek di sana jika perubahan gaya tidak berefek.
 - Hal yang belum bisa diuji otomatis: YouTube, Google Drive API, perilaku APK di perangkat. Beri tahu pengguna bila perubahan menyentuhnya.

@@ -36,7 +36,7 @@ Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berja
 | `js/25-operator-tools.js` | auto-siap, volume per lagu, STOP darurat, layar penuh, wake lock/baterai, cek kesiapan |
 | `js/99-main.js` | `initApp`, pemulihan lagu terakhir |
 
-CSS: `00-base` → `10-header` → `20-buttons` → `30-layout` → `40-rundown` → `50-deck-a` → `60-deck-b` → `70-toast` → `80-modals` → `90-overrides` → `95-agenda`.
+CSS: `00-base` → `10-header` → `20-buttons` → `30-layout` → `40-rundown` → `50-deck-a` → `60-deck-b` → `70-toast` → `80-modals` → `95-agenda` (`90-overrides` sudah dilebur ke file asalnya, redesign langkah 11).
 
 ## Keputusan
 - Skrip klasik berbagi satu cakupan (bukan ES module) agar tetap jalan dari `file://` dan identik dengan aslinya.
@@ -55,7 +55,7 @@ Fungsi dideklarasikan dua kali dan versi pertama tidak pernah dipakai (yang tera
 ## Kandidat perbaikan (usulan, belum dikerjakan)
 1. `updateStatusUI()` memanggil `renderCueList()` penuh tiap perubahan status; bisa berat jika lagu ratusan.
 2. Dua listener `click` pada `#agList` (`19-agenda-view.js`: satu untuk `data-load`, satu untuk `data-act`); bisa digabung jadi satu.
-3. `css/90-overrides.css` menimpa aturan di file sebelumnya (`.btn-icon`, `.cue-title`, `.workspace`, dst.); bisa dilebur ke file asalnya.
+3. ~~`css/90-overrides.css` dilebur~~ — selesai (redesign UI/UX langkah 11).
 4. Kunci `localStorage` (`stagecue_*`) tersebar; satu modul penyimpanan akan memudahkan migrasi.
 5. Penamaan campur Indonesia/Inggris dan versi di komentar (`v3.1`, `v3.2`, `v3.5`) bisa dirapikan.
 6. Tambah tes otomatis untuk fungsi murni (`matchScore`, `syncOrderFromAgenda`, `agStats`).

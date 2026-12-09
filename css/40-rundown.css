@@ -2,9 +2,7 @@
    40-rundown.css — Panel kiri: daftar cue (kartu lagu), badge, empty state
    Hanya token dari 00-base.css (tanpa hex baru). Selector & kelas lama
    dipertahankan karena dipakai js/06-rundown.js.
-   Catatan: 90-overrides.css masih menimpa .btn-icon (32px), .btn-play-row
-   (min-width 82 / tinggi 34), .cue-title (14px) dan latar .next-cue;
-   nilai di sini sengaja disamakan agar peleburan di langkah 11 tanpa efek.
+   (Sisa 90-overrides.css sudah dilebur di sini pada langkah 11.)
    Status kartu: aktif = hijau (bar kiri + cincin), berikutnya = amber
    (bar kiri), selesai = redup. Bar memakai inset box-shadow, bukan border,
    supaya isi kartu tidak bergeser saat status berubah.
@@ -12,7 +10,8 @@
 
 /* ---------- Wadah daftar ---------- */
 .cue-list-container {
-  flex: 1; overflow-y: auto;
+  flex: 1; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
   padding: var(--sp-3);
   padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom, 0px));
   display: flex; flex-direction: column; gap: var(--sp-2);
@@ -39,6 +38,7 @@
 .cue-card {
   background: var(--bg-card); border: 1px solid var(--border);
   border-radius: var(--r-lg); padding: var(--sp-2) var(--sp-3);
+  scroll-margin: 10px;
   display: grid; grid-template-columns: auto 1fr auto;
   align-items: center; gap: var(--sp-3);
   transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease),
@@ -167,4 +167,16 @@
   .cue-actions .btn-icon { width: 40px; height: 40px; font-size: 14px; }
   .cue-actions .btn-play-row { min-height: 40px; height: 40px; }
   .cue-num { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* ---------- Tablet/ponsel: halaman yang di-scroll ---------- */
+@media (max-width: 1050px) {
+  .cue-list-container { overflow: visible; min-height: 280px; }
+}
+
+/* ---------- Ponsel: nomor/handle disembunyikan (urutkan lewat ▲/▼), aksi membungkus ---------- */
+@media (max-width: 700px) {
+  .cue-card { grid-template-columns: 1fr auto; }
+  .cue-left { display: none; }
+  .cue-actions { flex-wrap: wrap; justify-content: flex-end; max-width: 150px; }
 }

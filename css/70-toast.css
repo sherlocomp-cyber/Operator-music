@@ -3,8 +3,7 @@
    Tipe yang dipakai JS: success (default), warn, error. Kelas lain = netral.
    Hanya token dari 00-base.css (tanpa hex baru). JS menyetel opacity/transform
    inline saat menutup (transisi 0.2s), jadi jangan beri transition pada .toast.
-   Catatan: 90-overrides.css masih menimpa .toast-container (max-width
-   min(92vw, 380px)) — nilai di sini disamakan; dilebur di langkah 11.
+   (90-overrides.css sudah dilebur di sini pada langkah 11.)
    role="status"/aria-live untuk #toastContainer butuh index.html → langkah 12.
    ========================================================================== */
 

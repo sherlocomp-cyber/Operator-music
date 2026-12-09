@@ -117,7 +117,9 @@ header { transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
 body.on-air header {
   border-bottom-color: var(--green);
   box-shadow: 0 2px 24px -4px var(--green-bg), var(--shadow-sm);
+  box-shadow: 0 2px 26px color-mix(in srgb, var(--green) 28%, transparent), var(--shadow-sm); /* glow ON AIR sekuat sebelumnya; baris di atas = fallback */
 }
+body.on-air .logo-badge { animation: pulseAlert 1.4s infinite; }
 
 /* ---------- Tablet: header ikut tergulung bersama halaman ---------- */
 @media (max-width: 1050px) {
@@ -127,8 +129,8 @@ body.on-air header {
 
 /* ---------- Ponsel: satu baris aksi yang bisa digeser, tinggi header terbatas ---------- */
 @media (max-width: 700px) {
-  header { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
-  .event-title-input { max-width: 100%; font-size: 15px; }
+  header { padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); gap: 8px; }
+  .event-title-input { width: 100%; max-width: 100%; font-size: 15px; }
   .mini-progress-track { width: 64px; }
 
   .top-actions {

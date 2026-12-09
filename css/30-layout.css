@@ -1,8 +1,8 @@
 /* ==========================================================================
    30-layout.css — Workspace, panel, header panel, toolbar rundown
    Hanya token dari 00-base.css. Nama kelas dipertahankan (dipakai JS:
-   .drag-over-zone, .filter-pill.active). Override responsif ada di
-   90-overrides.css sampai langkah 11.
+   .drag-over-zone, .filter-pill.active). Aturan scroll/tablet dari
+   90-overrides.css sudah dilebur (langkah 11).
    ========================================================================== */
 
 /* ---- Workspace: dua kolom, kolom boleh menyusut (minmax 0) ---- */
@@ -15,9 +15,11 @@
   padding-right: max(var(--sp-4), env(safe-area-inset-right));
   padding-bottom: max(var(--sp-4), env(safe-area-inset-bottom));
   overflow: hidden;
+  grid-template-rows: minmax(0, 1fr); min-height: 0; /* kolom boleh di-scroll sendiri */
 }
 @media (max-width: 1050px) {
-  body { height: auto; overflow: auto; }
+  body { height: auto; min-height: 100dvh; overflow: auto; }
+  .workspace { grid-template-rows: none; }
   .workspace { grid-template-columns: minmax(0, 1fr); overflow: visible; gap: var(--sp-3); padding: var(--sp-3); }
 }
 @media (max-width: 700px) {
@@ -115,4 +117,10 @@
   .search-wrap { max-width: none; flex-basis: 100%; }
   .filter-pills { width: 100%; }
   .filter-pill { flex: 1; text-align: center; }
+}
+
+/* Panel boleh menyusut di grid; di tablet/ponsel halaman yang di-scroll, bukan panel */
+.panel { min-height: 0; }
+@media (max-width: 1050px) {
+  .panel { overflow: visible; }
 }

@@ -4,8 +4,7 @@
    Hanya token dari 00-base.css (tanpa hex baru). ID & kelas lama tetap karena
    dipakai js/10-deck-a-player.js, 11-cuepoints.js, 04-audio-engine.js.
    @keyframes pulseAlert hanya ada di 00-base.css (duplikat di sini dihapus).
-   Catatan: 90-overrides.css masih menimpa .np-title (20px) dan .btn-giant-play
-   (padding 16 / 16px); 95-agenda.css menimpa .cp-chip.stop/start/pause,
+   Catatan: 90-overrides.css sudah dilebur (langkah 11); 95-agenda.css menimpa .cp-chip.stop/start/pause,
    .scrubber-pin.stop/pause/start, .btn-giant-play.awaiting, .btn-pausept,
    .btn-stoppt, .btn-startpt. Nilai di sini disamakan/kompatibel; hex di 95
    dirapikan di langkah 10.
@@ -13,8 +12,9 @@
 
 /* ---------- Wadah console ---------- */
 .console-body {
-  flex: 1; overflow-y: auto;
-  padding: var(--sp-3) var(--sp-4);
+  flex: 1; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-5) + var(--sp-1));
   display: flex; flex-direction: column; gap: var(--sp-3);
 }
 
@@ -219,4 +219,15 @@ body.on-air .v-bar { background: var(--green); }
   .cuepoints-input-row input { font-size: 16px; min-height: 44px; }
   .cp-chip { min-height: 36px; padding: var(--sp-1) var(--sp-3); }
   .cp-del { padding: var(--sp-2); margin: calc(var(--sp-2) * -1); }
+}
+
+/* ---------- Tablet/ponsel: halaman yang di-scroll ---------- */
+@media (max-width: 1050px) {
+  .console-body { overflow: visible; }
+}
+
+/* ---------- Ponsel: transport 2 kolom ---------- */
+@media (max-width: 700px) {
+  .transport-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-fade, .btn-stop, .btn-loop { grid-column: span 1; }
 }
