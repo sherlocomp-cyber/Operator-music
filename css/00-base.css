@@ -1,42 +1,118 @@
-/* Token warna, reset, scrollbar, body */
+/* ==========================================================================
+   00-base.css — Design tokens, reset, tipografi, fokus, utilitas
+   StageCue Pro · design system "Stage Dark"
+   Nama token lama (--bg-card, --text-muted, --amber-bg, dst.) sengaja
+   dipertahankan karena masih dipakai inline oleh template JS.
+   ========================================================================== */
 :root {
-  --bg-app: #060911;
-  --bg-panel: #0d1320;
-  --bg-card: #141d2f;
-  --bg-card-hover: #1b273f;
-  --bg-elevated: #1e293b;
-  --border: #23314a;
-  --border-light: #35496b;
-  --text-main: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #7c8ea6;
-  --accent: #3b82f6;
-  --accent-glow: rgba(59, 130, 246, 0.35);
-  --green: #10b981;
-  --green-dark: #059669;
-  --cyan: #06b6d4;
-  --cyan-bg: rgba(6, 182, 212, 0.13);
-  --amber: #f59e0b;
-  --amber-bg: rgba(245, 158, 11, 0.14);
-  --red: #ef4444;
-  --red-bg: rgba(239, 68, 68, 0.15);
+  color-scheme: dark;
+
+  /* Permukaan: netral kebiruan, berlapis menurut elevasi */
+  --bg-app: #0a0c12;
+  --bg-panel: #0f121a;
+  --bg-card: #151925;
+  --bg-card-hover: #1a1f2e;
+  --bg-elevated: #1d2232;
+  --bg-overlay: rgba(5, 7, 12, 0.74);
+
+  /* Garis */
+  --border: #222839;
+  --border-light: #2f3750;
+  --border-strong: #3b4666;
+
+  /* Teks (kontras >= 4.5:1 di atas semua permukaan) */
+  --text-main: #eef1f7;
+  --text-secondary: #bac2d4;
+  --text-muted: #8d96ac;
+
+  /* Merek / aksi utama */
+  --accent: #4361ee;
+  --accent-hover: #3a55d6;
+  --accent-text: #a9b8ff;
+  --accent-bg: rgba(67, 97, 238, 0.14);
+  --accent-glow: rgba(67, 97, 238, 0.35);
+
+  /* Semantik: hijau = tayang/putar, amber = berikutnya/jeda/peringatan,
+     merah = berhenti/bahaya, cyan = Deck B (pengiring) */
+  --green: #2fd18b;
+  --green-dark: #22b574;
+  --green-text: #6ee7b7;
+  --green-bg: rgba(47, 209, 139, 0.13);
+  --cyan: #22c7e0;
+  --cyan-text: #7fe3f2;
+  --cyan-bg: rgba(34, 199, 224, 0.12);
+  --amber: #f5b53d;
+  --amber-text: #fcd58a;
+  --amber-bg: rgba(245, 181, 61, 0.13);
+  --red: #e5484d;
+  --red-solid: #d93036;
+  --red-text: #ff9a9d;
+  --red-bg: rgba(229, 72, 77, 0.14);
+
+  /* Bentuk */
+  --r-sm: 6px;
+  --r-md: 9px;
+  --r-lg: 12px;
+  --r-xl: 16px;
   --radius: 14px;
+
+  /* Bayangan */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 64px -12px rgba(0, 0, 0, 0.7);
+
+  /* Tipografi: font sistem agar tetap cepat & konsisten saat offline */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-::-webkit-scrollbar { width: 7px; height: 7px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #263650; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: #3b5175; }
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+[hidden] { display: none !important; }
 
 body {
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: var(--bg-app);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--text-main);
+  background: var(--bg-app);
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+h1, h2, h3 { font-weight: 700; line-height: 1.25; }
+input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--accent-text); }
+
+/* Scrollbar tipis */
+* { scrollbar-width: thin; scrollbar-color: #2a3350 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a3350; border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #3b4666; background-clip: content-box; }
+
+/* Fokus keyboard yang selalu terlihat */
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* Utilitas */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.ico {
+  width: 16px; height: 16px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.muted-note { font-size: 12px; color: var(--text-muted); }
+
+@keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
