@@ -58,8 +58,8 @@ Hindari tampilan "dashboard buatan AI" yang generik: tiap keputusan harus punya 
 | 1 | `HANDOFF-UIUX.md` | audit + rencana ✅ |
 | 2 | `css/10-header.css` | header berbasis token ✅ |
 | 3 | `css/20-buttons.css` | skala & varian tombol ✅ |
-| 4 | `css/30-layout.css` | grid workspace, panel, header panel, breakpoint desktop/tablet/mobile |
-| 5 | `css/40-rundown.css` | kartu cue, filter pill, pencarian, state kosong, status aktif/berikutnya/selesai |
+| 4 | `css/30-layout.css` | grid workspace, panel, header panel, breakpoint desktop/tablet/mobile ✅ |
+| 5 | `css/40-rundown.css` | kartu cue, filter pill, pencarian, state kosong, status aktif/berikutnya/selesai ✅ |
 | 6 | `css/50-deck-a.css` | pemutar utama, readout waktu, scrubber, transport (≥44 px sentuh), volume; ganti hex ke token; hapus `pulseAlert` dobel |
 | 7 | `css/60-deck-b.css` | pad pengiring, crossfade, footer |
 | 8 | `css/70-toast.css` | toast (sukses/error/info) |
@@ -74,17 +74,27 @@ Hindari tampilan "dashboard buatan AI" yang generik: tiap keputusan harus punya 
 - [x] 2. css/10-header.css — token penuh, `position:sticky` ≤1050 px, strip aksi geser ≤700 px, `#btnPanic` & `#btnClearAll` diberi perlakuan khusus lewat selector ID (inline style STOP tetap berlaku)
 - [x] 3. css/20-buttons.css — transisi per-properti, hover primer pakai `--accent-hover` (bukan `#2563eb`), varian YT/GDrive/lock/danger pakai token, `.btn-sm/.btn-lg`, `min-height:40px` hanya untuk `pointer: coarse`
 - [x] 4. css/30-layout.css — grid `minmax(0, …)` (kolom tak melebar), `.panel` pakai `--shadow-md`, drag-zone pakai token (bukan biru lama), header panel seragam 48 px, judul panel 12px/650/tracking .08em (tidak berteriak), `#cueCount` mono tabular, judul `display:block` (memperbaiki "( 0 )" bercelah), segmented control filter dengan hover/active berkedalaman, pencarian fokus dengan ring `--accent-bg`, safe-area untuk APK, sentuh ≥34/40 px (input 16px anti-zoom iOS), ≤700 px filter & pencarian selebar penuh. **Token baru di `00-base.css`: `--sp-1..--sp-5` (skala spasi 4/8/12/16/24)** — pakai di langkah berikutnya. Diuji: `tests/smoke.py` lulus; screenshot 1440/1024/768/390 tanpa overflow horizontal.
-- [ ] 5. css/40-rundown.css ← **berikutnya** (kartu cue, filter, state kosong, status aktif/berikutnya/selesai; ganti hex ke token, pakai `--sp-*`)
-- [ ] 6–13 belum
+- [x] 5. css/40-rundown.css — semua hex lama diganti token (tanpa hex baru); spasi pakai `--sp-*`; status kartu: **aktif** = border hijau + bar kiri inset + cincin `--green-bg`, **berikutnya** = bar kiri amber (inset box-shadow, bukan `border-left` 4px, jadi isi kartu tidak bergeser), **selesai** = redup `--bg-panel`; badge disederhanakan (tipe file audio netral, video aksen, YouTube merah; hijau/amber hanya untuk status Auto-Next/Berikutnya; semua badge `border:1px solid transparent` agar tinggi sama); `.cue-num` mono tabular; hover dibungkus `@media (hover: hover)` (tidak lengket di layar sentuh); teks tombol PLAY di atas hijau/amber pakai `--bg-app` (hover hijau tidak lagi putih di atas hijau, kontras buruk); `.btn-icon:disabled` diberi gaya (▲/▼ di ujung daftar); `.cue-meta` tabular + ellipsis; **bug lama diperbaiki:** penanda `drop-above` tidak terlihat di kartu aktif/berikutnya karena kalah spesifisitas; sentuh: `.cue-actions .btn-icon` & tombol PLAY 40 px (spesifisitas dinaikkan agar menang atas `90-overrides.css`), padding bawah daftar `env(safe-area-inset-bottom)`. Nilai `.btn-icon` 32px, `.btn-play-row` 82×34, `.cue-title` 14px sengaja disamakan dengan `90-overrides.css`. **Belum diuji di browser** (sesi tanpa browser/`tests/smoke.py`); kelas dan struktur DOM `js/06-rundown.js` tidak diubah.
+- [ ] 6. css/50-deck-a.css ← **berikutnya** (pemutar utama, readout waktu mono tabular, scrubber, transport ≥44 px sentuh, volume; ganti SEMUA hex ke token termasuk `#152136/#0c121f`, `#34d399`, `#fde68a`, `#fecaca`, `#f87171`, `#fca5a5`, `#67e8f9`, gradasi hijau; `'JetBrains Mono'` → `var(--font-mono)`; hapus `@keyframes pulseAlert` dobel; pakai `--sp-*`; cek dulu JS di `10-deck-a-player.js` untuk kelas yang dipakai)
+- [ ] 7–13 belum
 
-## Temuan yang ditunda dari langkah 4 (jangan lupa)
+## Temuan yang ditunda (jangan lupa)
+Dari langkah 4:
 - Emoji 🔍 / 🎵 / 🎛️ di judul panel & pencarian masih emoji → ganti ke SVG `.ico` di langkah 12 (butuh ubah `index.html`).
 - Header panel di ponsel (≤700 px): tombol "Reset Status Putar" / "Auto-siap" turun baris di bawah judul (tinggi ±81 px). Pertimbangkan menu aksi ringkas di langkah 12.
 - Belum ada penanganan landscape ponsel (tinggi ≤500 px).
 - `90-overrides.css` baris 28–38 masih menimpa `.workspace`/`.panel`; lebur di langkah 11.
 
+Dari langkah 5:
+- Ikon di kartu cue (🎹 ✏️ ✕ ⏱ 📄 📌 🔗 ▲ ▼ ⠿) dan state kosong (🎶 📂 ▶️) ditulis di template `js/06-rundown.js` sebagai emoji/teks. Mengganti ke SVG `.ico` butuh ubah JS (bukan CSS) — putuskan di langkah 12 (risiko: kecil, tetapi menyentuh render daftar yang dipakai LIVE; uji lewat smoke test). Tombol ✕/▲/▼/✏️/🎹 juga belum punya `aria-label` (hanya `title`).
+- Pesan "Tidak ada lagu di kategori/pencarian ini." dan ikon 🎶 pada state kosong memakai gaya inline di JS; tidak bisa dirapikan lewat CSS tanpa ubah JS (kelas baru mis. `.empty-note`).
+- `90-overrides.css` di ≤700 px menyembunyikan `.cue-left` (nomor urut & handle hilang di ponsel) dan membatasi `.cue-actions` ke 150 px; dengan tombol 40 px aksi wrap ke ±2 baris. Putuskan di langkah 11: tampilkan nomor kecil di ponsel atau pindahkan aksi sekunder (▲▼✏️✕) ke menu ringkas.
+- `.btn-icon` dipakai global; belum dicek apakah dipakai di luar kartu cue (cari `btn-icon` di `index.html` & `js/` saat langkah 11/12).
+- HTML5 drag & drop tidak jalan di layar sentuh; handle ⠿ hanya berguna di desktop. Pengurutan di ponsel lewat ▲/▼.
+
 ## Catatan untuk sesi berikutnya
-- Belum ada pengujian visual; semua perubahan baru dibaca dari kode (tidak ada browser di sesi ini).
+- Belum ada pengujian visual; semua perubahan baru dibaca dari kode (tidak ada browser di sesi ini). Lakukan cek visual + `tests/smoke.py` begitu ada akses lokal/CI (langkah 13).
 - Tombol transport/Deck (`.btn-fade`, `.btn-seek`, `.btn-stop`, `.btn-loop`, `.btn-duck`, `.btn-giant-play`, `.btn-pausept`, `.btn-stoppt`, `.btn-startpt`, `.btn-crossfade`) didefinisikan di `50`/`60`; jangan diulang di `20`.
 - Di header ponsel, `.top-actions .btn` diberi `min-height:40px` di `10-header.css` (tumpang tindih aman dengan langkah 3).
 - Jangan sentuh JS pemutaran (Deck A/B, fade, titik berhenti) dalam redesign ini.
+- Token yang tersedia untuk teks/latar status: `--green/--green-text/--green-bg`, `--amber/--amber-text/--amber-bg`, `--red/--red-text/--red-bg`, `--cyan/--cyan-text/--cyan-bg`, `--accent/--accent-text/--accent-bg`. Teks gelap di atas isi hijau/amber: `var(--bg-app)`.
