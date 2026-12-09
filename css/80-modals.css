@@ -1,34 +1,166 @@
-/* Modal, form, tab, kbd */
+/* ==========================================================================
+   80-modals.css — Dialog, form, tab, info-box, daftar GDrive, kbd
+   Hanya token dari 00-base.css (tanpa hex/rgba mentah). Kelas/ID tidak diubah:
+   JS memakai .modal-backdrop(.open), .tab-btn(.active), .tab-content(.active),
+   .gdrive-file-item, .info-box (js/12-modals.js, 14-gdrive.js, 15-keyboard.js).
+   z-index 60 sengaja di bawah toast (100).
+   ========================================================================== */
+
+/* ----- Backdrop & dialog ----- */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(5px);
-  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+  position: fixed; inset: 0; z-index: 60;
+  display: none; align-items: center; justify-content: center;
+  padding: var(--sp-4);
+  padding-top: max(var(--sp-4), env(safe-area-inset-top));
+  padding-bottom: max(var(--sp-4), env(safe-area-inset-bottom));
+  background: var(--bg-overlay);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
-.modal-backdrop.open { display: flex; }
+.modal-backdrop.open { display: flex; animation: modalFade .16s var(--ease); }
+
 .modal {
-  background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 16px;
-  width: 100%; max-width: 560px; max-height: 90vh;
-  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  width: 100%; max-width: 560px;
+  max-height: 90vh; max-height: 90dvh;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light); border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  animation: modalRise .2s var(--ease);
 }
-.modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-.modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; font-size: 13.5px; line-height: 1.5; }
-.modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
 
-.form-group { display: flex; flex-direction: column; gap: 5px; }
-.form-group label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.modal-header {
+  flex-shrink: 0; min-height: 56px;
+  display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 {
+  font-size: 15px; font-weight: 650; letter-spacing: -0.01em;
+  color: var(--text-main); text-wrap: balance;
+}
+.modal-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: var(--sp-4);
+  padding: var(--sp-5);
+  font-size: 13.5px; line-height: 1.55; color: var(--text-secondary);
+  user-select: text; -webkit-user-select: text;
+}
+.modal-body b, .modal-body strong { color: var(--text-main); font-weight: 650; }
+.modal-footer {
+  flex-shrink: 0;
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5);
+  padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--bg-app);
+}
+
+/* ----- Form ----- */
+.form-group { display: flex; flex-direction: column; gap: var(--sp-1); }
+.form-group label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--text-secondary);
+}
 .form-control {
-  background: var(--bg-app); border: 1px solid var(--border); color: var(--text-main);
-  padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13.5px;
+  width: 100%; min-height: 38px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-app); color: var(--text-main);
+  border: 1px solid var(--border-light); border-radius: var(--r-md);
+  font-family: inherit; font-size: 13.5px; line-height: 1.45;
+  user-select: text; -webkit-user-select: text;
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease), background-color .15s var(--ease);
 }
-.form-control:focus { outline: none; border-color: var(--accent); }
+textarea.form-control { resize: vertical; min-height: 64px; }
+.form-control::placeholder { color: var(--text-muted); opacity: 0.8; }
+@media (hover: hover) {
+  .form-control:hover { border-color: var(--border-strong); }
+}
+.form-control:focus, .form-control:focus-visible {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+.form-control[readonly] { background: var(--bg-card); color: var(--text-secondary); }
 
-.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-.tab-btn { padding: 7px 12px; font-size: 12.5px; background: var(--bg-app); color: var(--text-muted); border: 1px solid var(--border); }
-.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.tab-content { display: none; flex-direction: column; gap: 12px; }
+/* ----- Tab (segmented control) ----- */
+.tabs {
+  display: flex; gap: var(--sp-1); padding: var(--sp-1);
+  background: var(--bg-app); border: 1px solid var(--border); border-radius: var(--r-lg);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1 1 auto; white-space: nowrap;
+  padding: var(--sp-2) var(--sp-3); min-height: 34px;
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.2;
+  background: transparent; color: var(--text-muted);
+  border: 1px solid transparent; border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+}
+@media (hover: hover) {
+  .tab-btn:not(.active):hover { color: var(--text-main); background: var(--bg-card); }
+}
+.tab-btn.active {
+  background: var(--accent); color: var(--text-main); border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.tab-content { display: none; flex-direction: column; gap: var(--sp-3); }
 .tab-content.active { display: flex; }
-.info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 10px 12px; border-radius: 9px; font-size: 12.5px; color: #bfdbfe; }
 
-.gdrive-file-list { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-app); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
-.gdrive-file-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12.5px; }
-.gdrive-file-item:hover { background: var(--bg-card); }
-kbd { background: var(--bg-app); border: 1px solid var(--border-light); padding: 2px 7px; border-radius: 5px; font-family: monospace; color: var(--cyan); font-size: 12px; }
+/* ----- Info box (netral/aksen; varian status ditimpa inline oleh JS) ----- */
+.info-box {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--accent-bg); color: var(--accent-text);
+  border: 1px solid var(--border-light); border-radius: var(--r-md);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-size: 12.5px; line-height: 1.55;
+}
+.info-box b, .info-box strong { color: var(--text-main); }
+
+/* ----- Daftar file GDrive ----- */
+.gdrive-file-list {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  max-height: 200px; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--sp-2);
+  background: var(--bg-app); border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.gdrive-file-item {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); min-height: 34px;
+  border-radius: var(--r-sm); font-size: 12.5px; color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .gdrive-file-item:hover { background: var(--bg-card); color: var(--text-main); }
+}
+
+/* ----- Kbd ----- */
+kbd {
+  display: inline-block; min-width: 24px; text-align: center;
+  padding: 2px var(--sp-2);
+  background: var(--bg-card); color: var(--cyan-text);
+  border: 1px solid var(--border-light); border-bottom-width: 2px; border-radius: var(--r-sm);
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.4;
+}
+
+@keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalRise { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* ----- Layar sentuh: target ≥40 px, input 16px (anti-zoom iOS) ----- */
+@media (pointer: coarse) {
+  .form-control { min-height: 44px; font-size: 16px; }
+  .tab-btn { min-height: 40px; }
+  .gdrive-file-item { min-height: 40px; }
+  .modal-footer .btn { min-height: 44px; }
+  .modal-header .btn-icon { min-width: 40px; min-height: 40px; }
+}
+
+/* ----- Ponsel ----- */
+@media (max-width: 700px) {
+  .modal-backdrop { padding: var(--sp-2); align-items: flex-end; }
+  .modal { max-height: 94vh; max-height: 94dvh; border-radius: var(--r-xl) var(--r-xl) var(--r-lg) var(--r-lg); }
+  .modal-header { padding-left: var(--sp-4); }
+  .modal-body { padding: var(--sp-4); gap: var(--sp-3); }
+  .modal-footer { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .modal-footer .btn { flex: 1 1 auto; justify-content: center; }
+}
