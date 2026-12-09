@@ -1,50 +1,103 @@
-/* Console: Deck B (pengiring) dan kartu "Berikutnya" */
+/* ==========================================================================
+   60-deck-b.css — Console: Deck B (pengiring) dan kartu "Berikutnya"
+   Hanya token dari 00-base.css (tanpa hex baru). Kelas/ID lama tetap karena
+   dipakai js/07-deck-b.js (.bg-pad, .bg-playing, .bg-pad-name, .bg-pad-sub,
+   .bg-pad-del — klik hapus dideteksi lewat classList, jadi jangan diganti nama).
+   Identitas Deck B = cyan (judul, pad aktif, crossfade). Kartu sendiri memakai
+   border netral seperti Deck A agar kedua deck setara secara hierarki.
+   Catatan: beberapa tombol di index.html masih punya gaya inline (padding,
+   warna cyan #67e8f9 di "+ Tambah Pengiring" dan persen volume) — dirapikan
+   di langkah 12.
+   ========================================================================== */
+
+/* ---------- Kartu & header ---------- */
 .deck-b-card {
-  background: linear-gradient(165deg, rgba(6, 182, 212, 0.1) 0%, #0d1524 100%);
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  border-radius: 13px; padding: 12px 14px;
+  background: linear-gradient(165deg, var(--cyan-bg) 0%, var(--bg-panel) 55%);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-xl); padding: var(--sp-4);
+  box-shadow: var(--shadow-sm);
 }
 .deck-b-header {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
+  gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-3);
 }
 .deck-b-title {
-  font-size: 12px; font-weight: 800; color: #67e8f9;
-  text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--cyan-text);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  display: flex; align-items: center; gap: var(--sp-2);
 }
-.deck-b-controls { display: flex; align-items: center; gap: 8px; }
+.deck-b-controls { display: flex; align-items: center; gap: var(--sp-2); }
 
+/* ---------- Pad pengiring ---------- */
 .bg-pads-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-  gap: 7px; margin-bottom: 9px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--sp-2); margin-bottom: var(--sp-3);
 }
 .bg-pad {
   background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 9px; padding: 8px 10px;
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  cursor: pointer; transition: 0.15s; text-align: left;
+  border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); min-height: 44px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  cursor: pointer; text-align: left;
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease),
+              box-shadow 0.14s var(--ease), transform 0.08s var(--ease);
 }
-.bg-pad:hover { border-color: var(--cyan); background: var(--bg-card-hover); }
-.bg-pad.bg-playing {
-  background: rgba(6, 182, 212, 0.22);
-  border-color: var(--cyan);
-  box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+@media (hover: hover) {
+  .bg-pad:hover { border-color: var(--cyan); background: var(--bg-card-hover); }
 }
-.bg-pad-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bg-pad-sub { font-size: 10px; color: var(--text-muted); }
-.bg-pad-del { color: var(--text-muted); font-size: 12px; padding: 2px 4px; border-radius: 4px; }
-.bg-pad-del:hover { color: var(--red); background: rgba(239,68,68,0.15); }
+.bg-pad:active { transform: scale(0.985); }
+/* Berputar: latar cyan + cincin halus (pola sama dengan kartu aktif Deck A) */
+.bg-pad.bg-playing,
+.bg-pad.bg-playing:hover {
+  background: var(--cyan-bg); border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-bg);
+}
+.bg-pad-name {
+  font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--text-main);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bg-playing .bg-pad-name { color: var(--cyan-text); }
+.bg-pad-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+.bg-playing .bg-pad-sub { color: var(--text-secondary); }
+.bg-pad-del {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; margin-right: calc(var(--sp-2) * -1);
+  color: var(--text-muted); font-size: 12px; border-radius: var(--r-sm);
+  transition: color 0.14s var(--ease), background-color 0.14s var(--ease);
+}
+.bg-pad-del:hover { color: var(--red-text); background: var(--red-bg); }
 
-.deck-b-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+/* ---------- Footer: volume, fade stop, crossfade ---------- */
+.deck-b-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-3); flex-wrap: wrap;
+}
 .btn-crossfade {
-  flex: 1; padding: 9px 12px; font-size: 12px; font-weight: 800;
+  flex: 1 1 220px; min-height: 40px; padding: var(--sp-2) var(--sp-3);
+  font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; cursor: pointer;
   background: linear-gradient(90deg, var(--cyan), var(--green));
-  color: #022026;
+  color: var(--bg-app); border-radius: var(--r-md);
+  transition: filter 0.14s var(--ease), transform 0.08s var(--ease);
 }
-.btn-crossfade:hover:not(:disabled) { filter: brightness(1.1); color: #000; }
+.btn-crossfade:hover:not(:disabled) { filter: brightness(1.1); }
+.btn-crossfade:active:not(:disabled) { transform: scale(0.98); }
+.btn-crossfade:disabled { opacity: 0.4; cursor: not-allowed; }
 
+/* ---------- Kartu "Berikutnya di Rundown" (tampil lewat inline display dari JS) ---------- */
 .up-next-card {
-  background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: 10px; padding: 9px 12px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--amber-bg); border: 1px solid var(--amber-bg);
+  box-shadow: inset 3px 0 0 var(--amber);
+  border-radius: var(--r-lg); padding: var(--sp-2) var(--sp-3);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+}
+
+/* ---------- Layar sentuh: target >= 44 px ---------- */
+@media (pointer: coarse) {
+  .bg-pad { min-height: 48px; }
+  .bg-pad-del {
+    min-width: 40px; height: 40px;
+    margin: calc(var(--sp-2) * -1) calc(var(--sp-3) * -1) calc(var(--sp-2) * -1) 0;
+  }
+  .btn-crossfade { min-height: 48px; }
+  .deck-b-footer .btn, .deck-b-controls .btn, .up-next-card .btn { min-height: 44px; }
+  .deck-b-footer input[type="range"] { height: 28px; }
 }
