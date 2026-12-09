@@ -12,6 +12,20 @@ function showToast(msg, type = 'success') {
   }, 3000);
 }
 
+// Toast dengan tombol "Urungkan" (8 detik) untuk aksi yang mudah salah tekan
+function showUndoToast(msg, onUndo) {
+  const el = document.createElement('div');
+  el.className = 'toast warn';
+  const text = document.createElement('span');
+  text.textContent = msg;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'toast-undo'; btn.textContent = 'Urungkan';
+  btn.addEventListener('click', () => { el.remove(); onUndo(); }, { once: true });
+  el.append(text, btn);
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 8000);
+}
+
 function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) return '00:00';
   const m = Math.floor(sec / 60);
