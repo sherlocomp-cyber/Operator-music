@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StageCue Pro v3.6 — Dual-Deck Stage Music Operator</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+/* --- css/00-base.css --- */
+/* Token warna, reset, scrollbar, body */
+:root {
+  --bg-app: #060911;
+  --bg-panel: #0d1320;
+  --bg-card: #141d2f;
+  --bg-card-hover: #1b273f;
+  --bg-elevated: #1e293b;
+  --border: #23314a;
+  --border-light: #35496b;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7c8ea6;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.35);
+  --green: #10b981;
+  --green-dark: #059669;
+  --cyan: #06b6d4;
+  --cyan-bg: rgba(6, 182, 212, 0.13);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --red: #ef4444;
+  --red-bg: rgba(239, 68, 68, 0.15);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #263650; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #3b5175; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-app);
+  color: var(--text-main);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* --- css/10-header.css --- */
+/* Header: logo, judul acara, progres, jam */
+header {
+  background: rgba(13, 19, 32, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 30;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo-badge {
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  width: 40px; height: 40px; border-radius: 11px;
+  display: grid; place-items: center;
+  font-weight: 900; font-size: 16px; color: #02121f;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+.event-meta-wrap { min-width: 0; }
+.event-title-input {
+  background: transparent; border: 1px solid transparent;
+  color: var(--text-main); font-size: 16px; font-weight: 700;
+  padding: 3px 8px; margin-left: -8px; border-radius: 7px;
+  width: 270px; max-width: 100%; transition: 0.2s;
+}
+.event-title-input:hover, .event-title-input:focus {
+  border-color: var(--border-light); background: var(--bg-card); outline: none;
+}
+
+.event-progress-line {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11.5px; color: var(--text-muted); margin-top: 2px;
+}
+.mini-progress-track {
+  width: 85px; height: 5px; background: var(--bg-card); border-radius: 99px; overflow: hidden;
+}
+.mini-progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  transition: width 0.3s ease;
+}
+
+.top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.clock-box {
+  background: var(--bg-app); border: 1px solid var(--border);
+  padding: 7px 12px; border-radius: 9px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 14.5px; font-weight: 700; color: var(--cyan);
+}
+
+/* --- css/20-buttons.css --- */
+/* Tombol umum (.btn, .btn-primary, dst.) */
+button {
+  cursor: pointer; border: none; border-radius: 9px;
+  font-family: inherit; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.15s ease;
+}
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn {
+  padding: 8px 12px; font-size: 12.5px;
+  background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+}
+.btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--border-light); }
+
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #2563eb; box-shadow: 0 4px 14px var(--accent-glow); }
+
+.btn-yt { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.btn-yt:hover:not(:disabled) { background: var(--red); color: #fff; }
+
+.btn-gdrive { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
+.btn-gdrive:hover:not(:disabled) { background: var(--accent); color: #fff; }
+
+.btn-lock-active { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+.btn-danger-outline { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+.btn-danger-outline:hover:not(:disabled) { background: var(--red); color: #fff; }
+
+/* --- css/30-layout.css --- */
+/* Layout workspace, panel, toolbar filter/cari */
+.workspace {
+  flex: 1; display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px; padding: 14px; overflow: hidden;
+}
+@media (max-width: 1050px) {
+  body { height: auto; overflow: auto; }
+  .workspace { grid-template-columns: 1fr; overflow: visible; }
+}
+
+.panel {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius); display: flex; flex-direction: column;
+  overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+}
+.panel.drag-over-zone {
+  outline: 2px dashed var(--accent); outline-offset: -4px;
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.panel-header {
+  padding: 11px 15px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; background: rgba(255,255,255,0.015);
+}
+.panel-title {
+  font-size: 13px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.7px; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.rundown-toolbar {
+  padding: 9px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; background: rgba(6, 9, 17, 0.4);
+}
+
+.filter-pills {
+  display: flex; gap: 4px; background: var(--bg-app);
+  padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+}
+.filter-pill {
+  padding: 5px 10px; font-size: 11.5px; border-radius: 6px;
+  background: transparent; color: var(--text-muted);
+}
+.filter-pill.active { background: var(--bg-elevated); color: var(--text-main); }
+
+.search-wrap { position: relative; flex: 1; max-width: 230px; min-width: 150px; }
+.search-box {
+  width: 100%; background: var(--bg-app); border: 1px solid var(--border);
+  color: var(--text-main); padding: 6px 10px 6px 28px;
+  border-radius: 8px; font-size: 12px;
+}
+.search-box:focus { outline: none; border-color: var(--accent); }
+.search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); pointer-events: none; }
+
+/* --- css/40-rundown.css --- */
+/* Panel kiri: kartu lagu (cue-card), empty state */
+.cue-list-container {
+  flex: 1; overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.empty-state {
+  margin: auto; text-align: center; padding: 38px 22px;
+  border: 2px dashed var(--border-light); border-radius: 16px;
+  color: var(--text-muted); max-width: 440px;
+}
+.empty-state h3 { color: var(--text-main); margin-bottom: 8px; font-size: 17px; }
+.empty-state p { font-size: 13px; line-height: 1.55; margin-bottom: 18px; }
+
+.cue-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 11px; padding: 10px 12px;
+  display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; gap: 11px; transition: 0.14s;
+}
+.cue-card:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
+.cue-card.played-cue { opacity: 0.6; background: #0f1624; }
+.cue-card.played-cue:hover { opacity: 0.94; }
+.cue-card.active-cue {
+  opacity: 1; border-color: var(--green);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(20, 29, 47, 0.96) 65%);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+}
+.cue-card.next-cue:not(.active-cue) { border-left: 4px solid var(--amber); }
+.cue-card.dragging { opacity: 0.35; }
+.cue-card.drop-above { box-shadow: 0 -3px 0 0 var(--accent); }
+
+.cue-left { display: flex; align-items: center; gap: 7px; }
+.drag-handle { cursor: grab; color: var(--text-muted); font-size: 15px; padding: 4px 2px; }
+.locked .drag-handle { display: none; }
+
+.cue-num {
+  background: var(--bg-app); border: 1px solid var(--border);
+  color: var(--text-secondary); font-family: monospace; font-weight: 800;
+  font-size: 12px; padding: 5px 7px; border-radius: 7px; min-width: 36px; text-align: center; cursor: pointer;
+}
+.active-cue .cue-num { background: var(--green); color: #022c1b; border-color: var(--green); }
+.played-cue:not(.active-cue) .cue-num { background: rgba(16, 185, 129, 0.15); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+
+.cue-info { min-width: 0; cursor: pointer; }
+.cue-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+.cue-title { font-weight: 700; font-size: 13.5px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; text-transform: uppercase; flex-shrink: 0; }
+.badge-audio { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+.badge-video { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+.badge-yt { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+.badge-autonext { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+.badge-next { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+.badge-done { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+
+.cue-meta { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.cue-note-pill { color: #fbbf24; font-weight: 600; background: rgba(245, 158, 11, 0.1); padding: 1px 6px; border-radius: 4px; }
+
+.cue-actions { display: flex; align-items: center; gap: 4px; }
+.btn-icon {
+  width: 29px; height: 29px; padding: 0; font-size: 12px;
+  background: var(--bg-app); border: 1px solid var(--border); color: var(--text-muted); border-radius: 7px;
+}
+.btn-icon:hover:not(:disabled) { color: var(--text-main); border-color: var(--border-light); background: var(--bg-elevated); }
+.btn-pin-active { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan); }
+
+.btn-play-row {
+  height: 31px; padding: 0 11px; font-size: 12px;
+  background: var(--green); color: #022c1b; font-weight: 800; border-radius: 8px;
+}
+.btn-play-row:hover { background: var(--green-dark); color: #fff; }
+.active-cue .btn-play-row { background: var(--amber); color: #241300; }
+
+/* --- css/50-deck-a.css --- */
+/* Console: Deck A (now playing, scrubber, transport, volume) */
+.console-body {
+  flex: 1; overflow-y: auto; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.deck-a-card {
+  background: linear-gradient(165deg, #152136 0%, #0c121f 100%);
+  border: 1px solid var(--border-light);
+  border-radius: 13px; padding: 13px 15px;
+}
+
+.np-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
+  padding: 3px 10px; border-radius: 99px;
+  background: rgba(148, 163, 184, 0.14); color: var(--text-muted);
+}
+.status-pill.playing { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+.status-pill.paused { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+
+.visualizer-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.v-bar { width: 4px; height: 3px; background: var(--border-light); border-radius: 2px; transition: height 0.08s ease; }
+
+.np-title { font-size: 18px; font-weight: 800; line-height: 1.25; margin-bottom: 3px; word-break: break-word; }
+.np-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+
+.np-teacher-alert {
+  background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a; padding: 8px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; margin-bottom: 8px; display: none;
+}
+
+.approaching-cue-alert {
+  background: rgba(239, 68, 68, 0.22); border: 1px solid var(--red);
+  color: #fecaca; padding: 7px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 700; margin-top: 6px; display: none;
+  animation: pulseAlert 0.8s infinite;
+}
+@keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+.video-preview-wrap {
+  background: #000; border-radius: 9px; overflow: hidden;
+  margin-bottom: 9px; display: none; border: 1px solid var(--border);
+  position: relative;
+}
+.video-preview-wrap.visible { display: block; }
+#mainMedia { width: 100%; max-height: 165px; display: block; background: #000; }
+#ytPlayerWrap { width: 100%; height: 170px; display: none; }
+#ytPlayerWrap iframe { width: 100%; height: 100%; border: 0; }
+
+.yt-error-fallback {
+  background: var(--red-bg); border: 1px solid var(--red);
+  padding: 8px 10px; border-radius: 8px; font-size: 12px;
+  display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+}
+
+.time-readout { display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; }
+.time-elapsed { font-size: 24px; font-weight: 800; color: #fff; }
+.time-total { font-size: 12px; color: var(--text-muted); }
+.time-remaining { font-size: 20px; font-weight: 800; color: var(--text-secondary); }
+.time-remaining.ending-soon { color: #f87171; animation: pulseAlert 0.9s infinite; }
+
+.scrubber-container { position: relative; padding: 5px 0; }
+.scrubber { width: 100%; accent-color: var(--green); height: 7px; cursor: pointer; position: relative; z-index: 2; }
+.scrubber-pins-layer { position: absolute; left: 7px; right: 7px; top: 0; bottom: 0; pointer-events: none; z-index: 3; }
+.scrubber-pin {
+  position: absolute; top: 1px; width: 10px; height: 16px; transform: translateX(-50%);
+  background: var(--amber); border: 1.5px solid #fff; border-radius: 4px;
+  pointer-events: auto; cursor: pointer;
+}
+
+.cuepoints-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
+.cuepoints-input-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.cuepoints-input-row input {
+  flex: 1; background: var(--bg-app); border: 1px solid var(--border);
+  color: var(--text-main); padding: 5px 9px; border-radius: 7px; font-size: 12px;
+}
+.cuepoints-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.cp-chip {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px;
+  padding: 3px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+}
+.cp-chip:hover { border-color: var(--amber); }
+.cp-time { color: var(--amber); font-family: monospace; font-weight: 800; }
+.cp-del { color: var(--text-muted); font-weight: 800; }
+.cp-del:hover { color: var(--red); }
+
+.transport-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
+.btn-giant-play {
+  grid-column: 1 / -1; padding: 13px; font-size: 15px; font-weight: 800;
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  color: #022c1b; border-radius: 10px; box-shadow: 0 5px 16px rgba(16, 185, 129, 0.25);
+}
+.btn-giant-play:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+.btn-giant-play.is-playing { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color: #241300; }
+
+.btn-fade { grid-column: span 2; padding: 9px; font-size: 12px; background: var(--bg-elevated); border: 1px solid var(--border-light); color: var(--text-main); }
+.btn-seek { padding: 9px 4px; font-size: 11.5px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); }
+.btn-stop { grid-column: span 2; padding: 8px; font-size: 12px; background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+.btn-stop:hover:not(:disabled) { background: var(--red); color: #fff; }
+.btn-loop { grid-column: span 2; padding: 8px; font-size: 12px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); }
+.btn-loop.loop-active { background: var(--cyan-bg); border-color: var(--cyan); color: #67e8f9; }
+
+.volume-bar {
+  margin-top: 9px; background: rgba(6, 9, 17, 0.45); border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.volume-slider-wrap { flex: 1; min-width: 140px; display: flex; align-items: center; gap: 7px; }
+.volume-slider-wrap input { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.vol-badge { font-size: 11px; font-family: monospace; font-weight: 700; min-width: 40px; text-align: right; }
+.vol-badge.boosted { color: var(--amber); }
+
+.btn-duck { padding: 7px 11px; font-size: 11.5px; background: var(--bg-card); border: 1px solid var(--border-light); color: var(--text-main); }
+.btn-duck.ducked { background: var(--amber); color: #1c1000; border-color: var(--amber); animation: pulseAlert 1.2s infinite; }
+
+/* --- css/60-deck-b.css --- */
+/* Console: Deck B (pengiring) dan kartu "Berikutnya" */
+.deck-b-card {
+  background: linear-gradient(165deg, rgba(6, 182, 212, 0.1) 0%, #0d1524 100%);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  border-radius: 13px; padding: 12px 14px;
+}
+.deck-b-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
+}
+.deck-b-title {
+  font-size: 12px; font-weight: 800; color: #67e8f9;
+  text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;
+}
+.deck-b-controls { display: flex; align-items: center; gap: 8px; }
+
+.bg-pads-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 7px; margin-bottom: 9px;
+}
+.bg-pad {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  cursor: pointer; transition: 0.15s; text-align: left;
+}
+.bg-pad:hover { border-color: var(--cyan); background: var(--bg-card-hover); }
+.bg-pad.bg-playing {
+  background: rgba(6, 182, 212, 0.22);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+}
+.bg-pad-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg-pad-sub { font-size: 10px; color: var(--text-muted); }
+.bg-pad-del { color: var(--text-muted); font-size: 12px; padding: 2px 4px; border-radius: 4px; }
+.bg-pad-del:hover { color: var(--red); background: rgba(239,68,68,0.15); }
+
+.deck-b-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.btn-crossfade {
+  flex: 1; padding: 9px 12px; font-size: 12px; font-weight: 800;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  color: #022026;
+}
+.btn-crossfade:hover:not(:disabled) { filter: brightness(1.1); color: #000; }
+
+.up-next-card {
+  background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px; padding: 9px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+/* --- css/70-toast.css --- */
+/* Toast notifikasi */
+.toast-container { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
+.toast {
+  background: var(--bg-elevated); border: 1px solid var(--border-light); color: var(--text-main);
+  padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.45); animation: slideUp 0.2s ease;
+}
+.toast.success { border-left: 4px solid var(--green); }
+.toast.warn { border-left: 4px solid var(--amber); }
+.toast.error { border-left: 4px solid var(--red); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- css/80-modals.css --- */
+/* Modal, form, tab, kbd */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 16px;
+  width: 100%; max-width: 560px; max-height: 90vh;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+}
+.modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; font-size: 13.5px; line-height: 1.5; }
+.modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.form-control {
+  background: var(--bg-app); border: 1px solid var(--border); color: var(--text-main);
+  padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13.5px;
+}
+.form-control:focus { outline: none; border-color: var(--accent); }
+
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.tab-btn { padding: 7px 12px; font-size: 12.5px; background: var(--bg-app); color: var(--text-muted); border: 1px solid var(--border); }
+.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tab-content { display: none; flex-direction: column; gap: 12px; }
+.tab-content.active { display: flex; }
+.info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 10px 12px; border-radius: 9px; font-size: 12.5px; color: #bfdbfe; }
+
+.gdrive-file-list { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-app); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.gdrive-file-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12.5px; }
+.gdrive-file-item:hover { background: var(--bg-card); }
+kbd { background: var(--bg-app); border: 1px solid var(--border-light); padding: 2px 7px; border-radius: 5px; font-family: monospace; color: var(--cyan); font-size: 12px; }
+
+/* --- css/90-overrides.css --- */
+/* Penyesuaian v3.1 (polish, responsif, scroll fix). Menimpa aturan di atas */
+/* ===== v3.1 polish ===== */
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+header { transition: box-shadow .3s, border-color .3s; }
+body.on-air header { border-bottom-color: var(--green); box-shadow: 0 2px 26px rgba(16,185,129,.28); }
+body.on-air .logo-badge { animation: pulseAlert 1.4s infinite; }
+.btn-icon { width: 32px; height: 32px; }
+.btn-play-row { min-width: 82px; height: 34px; }
+.cue-card { scroll-margin: 10px; }
+.cue-card.next-cue:not(.active-cue) { background: linear-gradient(90deg, rgba(245,158,11,.1), var(--bg-card) 60%); }
+.cue-title { font-size: 14px; }
+.np-title { font-size: 20px; }
+.btn-giant-play { padding: 16px; font-size: 16px; }
+.toast-container { max-width: min(92vw, 380px); }
+@media (max-width: 700px) {
+  header { padding: 8px 10px; }
+  .event-title-input { width: 100%; }
+  .cue-card { grid-template-columns: 1fr auto; }
+  .cue-left { display: none; }
+  .cue-actions { flex-wrap: wrap; justify-content: flex-end; max-width: 150px; }
+  .transport-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-fade, .btn-stop, .btn-loop { grid-column: span 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* fix: console & rundown bisa di-scroll (Deck B tidak terpotong) */
+body { height: 100vh; height: 100dvh; }
+.workspace { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.panel { min-height: 0; }
+.console-body, .cue-list-container { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+.console-body { padding-bottom: 28px; }
+@media (max-width: 1050px) {
+  body { height: auto; min-height: 100dvh; overflow-y: auto; }
+  .workspace { grid-template-rows: none; }
+  .panel { overflow: visible; }
+  .console-body, .cue-list-container { overflow: visible; }
+  .cue-list-container { min-height: 280px; }
+}
+
+/* --- css/95-agenda.css --- */
+/* Rundown Acara, titik berhenti, agenda (v3.2) */
+/* ===== v3.2: agenda, stop point, data ===== */
+.cuepoints-input-row { flex-wrap: wrap; }
+.cuepoints-input-row input { flex-basis: 100%; }
+.btn-stoppt { background: var(--red-bg); border: 1px solid rgba(239,68,68,.45); color: #fca5a5; padding: 5px 10px; font-size: 11.5px; }
+.btn-startpt { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.4); color: #6ee7b7; padding: 5px 10px; font-size: 11.5px; }
+.cp-chip.stop { border-color: var(--red); } .cp-chip.stop .cp-time { color: #f87171; }
+.cp-chip.start { border-color: var(--green); } .cp-chip.start .cp-time { color: var(--green); }
+.scrubber-pin.stop { background: var(--red); } .scrubber-pin.pause { background: var(--cyan); }
+.btn-pausept { background: var(--cyan-bg); border: 1px solid rgba(6,182,212,.5); color: #67e8f9; padding: 5px 10px; font-size: 11.5px; }
+.cp-chip.pause { border-color: var(--cyan); } .cp-chip.pause .cp-time { color: #67e8f9; }
+.btn-giant-play.awaiting { animation: pulseAlert .9s infinite; box-shadow: 0 0 0 3px var(--cyan), 0 5px 16px rgba(6,182,212,.4); } .scrubber-pin.start { background: var(--green); }
+.badge-miss { background: var(--red-bg); color: #fca5a5; }
+.badge-warn { background: var(--amber-bg); color: var(--amber); }
+.agtab { padding: 7px 12px; font-size: 12.5px; background: var(--bg-app); color: var(--text-muted); border: 1px solid var(--border); }
+.agtab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.agpane { display: none; flex-direction: column; gap: 12px; } .agpane.active { display: flex; }
+.ag-list { display: flex; flex-direction: column; gap: 8px; }
+.ag-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
+.ag-item.now { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+.ag-item.done { opacity: .5; }
+.ag-time { font-family: monospace; font-weight: 800; color: var(--cyan); font-size: 15px; }
+.ag-title { font-weight: 700; font-size: 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ag-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.ag-music { font-size: 12px; color: #fbbf24; margin-top: 3px; }
+.ag-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.ag-side select { max-width: 230px; font-size: 12px; padding: 6px; }
+.ag-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.ag-stat { background: var(--bg-app); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+.ag-stat b { display: block; font-size: 17px; font-family: monospace; } .ag-stat span { font-size: 11px; color: var(--text-muted); }
+.ag-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+textarea.form-control { resize: vertical; font-family: monospace; font-size: 12px; user-select: text; }
+@media (max-width: 700px) { .ag-item { grid-template-columns: 1fr; } .ag-side { align-items: stretch; } .ag-side select { max-width: none; } }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">SC</div>
+      <div class="event-meta-wrap">
+        <input id="eventTitleInput" class="event-title-input" type="text" value="Pentas Seni & Akhirussanah 2026" title="Klik untuk ganti nama acara" />
+        <div class="event-progress-line">
+          <span id="eventProgressText">0 / 0 selesai</span>
+          <div class="mini-progress-track"><div class="mini-progress-fill" id="eventProgressFill"></div></div>
+          <span id="storageStatus">0 MB • Siap Offline</span>
+          <span id="totalDur"></span>
+          <span id="netStatus"></span>
+          <span id="schedDelta"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="clock-box" id="liveClock">00:00:00</div>
+      <button class="btn btn-primary" id="btnAddFiles">+ File / ZIP GDrive</button>
+      <input type="file" id="fileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
+      <button class="btn btn-yt" id="btnOpenYT">+ Link YouTube</button>
+      <button class="btn btn-gdrive" id="btnOpenGDrive">☁️ GDrive</button>
+      <button class="btn" id="btnToggleLock">🔓 Edit</button>
+      <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
+      <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)" style="background:var(--red); border-color:var(--red); color:#fff;">🛑 STOP</button>
+      <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek</button>
+      <button class="btn" id="btnFull" title="Layar penuh">⛶</button>
+      <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
+      <button class="btn" id="btnData" title="Simpan/muat pengaturan (JSON)">💾</button>
+      <button class="btn" id="btnCopyRundown" title="Salin daftar rundown ke clipboard">📋</button>
+      <button class="btn" id="btnReportPdf" title="Export laporan PDF: rundown, lagu, waktu segmen & acara">📄 PDF</button>
+      <button class="btn" id="btnShortcuts" title="Tombol Pintas Keyboard">⌨️</button>
+      <button class="btn btn-danger-outline" id="btnClearAll" title="Hapus semua data acara">🗑️</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel" id="rundownPanel">
+      <div class="panel-header">
+        <div class="panel-title">🎵 Rundown Penampilan Utama (<span id="cueCount">0</span>)</div>
+        <button class="btn" id="btnResetPlayed" style="padding:4px 10px; font-size:11.5px;">↺ Reset Status Putar</button>
+      </div>
+
+      <div class="rundown-toolbar">
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">Semua</button>
+          <button class="filter-pill" data-filter="unplayed">Belum</button>
+          <button class="filter-pill" data-filter="played">Selesai ✓</button>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-box" placeholder="Cari lagu, guru, kelas..." />
+        </div>
+      </div>
+
+      <div class="cue-list-container" id="cueList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🎛️ Console Operator (Dual-Deck)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn" id="btnAutoReady" title="Setelah lagu selesai, lagu berikutnya otomatis dimuat (siap ditekan Spasi)" style="padding:4px 10px; font-size:11.5px;">⏭ Auto-siap</button>
+        <button class="btn" id="btnToggleVideo" style="padding:4px 10px; font-size:11.5px;">🎬 Video Preview</button></div>
+      </div>
+
+      <div class="console-body">
+        <div class="deck-a-card">
+          <div class="np-top-row">
+            <div class="status-pill" id="playerStatusPill">DECK A • STANDBY</div>
+            <div class="visualizer-bars" id="visualizerBars"></div>
+          </div>
+
+          <div class="np-title" id="npTitle">Belum ada lagu dipilih</div>
+          <div class="np-sub" id="npSub">Klik ▶ PLAY di Rundown sebelah kiri (bisa MP3, MP4, ZIP, atau YouTube)</div>
+
+          <div class="np-teacher-alert" id="npAlert"></div>
+
+          <div class="yt-error-fallback" id="ytErrorBox">
+            <span id="ytErrorText">Video YouTube ini dibatasi pemiliknya untuk diputar di luar YouTube.</span>
+            <a id="ytExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yt" style="text-decoration:none; padding:5px 10px; font-size:11.5px;">↗ Buka di YouTube</a>
+          </div>
+
+          <div class="video-preview-wrap" id="videoWrap">
+            <video id="mainMedia" playsinline></video>
+            <div id="ytPlayerWrap"><div id="ytPlayerMount"></div></div>
+          </div>
+
+          <div class="time-readout">
+            <div>
+              <span class="time-elapsed" id="timeElapsed">00:00</span>
+              <span class="time-total" id="timeTotal"> / 00:00</span>
+            </div>
+            <div class="time-remaining" id="timeRemaining">-00:00</div>
+          </div>
+
+          <div class="scrubber-container">
+            <div class="scrubber-pins-layer" id="scrubberPins"></div>
+            <input type="range" id="scrubber" class="scrubber" min="0" max="100" value="0" step="0.1" disabled />
+          </div>
+
+          <div class="approaching-cue-alert" id="approachingCueAlert"></div>
+
+          <div class="cuepoints-box">
+            <div class="cuepoints-input-row">
+              <input type="text" id="cpLabelInput" placeholder="Catatan tanda detik (misal: Stop puisi) lalu tekan Enter" />
+              <button class="btn btn-primary" id="btnAddCuePoint" style="padding:5px 10px; font-size:11.5px;" disabled>+ Tandai Detik</button>
+              <button class="btn-pausept" id="btnAddPause" disabled title="Lagu otomatis jeda di detik ini, lanjut saat Anda klik Mulai">⏸ Titik Pause</button>
+              <button class="btn-stoppt" id="btnAddStop" disabled title="Lagu otomatis berhenti di detik ini">⏹ Titik Berhenti</button>
+              <button class="btn-startpt" id="btnAddStart" disabled title="Lagu mulai dari detik ini">▶ Titik Mulai</button>
+            </div>
+            <div class="cuepoints-list" id="cuePointsList">
+              <span style="font-size:11px; color:var(--text-muted);">Belum ada penanda detik pada lagu ini.</span>
+            </div>
+          </div>
+
+          <div class="transport-grid">
+            <button class="btn-giant-play" id="btnPlayPause" disabled>▶ PUTAR LAGU UTAMA (SPASI)</button>
+            <button class="btn-fade" id="btnFadePause" disabled>🔉 Fade Pause / Resume (F)</button>
+            <button class="btn-seek" id="btnRewind" disabled>⏪ -5s</button>
+            <button class="btn-seek" id="btnForward" disabled>+5s ⏩</button>
+            <button class="btn-stop" id="btnStop" disabled>⏹ Stop & Reset</button>
+            <button class="btn-loop" id="btnLoop" disabled>🔁 Loop: OFF</button>
+          </div>
+
+          <div class="volume-bar">
+            <div class="volume-slider-wrap">
+              <span style="font-size:14px;">🔊</span>
+              <input type="range" id="volumeSlider" min="0" max="1.5" step="0.02" value="1" title="Bisa digeser hingga 150% Boost" />
+              <span id="volumeText" class="vol-badge">100%</span>
+            </div>
+            <button class="btn-duck" id="btnDuck">🎤 MC Bicara 20% (D)</button>
+          </div>
+        </div>
+
+        <div class="deck-b-card">
+          <div class="deck-b-header">
+            <div class="deck-b-title">🎹 Deck B: Pengiring Siswa Naik Panggung & Siap-Siap (Auto-Loop)</div>
+            <div class="deck-b-controls">
+              <button class="btn" id="btnAddBgFiles" style="padding:4px 9px; font-size:11px; border-color:rgba(6,182,212,0.4); color:#67e8f9;">+ Tambah Pengiring</button>
+              <input type="file" id="bgFileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
+            </div>
+          </div>
+
+          <div class="bg-pads-grid" id="bgPadsGrid"></div>
+
+          <div class="deck-b-footer">
+            <div style="display:flex; align-items:center; gap:6px; min-width:130px;">
+              <span style="font-size:12px;">🔈</span>
+              <input type="range" id="bgVolumeSlider" min="0" max="1" step="0.02" value="0.65" style="width:90px; accent-color:var(--cyan); cursor:pointer;" />
+              <span id="bgVolumeText" style="font-size:11px; font-family:monospace; color:#67e8f9;">65%</span>
+            </div>
+            <button class="btn" id="btnBgFadeStop" disabled style="padding:8px 10px; font-size:11.5px;">🔉 Fade Stop Pengiring (B)</button>
+            <button class="btn-crossfade" id="btnCrossfade" disabled title="Kecilkan lagu pengiring perlahan lalu langsung putar lagu utama berikutnya">🔀 Fade Pengiring & Putar Utama (X)</button>
+          </div>
+          <video id="bgMedia" hidden playsinline loop></video>
+        </div>
+
+        <div class="up-next-card" id="upNextCard" style="display:none;">
+          <div style="min-width:0;">
+            <div style="font-size:10px; font-weight:800; color:var(--amber); text-transform:uppercase;">Berikutnya di Rundown:</div>
+            <div id="upNextTitle" style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>
+            <div id="upNextNote" style="font-size:11px; color:#fcd34d; display:none;"></div>
+          </div>
+          <button class="btn btn-primary" id="btnPlayNext" style="flex-shrink:0; padding:7px 12px;">⏭ Putar Berikutnya</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="modal-backdrop" id="ytModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">▶️ Tambah Lagu dari Link YouTube</h3>
+        <button class="btn-icon" onclick="closeModal('ytModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          Jika guru hanya mengirim link YouTube (biasa, <code>youtu.be</code>, atau Shorts), tempel link-nya di sini. <b>Catatan:</b> Saat acara, laptop harus terhubung internet untuk memutar link YouTube.
+        </div>
+        <div class="form-group">
+          <label>Link YouTube</label>
+          <input type="text" id="ytUrlInput" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+        <div class="form-group">
+          <label>Nama Tampilan di Rundown (Kosongkan untuk ambil judul otomatis)</label>
+          <input type="text" id="ytTitleInput" class="form-control" placeholder="Misal: 04. Tari Kreasi - Kelas 4B" />
+        </div>
+        <div class="form-group">
+          <label>Catatan Guru / Kelas</label>
+          <input type="text" id="ytNoteInput" class="form-control" placeholder="Misal: Pak Budi • Mulai dari detik 00:15" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('ytModal')">Batal</button>
+        <button class="btn btn-yt" id="btnSaveYT">+ Masukkan ke Rundown</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">✏️ Edit Detail Penampilan</h3>
+        <button class="btn-icon" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCueId" />
+        <div class="form-group">
+          <label>Nama Tampilan di Rundown</label>
+          <input type="text" id="editTitle" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Nama Guru / Kelas / Catatan Khusus Operator</label>
+          <textarea id="editNote" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Setelah Lagu Ini Selesai:</label>
+          <select id="editAutoNext" class="form-control">
+            <option value="false">Auto-Stop (Berhenti agar MC/Penampil berikutnya siap)</option>
+            <option value="true">Auto-Next (Langsung lanjut ke lagu berikutnya)</option>
+          </select>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-muted);">Sumber: <span id="editOriginalName"></span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('editModal')">Batal</button>
+        <button class="btn btn-primary" id="btnSaveEdit">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gdriveModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">☁️ Kumpulkan File dari Guru via Google Drive</h3>
+        <button class="btn-icon" onclick="closeModal('gdriveModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tabPraktis">✅ Download ZIP (Paling Praktis)</button>
+          <button class="tab-btn" data-tab="tabApi">🔗 Sync Otomatis API GDrive</button>
+        </div>
+        <div class="tab-content active" id="tabPraktis">
+          <div class="info-box">
+            Aplikasi ini bisa <b>langsung membuka file .ZIP</b> hasil download folder Google Drive tanpa perlu di-extract manual!
+          </div>
+          <ol style="padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+            <li>Kumpulkan file guru via <b>Google Form (Upload File)</b> agar masuk ke 1 folder Google Drive.</li>
+            <li>Buka folder Google Drive → klik nama folder → pilih <b>Download</b> (hasilnya berupa file <code>.zip</code>).</li>
+            <li>Tarik langsung file <code>.zip</code> tersebut ke kolom Rundown di aplikasi ini! Semua MP3/MP4 di dalamnya akan otomatis terbaca dan tersimpan offline.</li>
+          </ol>
+        </div>
+        <div class="tab-content" id="tabApi">
+          <div class="info-box">Masukkan Link Folder GDrive (akses publik) dan Google API Key untuk menarik seluruh file secara otomatis.</div>
+          <div class="form-group">
+            <label>Link Folder / Folder ID Google Drive</label>
+            <input type="text" id="gdFolderInput" class="form-control" placeholder="https://drive.google.com/drive/folders/..." />
+          </div>
+          <div class="form-group">
+            <label>Google Cloud API Key</label>
+            <input type="text" id="gdApiKeyInput" class="form-control" placeholder="AIzaSy..." />
+          </div>
+          <div><button class="btn btn-primary" id="btnFetchGDrive">🔍 Scan Folder</button></div>
+          <div id="gdStatus" style="font-size:12px; color:var(--text-muted);"></div>
+          <div class="gdrive-file-list" id="gdFileList" style="display:none;"></div>
+          <div id="gdImportWrap" style="display:none;"><button class="btn btn-primary" id="btnImportGDrive" style="width:100%;">⬇️ Download & Masukkan ke Rundown</button></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal('gdriveModal')">Tutup</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dataModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header"><h3 style="font-size:15px;">💾 Simpan / Pindah Pengaturan</h3><button class="btn-icon" onclick="closeModal('dataModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="info-box">File JSON berisi urutan rundown, catatan, titik mulai/berhenti, penanda detik, lagu pengiring, volume, dan rundown acara. <b>File audio/video tidak ikut</b> (terlalu besar): di perangkat baru, muat JSON lalu tambahkan ZIP/file yang sama — otomatis terpasang berdasarkan nama file.</div>
+        <button class="btn btn-primary" id="btnExportJson">⬇️ Simpan Pengaturan (.json)</button>
+        <button class="btn" id="btnImportJson">⬆️ Muat Pengaturan dari .json</button>
+        <input type="file" id="jsonInput" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="agendaModal">
+    <div class="modal" style="max-width:960px;">
+      <div class="modal-header"><h3 style="font-size:15px;">📅 Rundown Acara</h3><button class="btn-icon" onclick="closeModal('agendaModal')">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex; gap:6px;">
+          <button class="agtab active" data-pane="agView">📅 Tampilan Rundown</button>
+          <button class="agtab" data-pane="agLog">📝 Catatan Perubahan</button>
+          <button class="agtab" data-pane="agImport">🤖 Impor dari AI</button>
+        </div>
+        <div class="agpane active" id="agView">
+          <div id="agMeta" style="font-size:12.5px; color:var(--text-secondary); font-weight:700;"></div>
+          <div id="agWarn"></div>
+          <div id="agEventInfo"></div>
+          <div id="agStats"></div>
+          <div class="ag-toolbar">
+            <select id="agFilter" class="form-control" style="padding:6px; font-size:12px;">
+              <option value="all">Semua segmen</option><option value="nomusic">Perlu lagu saja</option><option value="todo">Belum selesai</option>
+            </select>
+            <button class="btn" id="btnAgMatch">✨ Cocokkan Lagu Otomatis</button>
+            <button class="btn" id="btnAgResetEvent" title="Hapus waktu acara & jam aktual (setelah uji coba)">↺ Reset Waktu Acara</button>
+            <button class="btn btn-primary" id="btnAgAdd">＋ Segmen</button>
+            <button class="btn" id="btnAgMusicAll" title="Tandai semua penampilan memakai musik">🎵 Semua penampilan pakai musik</button>
+            <button class="btn btn-primary" id="btnAgPdf" title="Laporan lengkap: rundown, lagu tiap segmen, waktu segmen & acara, catatan">📄 Export PDF Laporan</button>
+            <button class="btn" id="btnAgSort">↕ Urutkan Rundown Utama sesuai Acara</button>
+            <span id="agSummary" style="font-size:11.5px; color:var(--text-muted);"></span>
+          </div>
+          <div class="ag-list" id="agList"></div>
+        </div>
+        <div class="agpane" id="agLog">
+          <div class="info-box">Jam di rundown hanya perkiraan. Setiap mulai/selesai segmen, perubahan jam, penggeseran jadwal, dan pergantian lagu dicatat otomatis di sini.</div>
+          <div class="ag-toolbar"><button class="btn" id="btnLogCopy">📋 Salin Catatan</button><button class="btn" id="btnLogNote">＋ Catatan Manual</button><button class="btn btn-danger-outline" id="btnLogClear">Hapus</button></div>
+          <div id="agLogList" style="display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+        <div class="agpane" id="agImport">
+          <div class="info-box"><b>Cara pakai:</b> 1) Salin prompt di bawah. 2) Tempel ke AI (ChatGPT/Claude/Gemini) bersama rundown mentah Anda (teks/foto/tabel). 3) Salin hasil JSON dari AI, tempel di kotak kedua, lalu klik Terapkan.</div>
+          <div><button class="btn btn-primary" id="btnAgCopyPrompt">📋 Salin Prompt untuk AI</button></div>
+          <textarea id="agPrompt" class="form-control" rows="7" readonly></textarea>
+          <label style="font-size:12px; font-weight:700; color:var(--text-secondary);">Tempel hasil JSON dari AI:</label>
+          <textarea id="agInput" class="form-control" rows="8" placeholder='{"event": {...}, "items": [...]}'></textarea>
+          <div style="display:flex; gap:8px;"><button class="btn btn-primary" id="btnAgApply">✅ Terapkan Rundown</button><button class="btn btn-danger-outline" id="btnAgClear">Hapus Rundown Acara</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="agEditModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header"><h3 style="font-size:15px;" id="agEditHead">✏️ Segmen</h3><button class="btn-icon" onclick="closeModal('agEditModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Nama segmen</label><input id="aeTitle" class="form-control" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div class="form-group"><label>Jam (rencana)</label><input id="aeTime" class="form-control" placeholder="08:30" /></div>
+          <div class="form-group"><label>Durasi (mnt)</label><input id="aeDur" type="number" class="form-control" /></div>
+          <div class="form-group"><label>Jenis</label><select id="aeType" class="form-control"><option>performance</option><option>mc</option><option>ceremony</option><option>break</option><option>other</option></select></div>
+        </div>
+        <div class="form-group"><label>Penampil / Kelas</label><input id="aePerf" class="form-control" /></div>
+        <div class="form-group"><label>Penanggung jawab</label><input id="aePic" class="form-control" /></div>
+        <div class="form-group"><label>Catatan musik (kapan masuk / berhenti)</label><input id="aeMusic" class="form-control" /></div>
+        <div class="form-group"><label>Catatan lain</label><input id="aeNotes" class="form-control" /></div>
+        <label style="display:flex; gap:6px; align-items:center; font-size:13px;"><input type="checkbox" id="aeNeedMusic" /> Segmen ini pakai musik</label>
+      </div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal('agEditModal')">Batal</button><button class="btn btn-primary" id="btnAeSave">Simpan</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="checkModal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-header"><h3 style="font-size:15px;">✅ Cek Kesiapan Acara</h3><button class="btn-icon" onclick="closeModal('checkModal')">✕</button></div>
+      <div class="modal-body">
+        <div id="ckVerdict" style="font-weight:800; font-size:15px;"></div>
+        <div id="ckList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn" id="btnTestTone">🔊 Tes Suara (1 detik)</button><button class="btn" id="btnCkRerun">↻ Cek Ulang</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shortcutsModal">
+
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">⌨️ Tombol Pintas Operator (Keyboard)</h3>
+        <button class="btn-icon" onclick="closeModal('shortcutsModal')">✕</button>
+      </div>
+      <div class="modal-body" style="gap:9px;">
+        <div style="display:flex; justify-content:space-between;"><span>Play / Pause Lagu Utama</span><kbd>Spasi</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Fade Pause / Resume Lagu Utama</span><kbd>F</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>MC Bicara (Kecilkan Volume 20%)</span><kbd>D</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Putar / Stop Lagu Pengiring 1–4</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Fade Stop Lagu Pengiring</span><kbd>B</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Fade Pengiring & Putar Utama</span><kbd>X</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Putar Lagu Berikutnya</span><kbd>N</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>STOP DARURAT (fade semua audio)</span><span><kbd>Shift</kbd> <kbd>S</kbd></span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Ulang Terus (Loop Lagu Utama)</span><kbd>L</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Mundur / Maju 5 Detik</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* --- js/01-db.js --- */
+/* ===== 01-db.js: IndexedDB: penyimpanan lagu (blob + metadata) di browser ===== */
+const DB_NAME = 'StageCueProDB_v3';
+const STORE_NAME = 'cues';
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbPutCue(cueObj) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(cueObj);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGetAllCues() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbDeleteCue(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbClearAll() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+
+async function saveCueMetadata(c) {
+  const clone = { ...c };
+  delete clone.objectUrl;
+  await dbPutCue(clone);
+}
+
+/* --- js/02-state.js --- */
+/* ===== 02-state.js: State global: daftar lagu, urutan, volume, player YouTube, rundown acara ===== */
+let cuesMap = new Map();
+let mainOrder = [];
+let bgOrder = [];
+let currentCueId = null;
+let activeBgId = null;
+
+let isLocked = false;
+let isDucked = false;
+let masterVolume = 1.0;
+let fadeMultiplier = 1.0;
+let fadeTimer = null;
+
+let bgMasterVolume = 0.65;
+let bgFadeMultiplier = 1.0;
+let bgFadeTimer = null;
+
+let searchQuery = '';
+let filterMode = 'all';
+let isLooping = false;
+let isScrubbing = false;
+
+const media = document.getElementById('mainMedia');
+const bgMedia = document.getElementById('bgMedia');
+const cueListEl = document.getElementById('cueList');
+const rundownPanel = document.getElementById('rundownPanel');
+
+let audioCtx = null, gainNode = null, analyser = null, audioInitialized = false, vizBars = [];
+
+let ytPlayer = null;
+let ytReady = false;
+let ytApiRequested = false;
+let ytPollTimer = null;
+let ytState = -1;
+let pendingYtAutoPlay = false;
+
+
+let agenda = [], agendaMeta = {}, agendaLog = [];
+try { agenda = JSON.parse(localStorage.getItem('stagecue_agenda_v1') || '[]'); agendaMeta = JSON.parse(localStorage.getItem('stagecue_agenda_meta') || '{}'); agendaLog = JSON.parse(localStorage.getItem('stagecue_agenda_log') || '[]'); } catch (_) {}
+const saveAgenda = () => { localStorage.setItem('stagecue_agenda_v1', JSON.stringify(agenda)); localStorage.setItem('stagecue_agenda_meta', JSON.stringify(agendaMeta)); localStorage.setItem('stagecue_agenda_log', JSON.stringify(agendaLog)); };
+
+const firedStops = new Set();
+let ytStartDone = false;
+
+/* --- js/03-utils.js --- */
+/* ===== 03-utils.js: Helper umum: $, toast, format waktu, escapeHtml, tipe file ===== */
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = '0.2s';
+    setTimeout(() => el.remove(), 220);
+  }, 3000);
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
+function generateId() { return 'cue_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+function cleanBaseName(filename) { return filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '); }
+function getExt(filename) { const m = (filename || '').match(/\.([^.]+)$/); return m ? m[1].toUpperCase() : 'MEDIA'; }
+
+function inferMimeFromName(name) {
+  const ext = getExt(name).toLowerCase();
+  const map = {
+    mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac',
+    ogg: 'audio/ogg', opus: 'audio/opus', flac: 'audio/flac',
+    mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', '3gp': 'video/3gpp', mkv: 'video/x-matroska'
+  };
+  return map[ext] || '';
+}
+
+function isSupportedMediaName(name) {
+  return /\.(mp3|mp4|m4a|wav|ogg|webm|mov|aac|flac|opus|3gp)$/i.test(name);
+}
+
+function isVideoFile(mime, name) {
+  return (mime || '').toLowerCase().startsWith('video/') || /\.(mp4|mov|webm|mkv|avi|3gp)$/i.test(name || '');
+}
+
+
+const $ = (id) => document.getElementById(id);
+
+/* --- js/04-audio-engine.js --- */
+/* ===== 04-audio-engine.js: Web Audio (gain, visualizer) dan volume efektif Deck A/B ===== */
+function isCurrentYouTube() {
+  const c = cuesMap.get(currentCueId);
+  return c && c.sourceType === 'youtube';
+}
+
+function setupVisualizerDOM() {
+  const container = document.getElementById('visualizerBars');
+  container.innerHTML = '';
+  vizBars = [];
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'v-bar';
+    container.appendChild(b);
+    vizBars.push(b);
+  }
+}
+
+function initAudioEngine() {
+  if (audioInitialized) {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return;
+  }
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+    const source = audioCtx.createMediaElementSource(media);
+    gainNode = audioCtx.createGain();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 64;
+    source.connect(gainNode);
+    gainNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    audioInitialized = true;
+    applyEffectiveVolume();
+    animateVisualizer();
+  } catch (err) {
+    console.warn('Web Audio fallback:', err);
+  }
+}
+
+function animateVisualizer() {
+  requestAnimationFrame(animateVisualizer);
+  const activePlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+  if (!activePlaying) {
+    vizBars.forEach(b => { b.style.height = '3px'; b.style.background = 'var(--border-light)'; });
+    return;
+  }
+  if (isCurrentYouTube() || !analyser) {
+    vizBars.forEach((b, i) => {
+      const h = Math.max(4, Math.round((Math.sin(Date.now() / 120 + i) * 0.5 + 0.5) * 18));
+      b.style.height = h + 'px';
+      b.style.background = '#f87171';
+    });
+    return;
+  }
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  vizBars.forEach((b, idx) => {
+    const val = data[idx + 1] || 0;
+    const h = Math.max(3, Math.round((val / 255) * 20));
+    b.style.height = h + 'px';
+    b.style.background = h > 16 ? 'var(--amber)' : 'var(--green)';
+  });
+}
+
+function applyEffectiveVolume() {
+  applyBgVolume();
+  const duckMult = isDucked ? 0.2 : 1.0;
+  const target = Math.max(0, Math.min(1.5, masterVolume * duckMult * fadeMultiplier));
+  if (isCurrentYouTube() && ytPlayer && ytReady) {
+    ytPlayer.setVolume(Math.min(100, Math.round(target * 100)));
+  }
+  if (gainNode && audioCtx) {
+    gainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.02);
+    media.volume = 1.0;
+  } else {
+    media.volume = Math.min(1, target);
+  }
+}
+
+function applyBgVolume() {
+  bgMedia.volume = Math.max(0, Math.min(1, bgMasterVolume * bgFadeMultiplier * (isDucked ? 0.2 : 1)));
+}
+
+/* --- js/05-header-status.js --- */
+/* ===== 05-header-status.js: Header: simpan urutan, statistik (progres, ukuran, total durasi), jam digital ===== */
+function saveOrders() {
+  localStorage.setItem('stagecue_main_order_v3', JSON.stringify(mainOrder));
+  localStorage.setItem('stagecue_bg_order_v3', JSON.stringify(bgOrder));
+}
+
+function updateHeaderStats() {
+  let totalBytes = 0, playedCount = 0;
+  cuesMap.forEach(c => { if (c.blob) totalBytes += c.blob.size; });
+  mainOrder.forEach(id => { if (cuesMap.get(id)?.isPlayed) playedCount++; });
+
+  const total = mainOrder.length;
+  const pct = total > 0 ? Math.round((playedCount / total) * 100) : 0;
+  const mb = (totalBytes / (1024 * 1024)).toFixed(1);
+
+  document.getElementById('eventProgressText').textContent = `${playedCount} / ${total} selesai`;
+  document.getElementById('eventProgressFill').style.width = `${pct}%`;
+  document.getElementById('storageStatus').textContent = `${mb} MB • Offline Ready`;
+  document.getElementById('cueCount').textContent = total;
+  let totalDur = 0; mainOrder.forEach(id => { totalDur += cuesMap.get(id)?.duration || 0; });
+  document.getElementById('totalDur').textContent = totalDur ? `⏱ ${formatTime(totalDur)} total` : '';
+}
+
+setInterval(() => {
+  document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+}, 1000);
+
+/* --- js/06-rundown.js --- */
+/* ===== 06-rundown.js: Panel kiri: render Rundown Utama, geser urutan, hapus lagu ===== */
+function renderCueList() {
+  const _st = cueListEl.scrollTop;
+  requestAnimationFrame(() => { cueListEl.scrollTop = _st; });
+  cueListEl.innerHTML = '';
+  rundownPanel.classList.toggle('locked', isLocked);
+
+  const filteredIds = mainOrder.filter(id => {
+    const c = cuesMap.get(id);
+    if (!c) return false;
+    if (filterMode === 'unplayed' && c.isPlayed) return false;
+    if (filterMode === 'played' && !c.isPlayed) return false;
+    if (searchQuery) {
+      const hay = `${c.title} ${c.originalName} ${c.teacherNote}`.toLowerCase();
+      if (!hay.includes(searchQuery.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  if (mainOrder.length === 0) {
+    cueListEl.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:38px; margin-bottom:10px;">🎶</div>
+        <h3>Siap Mengatur Acara Anda</h3>
+        <p>Tarik & lepaskan file <b>MP3, MP4, WAV, atau file .ZIP hasil download Google Drive</b> ke sini, atau tambahkan <b>Link YouTube</b> dari guru.</p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📂 Pilih File / ZIP</button>
+          <button class="btn btn-yt" onclick="document.getElementById('btnOpenYT').click()">▶️ Link YouTube</button>
+        </div>
+      </div>
+    `;
+    updateUpNext();
+    return;
+  }
+
+  if (filteredIds.length === 0) {
+    cueListEl.innerHTML = `<div style="text-align:center; padding:36px; color:var(--text-muted); font-size:13px;">Tidak ada lagu di kategori/pencarian ini.</div>`;
+    updateUpNext();
+    return;
+  }
+
+  const currentIdx = mainOrder.indexOf(currentCueId);
+  let nextId = (currentIdx >= 0 && currentIdx + 1 < mainOrder.length) ? mainOrder[currentIdx + 1] : null;
+  if (currentIdx < 0) nextId = mainOrder.find(i => !cuesMap.get(i)?.isPlayed) || null;
+
+  filteredIds.forEach((id) => {
+    const c = cuesMap.get(id);
+    const realIdx = mainOrder.indexOf(id);
+    const isCurrent = id === currentCueId;
+    const isNext = id === nextId;
+    const isYT = c.sourceType === 'youtube';
+    const isVid = !isYT && isVideoFile(c.mimeType, c.originalName);
+    const isCurrentlyPlaying = isCurrent && (isYT ? ytState === 1 : !media.paused);
+
+    let formatBadge = `<span class="badge ${isVid ? 'badge-video' : 'badge-audio'}">${getExt(c.originalName)}</span>`;
+    if (isYT) formatBadge = `<span class="badge badge-yt">YOUTUBE</span>`;
+
+    const card = document.createElement('div');
+    card.className = `cue-card ${isCurrent ? 'active-cue' : ''} ${isNext ? 'next-cue' : ''} ${c.isPlayed && !isCurrent ? 'played-cue' : ''}`;
+    card.draggable = !isLocked;
+    card.dataset.id = id;
+
+    card.innerHTML = `
+      <div class="cue-left">
+        <span class="drag-handle" title="Geser untuk ubah urutan">⠿</span>
+        <span class="cue-num" title="Klik untuk tandai Selesai / Belum">${c.isPlayed && !isCurrent ? '✓' : '#' + String(realIdx + 1).padStart(2, '0')}</span>
+      </div>
+
+      <div class="cue-info">
+        <div class="cue-title-row">
+          <span class="cue-title">${escapeHtml(c.title)}</span>
+          ${formatBadge}
+          ${isNext && !isCurrent ? '<span class="badge badge-next">BERIKUTNYA</span>' : ''}
+          ${c.autoNext ? '<span class="badge badge-autonext">Auto-Next</span>' : ''}
+          ${c.isPlayed ? '<span class="badge badge-done">Selesai</span>' : ''}
+        </div>
+        <div class="cue-meta">
+          <span>⏱ ${c.duration ? formatTime(c.duration) : (isYT ? 'YouTube' : '--:--')}</span>
+          <span style="opacity:0.7;">${isYT ? '🔗 Link YouTube' : '📄 ' + escapeHtml(c.originalName)}</span>
+          ${c.teacherNote ? `<span class="cue-note-pill">📌 ${escapeHtml(c.teacherNote)}</span>` : ''}${stopBadge(c)}${agendaPill(id)}
+        </div>
+      </div>
+
+      <div class="cue-actions">
+        ${!isYT ? `<button class="btn-icon btn-pin ${c.inBacksound ? 'btn-pin-active' : ''}" title="${c.inBacksound ? 'Tersemat di Lagu Pengiring' : 'Jadikan Lagu Pengiring Naik Panggung'}">🎹</button>` : ''}
+        <button class="btn-play-row">${isCurrentlyPlaying ? '❚❚ PAUSE' : '▶ PLAY'}</button>
+        ${!isLocked ? `
+          <button class="btn-icon btn-up" title="Naik" ${realIdx === 0 ? 'disabled' : ''}>▲</button>
+          <button class="btn-icon btn-down" title="Turun" ${realIdx === mainOrder.length - 1 ? 'disabled' : ''}>▼</button>
+          <button class="btn-icon btn-edit" title="Edit">✏️</button>
+          <button class="btn-icon btn-del" title="Hapus">✕</button>
+        ` : ''}
+      </div>
+    `;
+
+    card.querySelector('.cue-num').addEventListener('click', (e) => {
+      e.stopPropagation();
+      c.isPlayed = !c.isPlayed;
+      saveCueMetadata(c);
+      updateHeaderStats();
+      renderCueList();
+    });
+
+    if (!isYT) {
+      card.querySelector('.btn-pin').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        c.inBacksound = !c.inBacksound;
+        if (c.inBacksound && !bgOrder.includes(id)) bgOrder.push(id);
+        if (!c.inBacksound) bgOrder = bgOrder.filter(x => x !== id);
+        saveOrders();
+        await saveCueMetadata(c);
+        renderCueList();
+        renderBacksoundPads();
+        showToast(c.inBacksound ? `"${c.title}" disematkan ke Deck B (Pengiring)` : 'Dihapus dari Deck Pengiring');
+      });
+    }
+
+    card.querySelector('.btn-play-row').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentCueId === id) togglePlayPause();
+      else {
+        const live = isCurrentYouTube() ? ytState === 1 : !media.paused;
+        if (live && !confirm('Lagu utama sedang berputar. Ganti ke lagu ini sekarang?')) return;
+        loadCue(id, true);
+      }
+    });
+
+    card.querySelector('.cue-info').addEventListener('click', () => {
+      if (currentCueId === id) return;
+      const activePlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+      if (activePlaying) {
+        showToast('Pause dulu lagu yang sedang berputar sebelum memuat lagu lain, atau klik ▶ PLAY langsung.', 'warn');
+        return;
+      }
+      loadCue(id, false);
+    });
+
+    if (!isLocked) {
+      card.querySelector('.btn-up').addEventListener('click', () => moveCue(realIdx, realIdx - 1));
+      card.querySelector('.btn-down').addEventListener('click', () => moveCue(realIdx, realIdx + 1));
+      card.querySelector('.btn-edit').addEventListener('click', () => openEditModal(id));
+      card.querySelector('.btn-del').addEventListener('click', () => deleteMainCue(id));
+
+      card.addEventListener('dragstart', (e) => { card.classList.add('dragging'); e.dataTransfer.setData('text/plain', id); });
+      card.addEventListener('dragend', () => card.classList.remove('dragging'));
+      card.addEventListener('dragover', (e) => { e.preventDefault(); card.classList.add('drop-above'); });
+      card.addEventListener('dragleave', () => card.classList.remove('drop-above'));
+      card.addEventListener('drop', (e) => {
+        e.preventDefault(); card.classList.remove('drop-above');
+        const draggedId = e.dataTransfer.getData('text/plain');
+        if (!draggedId || draggedId === id) return;
+        moveCue(mainOrder.indexOf(draggedId), mainOrder.indexOf(id));
+      });
+    }
+    cueListEl.appendChild(card);
+  });
+
+  updateUpNext();
+}
+
+function moveCue(fromIdx, toIdx) {
+  if (toIdx < 0 || toIdx >= mainOrder.length) return;
+  const [moved] = mainOrder.splice(fromIdx, 1);
+  mainOrder.splice(toIdx, 0, moved);
+  saveOrders();
+  renderCueList();
+}
+
+async function deleteMainCue(id) {
+  const c = cuesMap.get(id);
+  if (!confirm(`Hapus "${c.title}" dari rundown utama?`)) return;
+  if (currentCueId === id) { stopPlayback(); currentCueId = null; resetConsoleUI(); }
+  c.inMain = false;
+  mainOrder = mainOrder.filter(x => x !== id);
+  if (!c.inBacksound) {
+    if (c.objectUrl) URL.revokeObjectURL(c.objectUrl);
+    cuesMap.delete(id);
+    await dbDeleteCue(id);
+  } else {
+    await saveCueMetadata(c);
+  }
+  saveOrders();
+  renderCueList();
+  updateHeaderStats();
+  showToast(`"${c.title}" dihapus dari rundown.`, 'warn');
+}
+
+/* --- js/07-deck-b.js --- */
+/* ===== 07-deck-b.js: Deck B: lagu pengiring (pad, fade, crossfade ke lagu utama) ===== */
+function renderBacksoundPads() {
+  const grid = document.getElementById('bgPadsGrid');
+  grid.innerHTML = '';
+
+  if (bgOrder.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:var(--text-muted); padding:6px 2px;">Belum ada lagu pengiring. Klik <b>+ Tambah Pengiring</b> atau tekan ikon 🎹 pada lagu di Rundown untuk menyematkan lagu pengiring naik panggung.</div>`;
+    updateBgButtons();
+    return;
+  }
+
+  bgOrder.forEach((id, idx) => {
+    const c = cuesMap.get(id);
+    if (!c) return;
+    const isPlaying = (activeBgId === id && !bgMedia.paused);
+    const pad = document.createElement('div');
+    pad.className = `bg-pad ${isPlaying ? 'bg-playing' : ''}`;
+    pad.innerHTML = `
+      <div style="min-width:0; flex:1;">
+        <div class="bg-pad-name">${idx < 4 ? `[${idx + 1}] ` : ''}${isPlaying ? '🔊 ' : '▶ '}${escapeHtml(c.title)}</div>
+        <div class="bg-pad-sub">${isPlaying ? 'Berputar (Loop Aktif)' : 'Klik untuk putar pengiring'}</div>
+      </div>
+      <span class="bg-pad-del" title="Keluarkan dari Pengiring">✕</span>
+    `;
+
+    pad.addEventListener('click', (e) => {
+      if (e.target.classList.contains('bg-pad-del')) {
+        removeFromBacksound(id);
+        return;
+      }
+      toggleBacksoundPad(id);
+    });
+    grid.appendChild(pad);
+  });
+  updateBgButtons();
+}
+
+function toggleBacksoundPad(id) {
+  const c = cuesMap.get(id);
+  if (!c) return;
+  if (!c.objectUrl) { showToast('File pengiring belum ada.', 'error'); return; }
+  clearBgFade();
+
+  if (activeBgId === id && !bgMedia.paused) {
+    fadeOutBacksound();
+    return;
+  }
+
+  activeBgId = id;
+  bgMedia.src = c.objectUrl;
+  bgMedia.currentTime = 0;
+  bgMedia.loop = true;
+  bgFadeMultiplier = 0;
+  applyBgVolume();
+  bgMedia.play().catch(err => showToast('Gagal memutar pengiring: ' + err.message, 'error'));
+
+  let step = 0;
+  bgFadeTimer = setInterval(() => {
+    step++;
+    bgFadeMultiplier = Math.min(1, step / 12);
+    applyBgVolume();
+    if (step >= 12) clearBgFade();
+  }, 50);
+
+  renderBacksoundPads();
+}
+
+function clearBgFade() { if (bgFadeTimer) { clearInterval(bgFadeTimer); bgFadeTimer = null; } }
+
+function fadeOutBacksound(onComplete) {
+  if (bgMedia.paused) {
+    if (onComplete) onComplete();
+    return;
+  }
+  clearBgFade();
+  let step = 0;
+  const startMult = bgFadeMultiplier;
+  bgFadeTimer = setInterval(() => {
+    step++;
+    bgFadeMultiplier = Math.max(0, startMult * (1 - step / 18));
+    applyBgVolume();
+    if (step >= 18) {
+      clearBgFade();
+      bgMedia.pause();
+      bgMedia.currentTime = 0;
+      bgFadeMultiplier = 1;
+      applyBgVolume();
+      activeBgId = null;
+      renderBacksoundPads();
+      if (onComplete) onComplete();
+    }
+  }, 50);
+}
+
+async function removeFromBacksound(id) {
+  const c = cuesMap.get(id);
+  if (!c) return;
+  if (activeBgId === id) { bgMedia.pause(); activeBgId = null; }
+  c.inBacksound = false;
+  bgOrder = bgOrder.filter(x => x !== id);
+  if (!c.inMain) {
+    if (c.objectUrl) URL.revokeObjectURL(c.objectUrl);
+    cuesMap.delete(id);
+    await dbDeleteCue(id);
+  } else {
+    await saveCueMetadata(c);
+  }
+  saveOrders();
+  renderCueList();
+  renderBacksoundPads();
+  updateHeaderStats();
+}
+
+function updateBgButtons() {
+  const bgPlaying = Boolean(activeBgId && !bgMedia.paused);
+  document.getElementById('btnBgFadeStop').disabled = !bgPlaying;
+  document.getElementById('btnCrossfade').disabled = !(bgPlaying && mainOrder.length > 0);
+}
+
+bgMedia.addEventListener('play', () => { renderBacksoundPads(); updateBgButtons(); });
+bgMedia.addEventListener('pause', () => { renderBacksoundPads(); updateBgButtons(); });
+
+document.getElementById('bgVolumeSlider').addEventListener('input', (e) => {
+  bgMasterVolume = parseFloat(e.target.value);
+  document.getElementById('bgVolumeText').textContent = `${Math.round(bgMasterVolume * 100)}%`;
+  applyBgVolume();
+});
+
+document.getElementById('btnBgFadeStop').addEventListener('click', () => fadeOutBacksound());
+
+function crossfadeToMain() {
+  let targetId = currentCueId;
+  if (!targetId && mainOrder.length > 0) targetId = mainOrder[0];
+  else if (targetId) {
+    const c = cuesMap.get(targetId);
+    const curPlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+    if (!curPlaying && c && c.isPlayed) {
+      const idx = mainOrder.indexOf(targetId);
+      if (idx >= 0 && idx + 1 < mainOrder.length) targetId = mainOrder[idx + 1];
+    }
+  }
+  if (!targetId) return;
+
+  fadeOutBacksound();
+  setTimeout(() => {
+    if (currentCueId === targetId) {
+      const curPlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+      if (!curPlaying) togglePlayPause();
+    } else {
+      loadCue(targetId, true);
+    }
+  }, 350);
+}
+document.getElementById('btnCrossfade').addEventListener('click', crossfadeToMain);
+
+/* --- js/08-import-files.js --- */
+/* ===== 08-import-files.js: Impor file lokal / ZIP, simpan ke IndexedDB, drag & drop ===== */
+async function processImportedFiles(fileList, targetRole = 'main') {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+  let addedCount = 0;
+
+  for (const file of files) {
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.zip') || file.type.includes('zip')) {
+      if (typeof JSZip === 'undefined') {
+        showToast('Gagal membuka ZIP (butuh internet saat pertama buka halaman). Silakan extract manual.', 'error');
+        continue;
+      }
+      showToast(`📦 Membongkar file ZIP: ${file.name}...`, 'warn');
+      try {
+        const zip = await JSZip.loadAsync(file);
+        const entries = [];
+        zip.forEach((relPath, entry) => {
+          if (!entry.dir && !relPath.includes('__MACOSX') && isSupportedMediaName(entry.name)) {
+            entries.push(entry);
+          }
+        });
+        entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+        if (entries.length === 0) {
+          showToast(`Tidak ada file lagu/video di dalam ${file.name}.`, 'warn');
+          continue;
+        }
+
+        for (const entry of entries) {
+          const pureName = entry.name.split('/').pop();
+          const rawBlob = await entry.async('blob');
+          const mime = inferMimeFromName(pureName);
+          const typedBlob = new Blob([rawBlob], { type: mime });
+          await addMediaBlob(typedBlob, pureName, mime, 'Dari ZIP GDrive', targetRole);
+          addedCount++;
+        }
+      } catch (err) {
+        showToast(`Error membaca ZIP ${file.name}: ${err.message}`, 'error');
+      }
+      continue;
+    }
+
+    if (!file.type.startsWith('audio/') && !file.type.startsWith('video/') && !isSupportedMediaName(file.name)) {
+      showToast(`Format tidak didukung: ${file.name}`, 'warn');
+      continue;
+    }
+    await addMediaBlob(file, file.name, file.type || inferMimeFromName(file.name), '', targetRole);
+    addedCount++;
+  }
+
+  if (addedCount > 0) {
+    renderCueList();
+    renderBacksoundPads();
+    updateHeaderStats();
+    showToast(`✅ ${addedCount} lagu berhasil ditambahkan!`, 'success');
+  }
+}
+
+async function addMediaBlob(blob, filename, mimeType, note = '', targetRole = 'main') {
+  const ph = [...cuesMap.values()].find(x => x.sourceType === 'local' && !x.objectUrl && (x.originalName || '').toLowerCase() === filename.toLowerCase());
+  if (ph) {
+    ph.blob = blob; ph.objectUrl = URL.createObjectURL(blob); ph.mimeType = mimeType || blob.type || ph.mimeType;
+    const d = await probeDuration(ph.objectUrl); if (d) ph.duration = d;
+    await saveCueMetadata(ph); return;
+  }
+  const id = generateId();
+  const objectUrl = URL.createObjectURL(blob);
+  const duration = await probeDuration(objectUrl);
+
+  const cueObj = {
+    id,
+    sourceType: 'local',
+    title: cleanBaseName(filename),
+    originalName: filename,
+    teacherNote: note,
+    mimeType: mimeType || blob.type || '',
+    duration,
+    autoNext: false,
+    isPlayed: false,
+    inMain: targetRole === 'main',
+    inBacksound: targetRole === 'backsound',
+    cuePoints: [],
+    blob
+  };
+
+  await dbPutCue(cueObj);
+  cueObj.objectUrl = objectUrl;
+  cuesMap.set(id, cueObj);
+  if (cueObj.inMain) mainOrder.push(id);
+  if (cueObj.inBacksound) bgOrder.push(id);
+  saveOrders();
+}
+
+function probeDuration(url) {
+  return new Promise((resolve) => {
+    const temp = document.createElement('video');
+    temp.preload = 'metadata';
+    temp.src = url;
+    temp.onloadedmetadata = () => resolve(isFinite(temp.duration) ? temp.duration : 0);
+    temp.onerror = () => resolve(0);
+  });
+}
+
+document.getElementById('btnAddFiles').addEventListener('click', () => document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e) => { processImportedFiles(e.target.files, 'main'); e.target.value = ''; });
+
+document.getElementById('btnAddBgFiles').addEventListener('click', () => document.getElementById('bgFileInput').click());
+document.getElementById('bgFileInput').addEventListener('change', (e) => { processImportedFiles(e.target.files, 'backsound'); e.target.value = ''; });
+
+rundownPanel.addEventListener('dragover', (e) => {
+  if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+    e.preventDefault();
+    rundownPanel.classList.add('drag-over-zone');
+  }
+});
+rundownPanel.addEventListener('dragleave', (e) => {
+  if (!rundownPanel.contains(e.relatedTarget)) rundownPanel.classList.remove('drag-over-zone');
+});
+rundownPanel.addEventListener('drop', (e) => {
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    e.preventDefault();
+    rundownPanel.classList.remove('drag-over-zone');
+    processImportedFiles(e.dataTransfer.files, 'main');
+  }
+});
+
+/* --- js/09-youtube.js --- */
+/* ===== 09-youtube.js: Lagu dari link YouTube (IFrame API, polling waktu, modal tambah) ===== */
+function extractYouTubeId(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function ensureYouTubeAPI(callback) {
+  if (window.YT && window.YT.Player) { callback(); return; }
+  if (!ytApiRequested) {
+    ytApiRequested = true;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.onerror = () => { ytApiRequested = false; document.getElementById('ytErrorBox').style.display = 'flex'; showToast('Gagal memuat YouTube. Cek koneksi internet.', 'error'); };
+    document.head.appendChild(tag);
+  }
+  window.onYouTubeIframeAPIReady = () => callback();
+}
+
+function loadYouTubeCue(videoId, autoPlay) {
+  pendingYtAutoPlay = autoPlay;
+  document.getElementById('ytErrorBox').style.display = 'none';
+  document.getElementById('ytExternalLink').href = `https://www.youtube.com/watch?v=${videoId}`;
+
+  document.getElementById('videoWrap').classList.add('visible');
+  document.getElementById('mainMedia').style.display = 'none';
+  document.getElementById('ytPlayerWrap').style.display = 'block';
+  document.getElementById('btnToggleVideo').textContent = '🎬 Tutup Video';
+
+  ensureYouTubeAPI(() => {
+    const activeCue = cuesMap.get(currentCueId);
+    if (!activeCue || activeCue.sourceType !== 'youtube') return;
+    const targetVid = activeCue.youtubeId;
+
+    if (ytPlayer && ytReady) {
+      if (pendingYtAutoPlay) ytPlayer.loadVideoById(targetVid);
+      else ytPlayer.cueVideoById(targetVid);
+      applyEffectiveVolume();
+      return;
+    }
+    if (ytPlayer) return;
+
+    ytPlayer = new YT.Player('ytPlayerMount', {
+      videoId: targetVid,
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+      events: {
+        onReady: (e) => {
+          ytReady = true;
+          const curCue = cuesMap.get(currentCueId);
+          if (!curCue || curCue.sourceType !== 'youtube') return;
+          if (curCue.youtubeId !== targetVid) {
+            if (pendingYtAutoPlay) e.target.loadVideoById(curCue.youtubeId);
+            else e.target.cueVideoById(curCue.youtubeId);
+          } else if (pendingYtAutoPlay) {
+            e.target.playVideo();
+          }
+          applyEffectiveVolume();
+        },
+        onStateChange: (e) => {
+          ytState = e.data;
+          if (e.data === YT.PlayerState.PLAYING) {
+            const dur = ytPlayer.getDuration() || 0;
+            const c = cuesMap.get(currentCueId);
+            if (c && dur > 0 && !c.duration) {
+              c.duration = dur;
+              saveCueMetadata(c);
+              renderCueList();
+            }
+            document.getElementById('scrubber').max = dur || 100;
+            document.getElementById('timeTotal').textContent = ` / ${formatTime(dur)}`;
+            renderScrubberPins();
+            { const _c = cuesMap.get(currentCueId); if (_c?.startAt && !ytStartDone && ytPlayer.getCurrentTime() < _c.startAt - 1) ytPlayer.seekTo(_c.startAt, true); ytStartDone = true; }
+            startYtPolling();
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            stopYtPolling();
+          } else if (e.data === YT.PlayerState.ENDED) {
+            stopYtPolling();
+            if (isLooping) {
+              ytPlayer.seekTo(0, true);
+              ytPlayer.playVideo();
+            } else {
+              handleCueEnded();
+            }
+          }
+          updateStatusUI();
+        },
+        onError: () => {
+          document.getElementById('ytErrorBox').style.display = 'flex';
+          showToast('YouTube gagal memutar video ini (terbatas embed/offline).', 'error');
+        }
+      }
+    });
+  });
+}
+
+function startYtPolling() {
+  stopYtPolling();
+  ytPollTimer = setInterval(() => {
+    if (!ytPlayer || !ytReady || !isCurrentYouTube()) return;
+    updateTimeUI(ytPlayer.getCurrentTime() || 0, ytPlayer.getDuration() || 0);
+  }, 250);
+}
+function stopYtPolling() { if (ytPollTimer) { clearInterval(ytPollTimer); ytPollTimer = null; } }
+
+document.getElementById('btnOpenYT').addEventListener('click', () => {
+  document.getElementById('ytUrlInput').value = '';
+  document.getElementById('ytTitleInput').value = '';
+  document.getElementById('ytNoteInput').value = '';
+  document.getElementById('ytModal').classList.add('open');
+  setTimeout(() => document.getElementById('ytUrlInput').focus(), 60);
+});
+
+document.getElementById('btnSaveYT').addEventListener('click', async () => {
+  const url = document.getElementById('ytUrlInput').value.trim();
+  const videoId = extractYouTubeId(url);
+  if (!videoId) { showToast('Link YouTube tidak valid.', 'error'); return; }
+
+  let title = document.getElementById('ytTitleInput').value.trim();
+  const note = document.getElementById('ytNoteInput').value.trim();
+  document.getElementById('btnSaveYT').disabled = true;
+
+  if (!title) {
+    try {
+      const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
+      const data = await res.json();
+      if (data && data.title) title = data.title;
+    } catch (_) {}
+    if (!title) title = `YouTube Video (${videoId})`;
+  }
+
+  const id = generateId();
+  const cueObj = {
+    id,
+    sourceType: 'youtube',
+    youtubeId: videoId,
+    title,
+    originalName: url,
+    teacherNote: note,
+    duration: 0,
+    autoNext: false,
+    isPlayed: false,
+    inMain: true,
+    inBacksound: false,
+    cuePoints: []
+  };
+
+  await dbPutCue(cueObj);
+  cuesMap.set(id, cueObj);
+  mainOrder.push(id);
+  saveOrders();
+
+  document.getElementById('btnSaveYT').disabled = false;
+  closeModal('ytModal');
+  renderCueList();
+  updateHeaderStats();
+  showToast(`Link YouTube "${title}" ditambahkan!`);
+});
+
+/* --- js/10-deck-a-player.js --- */
+/* ===== 10-deck-a-player.js: Deck A: muat lagu, play/pause/fade/stop/seek, status, waktu, loop, volume, duck ===== */
+function loadCue(id, autoPlay = false) {
+  const c = cuesMap.get(id);
+  if (!c) return;
+  if (c.sourceType !== 'youtube' && !c.objectUrl) { showToast('File belum ada. Tambahkan file/ZIP bernama "' + c.originalName + '".', 'error'); return; }
+  ytStartDone = false;
+  document.getElementById('btnPlayPause').classList.remove('awaiting');
+  localStorage.setItem('stagecue_last_cue', id);
+  if (c.vol != null) setMasterVol(c.vol);
+
+  clearFade();
+  fadeMultiplier = 1.0;
+  stopYtPolling();
+
+  media.pause();
+  if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+  ytState = -1;
+
+  currentCueId = id;
+  isLooping = false;
+  media.loop = false;
+  updateLoopBtn();
+
+  document.getElementById('npTitle').textContent = c.title;
+  document.getElementById('npSub').textContent = `${c.sourceType === 'youtube' ? 'Link YouTube' : 'File: ' + c.originalName} • ${c.autoNext ? 'Auto-Next' : 'Auto-Stop'}`;
+
+  const alertEl = document.getElementById('npAlert');
+  if (c.teacherNote) {
+    alertEl.style.display = 'block';
+    alertEl.textContent = `⚠️ CATATAN GURU: ${c.teacherNote}`;
+  } else {
+    alertEl.style.display = 'none';
+  }
+
+  ['scrubber', 'btnPlayPause', 'btnFadePause', 'btnStop', 'btnRewind', 'btnForward', 'btnLoop', 'btnAddCuePoint', 'btnAddStop', 'btnAddStart', 'btnAddPause']
+    .forEach(elId => document.getElementById(elId).disabled = false);
+
+  document.getElementById('approachingCueAlert').style.display = 'none';
+  document.getElementById('ytErrorBox').style.display = 'none';
+
+  const knownDur = c.duration || 0;
+  document.getElementById('scrubber').max = knownDur || 100;
+  document.getElementById('timeTotal').textContent = ` / ${formatTime(knownDur)}`;
+  updateTimeUI(0, knownDur);
+
+  if (c.sourceType === 'youtube') {
+    loadYouTubeCue(c.youtubeId, autoPlay);
+  } else {
+    document.getElementById('ytPlayerWrap').style.display = 'none';
+    document.getElementById('mainMedia').style.display = 'block';
+    if (!isVideoFile(c.mimeType, c.originalName)) {
+      document.getElementById('videoWrap').classList.remove('visible');
+      document.getElementById('btnToggleVideo').textContent = '🎬 Video Preview';
+    }
+    media.src = c.objectUrl;
+    media.currentTime = c.startAt || 0;
+    applyEffectiveVolume();
+    if (autoPlay) {
+      initAudioEngine();
+      media.play().catch(err => console.warn(err));
+    }
+  }
+
+  renderCuePoints();
+  renderCueList();
+  updateStatusUI();
+  updateBgButtons();
+  setTimeout(() => document.querySelector('.cue-card.active-cue')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+}
+
+function resetConsoleUI() {
+  stopYtPolling();
+  document.getElementById('npTitle').textContent = 'Belum ada lagu dipilih';
+  document.getElementById('npSub').textContent = 'Klik ▶ PLAY di Rundown sebelah kiri';
+  document.getElementById('npAlert').style.display = 'none';
+  document.getElementById('ytErrorBox').style.display = 'none';
+  document.getElementById('approachingCueAlert').style.display = 'none';
+  document.getElementById('timeElapsed').textContent = '00:00';
+  document.getElementById('timeTotal').textContent = ' / 00:00';
+  document.getElementById('timeRemaining').textContent = '-00:00';
+  document.getElementById('timeRemaining').classList.remove('ending-soon');
+  document.getElementById('scrubber').value = 0;
+  document.getElementById('scrubberPins').innerHTML = '';
+
+  ['scrubber', 'btnPlayPause', 'btnFadePause', 'btnStop', 'btnRewind', 'btnForward', 'btnLoop', 'btnAddCuePoint', 'btnAddStop', 'btnAddStart', 'btnAddPause']
+    .forEach(elId => document.getElementById(elId).disabled = true);
+
+  document.getElementById('cuePointsList').innerHTML = '<span style="font-size:11px; color:var(--text-muted);">Belum ada penanda detik pada lagu ini.</span>';
+  updateStatusUI();
+}
+
+function togglePlayPause() {
+  if (!currentCueId) {
+    if (mainOrder.length > 0) loadCue(mainOrder[0], true);
+    return;
+  }
+  clearFade();
+  fadeMultiplier = 1.0;
+  applyEffectiveVolume();
+
+  if (isCurrentYouTube()) {
+    if (!ytPlayer || !ytReady) return;
+    if (ytState === 1) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+  } else {
+    initAudioEngine();
+    if (media.paused) media.play();
+    else media.pause();
+  }
+}
+
+function clearFade() { if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; } }
+
+function toggleFadePauseResume() {
+  if (!currentCueId) return;
+  clearFade();
+  const isPlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+
+  if (isPlaying) {
+    const steps = 20;
+    let count = 0;
+    const startMult = fadeMultiplier;
+    fadeTimer = setInterval(() => {
+      count++;
+      fadeMultiplier = Math.max(0, startMult * (1 - count / steps));
+      applyEffectiveVolume();
+      if (count >= steps) {
+        clearFade();
+        if (isCurrentYouTube() && ytPlayer && ytReady) ytPlayer.pauseVideo();
+        else media.pause();
+        fadeMultiplier = 1.0;
+        applyEffectiveVolume();
+      }
+    }, 50);
+  } else {
+    fadeMultiplier = 0.0;
+    applyEffectiveVolume();
+    if (isCurrentYouTube() && ytPlayer && ytReady) ytPlayer.playVideo();
+    else { initAudioEngine(); media.play(); }
+    let count = 0;
+    fadeTimer = setInterval(() => {
+      count++;
+      fadeMultiplier = Math.min(1.0, count / 18);
+      applyEffectiveVolume();
+      if (count >= 18) { clearFade(); fadeMultiplier = 1.0; applyEffectiveVolume(); }
+    }, 50);
+  }
+}
+
+function stopPlayback() {
+  clearFade();
+  fadeMultiplier = 1.0;
+  if (isCurrentYouTube() && ytPlayer && ytReady) {
+    ytPlayer.pauseVideo();
+    ytPlayer.seekTo(0, true);
+    ytState = 2;
+  }
+  media.pause();
+  media.currentTime = cuesMap.get(currentCueId)?.startAt || 0;
+  applyEffectiveVolume();
+  updateTimeUI(0, isCurrentYouTube() ? (ytPlayer?.getDuration() || 0) : (media.duration || 0));
+  updateStatusUI();
+}
+
+function seekRelative(deltaSec) {
+  if (!currentCueId) return;
+  if (isCurrentYouTube() && ytPlayer && ytReady) {
+    const target = Math.max(0, Math.min(ytPlayer.getDuration() || 0, (ytPlayer.getCurrentTime() || 0) + deltaSec));
+    ytPlayer.seekTo(target, true);
+    updateTimeUI(target, ytPlayer.getDuration() || 0);
+  } else {
+    const target = Math.max(0, Math.min(media.duration || 0, media.currentTime + deltaSec));
+    media.currentTime = target;
+  }
+}
+
+function seekAbsolute(sec) {
+  if (!currentCueId) return;
+  if (isCurrentYouTube() && ytPlayer && ytReady) {
+    ytPlayer.seekTo(sec, true);
+    updateTimeUI(sec, ytPlayer.getDuration() || 0);
+  } else {
+    media.currentTime = sec;
+  }
+}
+
+function getCurrentPlaybackTime() {
+  if (isCurrentYouTube() && ytPlayer && ytReady) return ytPlayer.getCurrentTime() || 0;
+  return media.currentTime || 0;
+}
+
+function updateLoopBtn() {
+  const btn = document.getElementById('btnLoop');
+  btn.classList.toggle('loop-active', isLooping);
+  btn.textContent = isLooping ? '🔁 Loop: ON' : '🔁 Loop: OFF';
+}
+
+function updateStatusUI() {
+  const pill = document.getElementById('playerStatusPill');
+  const btnPlay = document.getElementById('btnPlayPause');
+  const btnFade = document.getElementById('btnFadePause');
+
+  if (!currentCueId) {
+    pill.className = 'status-pill'; pill.textContent = 'DECK A • STANDBY'; document.body.classList.remove('on-air'); document.title = 'StageCue Pro';
+    btnPlay.classList.remove('is-playing'); btnPlay.textContent = '▶ PUTAR LAGU UTAMA (SPASI)';
+    return;
+  }
+
+  const isPlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+  const curTime = getCurrentPlaybackTime();
+  document.body.classList.toggle('on-air', isPlaying);
+  if (isPlaying) autoSegStart();
+  document.title = (isPlaying ? '● ' : '') + (cuesMap.get(currentCueId)?.title || 'StageCue Pro');
+
+  if (isPlaying) {
+    pill.className = 'status-pill playing';
+    pill.textContent = isCurrentYouTube() ? '● ON AIR (YOUTUBE)' : '● ON AIR — SEDANG DIPUTAR';
+    btnPlay.classList.add('is-playing'); btnPlay.classList.remove('awaiting');
+    btnPlay.textContent = '❚❚ PAUSE INSTAN (SPASI)';
+    btnFade.textContent = '🔉 Fade Pause (F)';
+  } else {
+    pill.className = 'status-pill paused';
+    pill.textContent = curTime > 0.5 ? '❚❚ DIJEDA (SIAP LANJUT)' : 'SIAP DIPUTAR';
+    btnPlay.classList.remove('is-playing');
+    btnPlay.textContent = curTime > 0.5 ? '▶ LANJUTKAN (SPASI)' : '▶ PUTAR LAGU UTAMA (SPASI)';
+    btnFade.textContent = '🔊 Fade Putar (F)';
+  }
+  renderCueList();
+}
+
+function updateTimeUI(cur, dur) {
+  const rem = Math.max(0, dur - cur);
+  const isPlaying = isCurrentYouTube() ? (ytState === 1) : !media.paused;
+
+  if (!isScrubbing) document.getElementById('scrubber').value = cur;
+  document.getElementById('timeElapsed').textContent = formatTime(cur);
+  const remEl = document.getElementById('timeRemaining');
+  remEl.textContent = `-${formatTime(rem)}`;
+  remEl.classList.toggle('ending-soon', isPlaying && dur > 5 && rem <= 15);
+
+  const alertBox = document.getElementById('approachingCueAlert');
+  if (currentCueId && isPlaying) {
+    const c = cuesMap.get(currentCueId);
+    const upcoming = (c?.cuePoints || []).find(cp => cp.time - cur > 0.2 && cp.time - cur <= 4.2);
+    if (upcoming) {
+      alertBox.style.display = 'block';
+      alertBox.textContent = `${upcoming.stop ? '⏹ BERHENTI OTOMATIS' : upcoming.pause ? '⏸ JEDA OTOMATIS' : '⏳ BERSIAP'}: "${upcoming.label}" dalam ${Math.ceil(upcoming.time - cur)} detik!`;
+    } else {
+      alertBox.style.display = 'none';
+    }
+  } else {
+    alertBox.style.display = 'none';
+  }
+}
+
+function handleCueEnded() {
+  const c = cuesMap.get(currentCueId);
+  if (c) { c.isPlayed = true; saveCueMetadata(c); updateHeaderStats(); }
+  const idx = mainOrder.indexOf(currentCueId);
+  if (c && c.autoNext && idx >= 0 && idx + 1 < mainOrder.length) {
+    loadCue(mainOrder[idx + 1], true);
+  } else {
+    if (!isCurrentYouTube()) media.currentTime = c?.startAt || 0;
+    else if (ytPlayer && ytReady) { ytPlayer.seekTo(c?.startAt || 0, true); ytPlayer.pauseVideo(); ytState = 2; }
+    updateStatusUI();
+    showToast(`"${c?.title}" selesai diputar.`, 'success');
+    if (autoReady && idx >= 0 && idx + 1 < mainOrder.length) {
+      const endedId = c?.id, nid = mainOrder[idx + 1];
+      setTimeout(() => {
+        const nc = cuesMap.get(nid), live = isCurrentYouTube() ? ytState === 1 : !media.paused;
+        if (currentCueId === endedId && !live && nc && (nc.sourceType === 'youtube' || nc.objectUrl)) loadCue(nid, false);
+      }, 700);
+    }
+  }
+}
+
+function updateUpNext() {
+  const card = document.getElementById('upNextCard');
+  if (!currentCueId || mainOrder.length === 0) { card.style.display = 'none'; return; }
+  const idx = mainOrder.indexOf(currentCueId);
+  if (idx >= 0 && idx + 1 < mainOrder.length) {
+    const nextCue = cuesMap.get(mainOrder[idx + 1]);
+    document.getElementById('upNextTitle').textContent = `#${String(idx + 2).padStart(2, '0')} — ${nextCue.title}`;
+    const noteEl = document.getElementById('upNextNote');
+    if (nextCue.teacherNote) { noteEl.style.display = 'block'; noteEl.textContent = `📌 ${nextCue.teacherNote}`; }
+    else noteEl.style.display = 'none';
+    card.style.display = 'flex';
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+media.addEventListener('play', updateStatusUI);
+media.addEventListener('pause', updateStatusUI);
+media.addEventListener('loadedmetadata', () => {
+  if (isCurrentYouTube()) return;
+  const dur = isFinite(media.duration) ? media.duration : 0;
+  document.getElementById('scrubber').max = dur || 100;
+  document.getElementById('timeTotal').textContent = ` / ${formatTime(dur)}`;
+  if (currentCueId) {
+    const c = cuesMap.get(currentCueId);
+    if (c && !c.duration && dur > 0) { c.duration = dur; saveCueMetadata(c); renderCueList(); }
+  }
+  renderScrubberPins();
+});
+media.addEventListener('timeupdate', () => {
+  if (!isCurrentYouTube()) updateTimeUI(media.currentTime || 0, isFinite(media.duration) ? media.duration : 0);
+});
+media.addEventListener('ended', () => { if (!isCurrentYouTube()) handleCueEnded(); });
+
+document.getElementById('btnPlayPause').addEventListener('click', togglePlayPause);
+document.getElementById('btnFadePause').addEventListener('click', toggleFadePauseResume);
+document.getElementById('btnStop').addEventListener('click', stopPlayback);
+document.getElementById('btnRewind').addEventListener('click', () => seekRelative(-5));
+document.getElementById('btnForward').addEventListener('click', () => seekRelative(5));
+document.getElementById('btnLoop').addEventListener('click', () => {
+  isLooping = !isLooping;
+  media.loop = isLooping;
+  updateLoopBtn();
+  showToast(isLooping ? 'Mode Loop AKTIF' : 'Mode Loop OFF');
+});
+
+const scrubberEl = document.getElementById('scrubber');
+scrubberEl.addEventListener('pointerdown', () => { isScrubbing = true; });
+scrubberEl.addEventListener('pointerup', () => { isScrubbing = false; });
+scrubberEl.addEventListener('change', () => { isScrubbing = false; });
+scrubberEl.addEventListener('input', (e) => seekAbsolute(parseFloat(e.target.value)));
+
+document.getElementById('volumeSlider').addEventListener('input', (e) => {
+  masterVolume = parseFloat(e.target.value);
+  const pct = Math.round(masterVolume * 100);
+  const badge = document.getElementById('volumeText');
+  badge.textContent = `${pct}%`;
+  badge.classList.toggle('boosted', pct > 100);
+  applyEffectiveVolume();
+});
+
+function toggleDuck() {
+  isDucked = !isDucked;
+  const btn = document.getElementById('btnDuck');
+  btn.classList.toggle('ducked', isDucked);
+  btn.textContent = isDucked ? '🎤 Kembalikan Volume' : '🎤 MC Bicara 20% (D)';
+  applyEffectiveVolume();
+}
+document.getElementById('btnDuck').addEventListener('click', toggleDuck);
+
+document.getElementById('btnPlayNext').addEventListener('click', () => {
+  const idx = mainOrder.indexOf(currentCueId);
+  if (idx >= 0 && idx + 1 < mainOrder.length) loadCue(mainOrder[idx + 1], true);
+});
+
+document.getElementById('btnToggleVideo').addEventListener('click', () => {
+  const wrap = document.getElementById('videoWrap');
+  wrap.classList.toggle('visible');
+  document.getElementById('btnToggleVideo').textContent = wrap.classList.contains('visible') ? '🎬 Tutup Video' : '🎬 Video Preview';
+});
+
+/* --- js/11-cuepoints.js --- */
+/* ===== 11-cuepoints.js: Penanda detik + titik mulai/jeda/berhenti otomatis ===== */
+function addCuePointNow() {
+  if (!currentCueId) return;
+  const c = cuesMap.get(currentCueId);
+  const input = document.getElementById('cpLabelInput');
+  const label = input.value.trim() || 'Tanda';
+  const nowTime = getCurrentPlaybackTime();
+  if (!c.cuePoints) c.cuePoints = [];
+  c.cuePoints.push({ time: nowTime, label });
+  input.value = '';
+  saveCueMetadata(c);
+  renderCuePoints();
+  showToast(`Ditandai di ${formatTime(nowTime)}: "${label}"`);
+}
+
+document.getElementById('btnAddCuePoint').addEventListener('click', addCuePointNow);
+document.getElementById('cpLabelInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addCuePointNow(); }
+});
+
+
+function getStopPoints(c) { return (c?.cuePoints || []).filter(p => p.stop).sort((a, b) => a.time - b.time); }
+function stopBadge(c) {
+  const s = getStopPoints(c), last = s[s.length - 1];
+  const np = (c.cuePoints || []).filter(p => p.pause).length;
+  return (np ? `<span class="badge badge-warn">⏸ ${np}</span>` : '') + (c.startAt ? `<span class="badge badge-autonext">▶ ${formatTime(c.startAt)}</span>` : '') +
+    (last ? `<span class="badge badge-miss">⏹ ${formatTime(last.time)}</span>` : '') +
+    (c.sourceType !== 'youtube' && !c.objectUrl ? '<span class="badge badge-miss">FILE BELUM ADA</span>' : '');
+}
+function agendaPill(id) {
+  const it = agenda.find(a => a.cueId === id);
+  return it ? `<span class="cue-note-pill" style="color:#67e8f9;background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}</span>` : '';
+}
+
+// --- auto-stop di titik berhenti ---
+
+function checkStopPoints() {
+  if (!currentCueId || isLooping) return;
+  const c = cuesMap.get(currentCueId), stops = (c?.cuePoints || []).filter(p => p.stop || p.pause).sort((a, b) => a.time - b.time);
+  if (!stops.length) return;
+  const yt = isCurrentYouTube();
+  if (!(yt ? (ytState === 1 && ytPlayer && ytReady) : !media.paused)) return;
+  const cur = getCurrentPlaybackTime();
+  stops.forEach(p => { if (cur < p.time - 0.8) firedStops.delete(c.id + ':' + p.time); });
+  const hit = stops.find(p => !firedStops.has(c.id + ':' + p.time) && cur >= p.time - 0.45 && cur < p.time + 2);
+  if (!hit) return;
+  firedStops.add(c.id + ':' + hit.time);
+  const ls = getStopPoints(c); fireStop(hit, !!hit.stop && ls[ls.length - 1] === hit);
+}
+function fireStop(p, isFinal) {
+  clearFade();
+  const base = fadeMultiplier, remain = Math.max(0.15, p.time - getCurrentPlaybackTime());
+  const steps = Math.max(4, Math.round(remain * 1000 / 50));
+  let n = 0;
+  fadeTimer = setInterval(() => {
+    n++;
+    fadeMultiplier = Math.max(0, base * (1 - n / steps));
+    applyEffectiveVolume();
+    if (n < steps) return;
+    clearFade();
+    if (isCurrentYouTube() && ytPlayer && ytReady) ytPlayer.pauseVideo();
+    else { media.pause(); media.currentTime = p.time; }
+    fadeMultiplier = 1; applyEffectiveVolume();
+    const resumable = p.pause || !isFinal;
+    showToast(resumable ? `⏸ Jeda di ${formatTime(p.time)}${p.label ? ' — ' + p.label : ''}. Klik ▶ LANJUTKAN untuk mulai.` : `⏹ Berhenti otomatis di ${formatTime(p.time)}${p.label ? ' — ' + p.label : ''}`, 'warn');
+    if (resumable) $('btnPlayPause').classList.add('awaiting');
+    if (isFinal) handleCueEnded();
+  }, 50);
+}
+setInterval(checkStopPoints, 50);
+media.addEventListener('loadedmetadata', () => {
+  const c = cuesMap.get(currentCueId);
+  if (c?.startAt && !isCurrentYouTube() && media.currentTime < c.startAt) media.currentTime = c.startAt;
+});
+
+function addPoint(kind) {
+  const c = cuesMap.get(currentCueId); if (!c) return;
+  const t = getCurrentPlaybackTime(), input = $('cpLabelInput'), label = input.value.trim();
+  if (kind === 'start') c.startAt = t;
+  else { c.cuePoints = c.cuePoints || []; c.cuePoints.push(kind === 'pause' ? { time: t, label: label || 'Jeda', pause: true } : { time: t, label: label || 'Berhenti', stop: true }); firedStops.add(c.id + ':' + t); }
+  input.value = '';
+  saveCueMetadata(c); renderCuePoints(); renderCueList(); renderAgenda();
+  showToast(kind === 'start' ? `▶ Titik mulai: ${formatTime(t)}` : kind === 'pause' ? `⏸ Titik pause: ${formatTime(t)} — lagu jeda otomatis di sini` : `⏹ Titik berhenti otomatis: ${formatTime(t)}`);
+}
+$('btnAddStop').addEventListener('click', () => addPoint('stop'));
+$('btnAddStart').addEventListener('click', () => addPoint('start'));
+$('btnAddPause').addEventListener('click', () => addPoint('pause'));
+
+function renderScrubberPins() {
+  const layer = $('scrubberPins'); layer.innerHTML = '';
+  if (!currentCueId) return;
+  const c = cuesMap.get(currentCueId);
+  const dur = isCurrentYouTube() ? (ytPlayer?.getDuration?.() || c.duration || 0) : (isFinite(media.duration) && media.duration > 0 ? media.duration : (c.duration || 0));
+  if (!dur) return;
+  const pts = (c.cuePoints || []).map(p => ({ ...p, k: p.stop ? 'stop' : p.pause ? 'pause' : '' }));
+  if (c.startAt != null) pts.push({ time: c.startAt, label: 'Mulai', k: 'start', isStart: true });
+  pts.forEach(cp => {
+    const pin = document.createElement('div');
+    pin.className = 'scrubber-pin ' + cp.k;
+    pin.style.left = `${Math.max(0, Math.min(100, (cp.time / dur) * 100))}%`;
+    pin.title = `${formatTime(cp.time)} — ${cp.label}`;
+    pin.addEventListener('click', () => seekAbsolute(cp.time));
+    layer.appendChild(pin);
+  });
+}
+function renderCuePoints() {
+  const list = $('cuePointsList'), c = cuesMap.get(currentCueId);
+  renderScrubberPins();
+  const pts = c ? (c.cuePoints || []) : [];
+  if (!c || (!pts.length && c.startAt == null)) { list.innerHTML = '<span style="font-size:11px; color:var(--text-muted);">Belum ada penanda pada lagu ini.</span>'; return; }
+  list.innerHTML = '';
+  const mk = (cls, time, label, onDel) => {
+    const chip = document.createElement('div');
+    chip.className = 'cp-chip ' + cls;
+    chip.innerHTML = `<span class="cp-time">${formatTime(time)}</span><span>${escapeHtml(label)}</span><span class="cp-del">×</span>`;
+    chip.addEventListener('click', (e) => { if (e.target.classList.contains('cp-del')) { onDel(); saveCueMetadata(c); renderCuePoints(); renderCueList(); renderAgenda(); return; } seekAbsolute(time); });
+    list.appendChild(chip);
+  };
+  if (c.startAt != null) mk('start', c.startAt, '▶ Mulai', () => { c.startAt = null; });
+  pts.slice().sort((a, b) => a.time - b.time).forEach(cp => mk(cp.stop ? 'stop' : cp.pause ? 'pause' : '', cp.time, cp.stop ? '⏹ ' + cp.label : cp.pause ? '⏸ ' + cp.label : cp.label, () => { c.cuePoints.splice(c.cuePoints.indexOf(cp), 1); }));
+}
+
+/* --- js/12-modals.js --- */
+/* ===== 12-modals.js: Modal umum: edit lagu, closeModal, klik backdrop ===== */
+function openEditModal(id) {
+  const c = cuesMap.get(id);
+  if (!c) return;
+  document.getElementById('editCueId').value = id;
+  document.getElementById('editTitle').value = c.title;
+  document.getElementById('editNote').value = c.teacherNote || '';
+  document.getElementById('editAutoNext').value = c.autoNext ? 'true' : 'false';
+  document.getElementById('editOriginalName').textContent = c.originalName;
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) backdrop.classList.remove('open');
+  });
+});
+
+document.getElementById('btnSaveEdit').addEventListener('click', async () => {
+  const id = document.getElementById('editCueId').value;
+  const c = cuesMap.get(id);
+  if (!c) return;
+  c.title = document.getElementById('editTitle').value.trim() || c.originalName;
+  c.teacherNote = document.getElementById('editNote').value.trim();
+  c.autoNext = document.getElementById('editAutoNext').value === 'true';
+  await saveCueMetadata(c);
+  if (currentCueId === id) {
+    document.getElementById('npTitle').textContent = c.title;
+    document.getElementById('npSub').textContent = `${c.sourceType === 'youtube' ? 'Link YouTube' : 'File: ' + c.originalName} • ${c.autoNext ? 'Auto-Next' : 'Auto-Stop'}`;
+    const alertEl = document.getElementById('npAlert');
+    if (c.teacherNote) { alertEl.style.display = 'block'; alertEl.textContent = `⚠️ CATATAN GURU: ${c.teacherNote}`; }
+    else alertEl.style.display = 'none';
+  }
+  closeModal('editModal');
+  renderCueList();
+  renderBacksoundPads();
+  showToast('Perubahan disimpan!');
+});
+
+/* --- js/13-toolbar.js --- */
+/* ===== 13-toolbar.js: Toolbar: kunci edit, filter, cari, reset status, hapus semua, pintasan, GDrive ===== */
+document.getElementById('btnToggleLock').addEventListener('click', () => {
+  isLocked = !isLocked;
+  const btn = document.getElementById('btnToggleLock');
+  btn.classList.toggle('btn-lock-active', isLocked);
+  btn.textContent = isLocked ? '🔒 Terkunci' : '🔓 Edit';
+  renderCueList();
+  showToast(isLocked ? 'Mode Kunci Acara AKTIF' : 'Mode Edit dibuka', isLocked ? 'warn' : 'success');
+});
+
+document.querySelectorAll('.filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    filterMode = pill.dataset.filter;
+    renderCueList();
+  });
+});
+
+document.getElementById('btnResetPlayed').addEventListener('click', async () => {
+  for (const id of mainOrder) { const c = cuesMap.get(id); if (c) { c.isPlayed = false; await saveCueMetadata(c); } }
+  updateHeaderStats();
+  renderCueList();
+  showToast('Status putar direset ke Belum Diputar.');
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderCueList(); });
+document.getElementById('eventTitleInput').addEventListener('input', (e) => localStorage.setItem('stagecue_event_title', e.target.value));
+
+document.getElementById('btnClearAll').addEventListener('click', async () => {
+  if (isLocked) return showToast('Matikan dulu Kunci Acara untuk menghapus semua.', 'warn');
+  if (cuesMap.size === 0) return;
+  if (!confirm('Hapus SEMUA lagu (Utama & Pengiring) untuk memulai acara baru?')) return;
+  stopPlayback();
+  bgMedia.pause();
+  currentCueId = null; activeBgId = null;
+  cuesMap.forEach(c => { if (c.objectUrl) URL.revokeObjectURL(c.objectUrl); });
+  cuesMap.clear(); mainOrder = []; bgOrder = [];
+  saveOrders(); await dbClearAll();
+  resetConsoleUI(); renderCueList(); renderBacksoundPads(); updateHeaderStats();
+  showToast('Semua data acara dikosongkan.', 'warn');
+});
+
+document.getElementById('btnShortcuts').addEventListener('click', () => document.getElementById('shortcutsModal').classList.add('open'));
+document.getElementById('btnOpenGDrive').addEventListener('click', () => document.getElementById('gdriveModal').classList.add('open'));
+
+/* --- js/14-gdrive.js --- */
+/* ===== 14-gdrive.js: Modal GDrive: tab, scan folder, impor via API ===== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+let scannedGDriveFiles = [];
+document.getElementById('btnFetchGDrive').addEventListener('click', async () => {
+  const folderInput = document.getElementById('gdFolderInput').value.trim();
+  const apiKey = document.getElementById('gdApiKeyInput').value.trim();
+  const statusEl = document.getElementById('gdStatus');
+  const listEl = document.getElementById('gdFileList');
+  const importWrap = document.getElementById('gdImportWrap');
+
+  if (!folderInput || !apiKey) { statusEl.textContent = '⚠️ Masukkan Link Folder & API Key.'; return; }
+  localStorage.setItem('stagecue_gd_apikey', apiKey);
+  const match = folderInput.match(/folders\/([a-zA-Z0-9_-]+)/);
+  const folderId = match ? match[1] : folderInput;
+
+  statusEl.textContent = '⏳ Memeriksa folder...';
+  listEl.style.display = 'none'; importWrap.style.display = 'none';
+
+  try {
+    const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,size)&pageSize=100&key=${encodeURIComponent(apiKey)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Gagal membaca folder.');
+
+    scannedGDriveFiles = (data.files || []).filter(f =>
+      f.mimeType.startsWith('audio/') || f.mimeType.startsWith('video/') || isSupportedMediaName(f.name)
+    );
+    if (!scannedGDriveFiles.length) { statusEl.textContent = 'Tidak ada file audio/video di folder tersebut.'; return; }
+
+    statusEl.textContent = `✅ Ditemukan ${scannedGDriveFiles.length} file:`;
+    listEl.innerHTML = '';
+    scannedGDriveFiles.forEach((f, idx) => {
+      const mb = f.size ? (f.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
+      const row = document.createElement('label');
+      row.className = 'gdrive-file-item';
+      row.innerHTML = `<input type="checkbox" checked value="${idx}" /><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(f.name)}</span><span style="color:var(--text-muted); font-size:11px;">${mb}</span>`;
+      listEl.appendChild(row);
+    });
+    listEl.style.display = 'flex'; importWrap.style.display = 'block';
+  } catch (err) { statusEl.textContent = `❌ ${err.message}`; }
+});
+
+document.getElementById('btnImportGDrive').addEventListener('click', async () => {
+  const apiKey = document.getElementById('gdApiKeyInput').value.trim();
+  const statusEl = document.getElementById('gdStatus');
+  const checked = Array.from(document.querySelectorAll('#gdFileList input:checked')).map(el => scannedGDriveFiles[parseInt(el.value)]);
+  if (!checked.length) return;
+  document.getElementById('btnImportGDrive').disabled = true;
+
+  for (let i = 0; i < checked.length; i++) {
+    const f = checked[i];
+    statusEl.textContent = `⬇️ Mengunduh (${i + 1}/${checked.length}): ${f.name}...`;
+    try {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${encodeURIComponent(apiKey)}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      await addMediaBlob(blob, f.name, f.mimeType || inferMimeFromName(f.name), 'Dari Google Drive', 'main');
+    } catch (err) { showToast(`Gagal unduh ${f.name}: ${err.message}`, 'error'); }
+  }
+  document.getElementById('btnImportGDrive').disabled = false;
+  statusEl.textContent = `✅ Selesai! Tersimpan offline.`;
+  renderCueList(); updateHeaderStats();
+});
+
+/* --- js/15-keyboard.js --- */
+/* ===== 15-keyboard.js: Pintasan keyboard utama ===== */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const ae = document.activeElement, tag = ae.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && ae.type !== 'range')) return;
+  if (tag === 'INPUT' && ae.type === 'range') ae.blur();
+  if (tag === 'BUTTON' && (e.code === 'Space' || e.key === 'Enter')) ae.blur();
+
+  if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
+  else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFadePauseResume(); }
+  else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); toggleDuck(); }
+  else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); fadeOutBacksound(); }
+  else if (e.key === 'x' || e.key === 'X') { e.preventDefault(); crossfadeToMain(); }
+  else if (e.key === 'l' || e.key === 'L') { if (currentCueId) { e.preventDefault(); document.getElementById('btnLoop').click(); } }
+  else if (['1', '2', '3', '4'].includes(e.key)) {
+    const idx = parseInt(e.key) - 1;
+    if (bgOrder[idx]) { e.preventDefault(); toggleBacksoundPad(bgOrder[idx]); }
+  }
+  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); document.getElementById('btnPlayNext').click(); }
+  else if (e.key === '?') { document.getElementById('shortcutsModal').classList.toggle('open'); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); seekRelative(5); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); seekRelative(-5); }
+});
+
+/* --- js/16-settings-json.js --- */
+/* ===== 16-settings-json.js: Simpan / muat pengaturan (JSON) ===== */
+// --- simpan / muat JSON ---
+function buildSettings() {
+  return {
+    app: 'StageCuePro', version: 2, exportedAt: new Date().toISOString(),
+    event: { title: $('eventTitleInput').value }, volumes: { main: masterVolume, bg: bgMasterVolume },
+    mainOrder, bgOrder, agenda, agendaMeta, agendaLog,
+    cues: [...cuesMap.values()].map(c => ({ id: c.id, sourceType: c.sourceType, youtubeId: c.youtubeId, title: c.title, originalName: c.originalName, teacherNote: c.teacherNote || '', mimeType: c.mimeType || '', duration: c.duration || 0, autoNext: !!c.autoNext, isPlayed: !!c.isPlayed, inMain: !!c.inMain, inBacksound: !!c.inBacksound, cuePoints: c.cuePoints || [], startAt: c.startAt ?? null, vol: c.vol ?? null }))
+  };
+}
+$('btnData').addEventListener('click', () => $('dataModal').classList.add('open'));
+$('btnExportJson').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(buildSettings(), null, 1)], { type: 'application/json' }));
+  a.download = 'stagecue-' + ($('eventTitleInput').value || 'acara').replace(/[^\w]+/g, '-') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  showToast('Pengaturan disimpan ke file JSON.');
+});
+$('btnImportJson').addEventListener('click', () => $('jsonInput').click());
+$('jsonInput').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { await importSettings(JSON.parse(await f.text())); } catch (err) { showToast('Gagal memuat: ' + err.message, 'error'); }
+});
+async function importSettings(d) {
+  if (d.app !== 'StageCuePro' || !Array.isArray(d.cues)) throw new Error('bukan file pengaturan StageCue');
+  if (!confirm(`Muat "${d.event?.title || 'pengaturan'}" (${d.cues.length} lagu)? Susunan rundown saat ini akan diganti. File yang sudah ada di perangkat ini dicocokkan lewat nama file.`)) return;
+  stopPlayback(); bgMedia.pause(); activeBgId = null; currentCueId = null; resetConsoleUI();
+  const idMap = {}, used = new Set();
+  for (const o of d.cues) {
+    const all = [...cuesMap.values()];
+    const ex = o.sourceType === 'youtube' ? all.find(x => x.sourceType === 'youtube' && x.youtubeId === o.youtubeId && !used.has(x.id))
+      : all.find(x => x.sourceType === 'local' && x.originalName === o.originalName && !used.has(x.id));
+    const c = ex || { id: generateId(), sourceType: o.sourceType, youtubeId: o.youtubeId, originalName: o.originalName, mimeType: o.mimeType, duration: o.duration || 0 };
+    used.add(c.id); idMap[o.id] = c.id;
+    Object.assign(c, { title: o.title, teacherNote: o.teacherNote || '', autoNext: !!o.autoNext, isPlayed: !!o.isPlayed, inMain: !!o.inMain, inBacksound: !!o.inBacksound, cuePoints: o.cuePoints || [], startAt: o.startAt ?? null, vol: o.vol ?? null });
+    if (!ex) cuesMap.set(c.id, c);
+    await saveCueMetadata(c);
+  }
+  const mp = (ids) => (ids || []).map(i => idMap[i]).filter(Boolean);
+  mainOrder = mp(d.mainOrder); bgOrder = mp(d.bgOrder);
+  cuesMap.forEach((c, id) => { if (c.inMain && !mainOrder.includes(id)) mainOrder.push(id); if (c.inBacksound && !bgOrder.includes(id)) bgOrder.push(id); });
+  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null }));
+  agendaMeta = d.agendaMeta || {}; agendaLog = d.agendaLog || [];
+  if (d.event?.title) { $('eventTitleInput').value = d.event.title; localStorage.setItem('stagecue_event_title', d.event.title); }
+  if (d.volumes) {
+    $('volumeSlider').value = d.volumes.main ?? 1; $('volumeSlider').dispatchEvent(new Event('input'));
+    $('bgVolumeSlider').value = d.volumes.bg ?? 0.65; $('bgVolumeSlider').dispatchEvent(new Event('input'));
+  }
+  saveOrders(); saveAgenda(); renderCueList(); renderBacksoundPads(); renderAgenda(); updateHeaderStats();
+  closeModal('dataModal');
+  const miss = [...cuesMap.values()].filter(c => c.sourceType === 'local' && !c.objectUrl).length;
+  showToast(miss ? `Dimuat. ${miss} lagu belum ada filenya — tambahkan file/ZIP yang sama, otomatis terpasang.` : 'Pengaturan dimuat lengkap.', miss ? 'warn' : 'success');
+}
+
+/* --- js/17-agenda-timing.js --- */
+/* ===== 17-agenda-timing.js: Rundown Acara: helper waktu, catatan perubahan, statistik, mulai/selesai segmen ===== */
+// ===== v3.5: rundown fleksibel (jam aktual, catatan perubahan, total waktu) =====
+const hm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const hmss = (ms) => hm(ms) + ':' + String(new Date(ms).getSeconds()).padStart(2, '0');
+const fmtDur = (m) => { m = Math.round(m || 0); return m >= 60 ? `${Math.floor(m / 60)} j ${m % 60} mnt` : `${m} mnt`; };
+const tmin = (t) => { const m = /^(\d{1,2})[:.](\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+function logAg(text) {
+  agendaLog.push({ t: Date.now(), text });
+  if (agendaLog.length > 300) agendaLog.shift();
+  saveAgenda(); renderAgLog();
+}
+function renderAgLog() {
+  const el = $('agLogList');
+  el.innerHTML = agendaLog.length ? agendaLog.slice().reverse().map(l => `<div style="padding:7px 10px; background:var(--bg-app); border-radius:8px; font-size:12.5px;"><span style="font-family:monospace; color:var(--cyan); margin-right:8px;">${hmss(l.t)}</span>${escapeHtml(l.text)}</div>`).join('')
+    : '<div class="info-box">Belum ada catatan. Mulai/selesai segmen, edit jam, geser jadwal, dan ganti lagu tercatat otomatis di sini.</div>';
+}
+function agStats() {
+  if (!agenda.length) return null;
+  const now = Date.now();
+  const plan = agenda.reduce((s, a) => s + (+a.durationMin || 0), 0);
+  const started = agenda.filter(a => a.actualStart), firstStart = agendaMeta.eventStart || (started.length ? Math.min(...started.map(a => a.actualStart)) : null), endT = agendaMeta.eventEnd || null;
+  const done = agenda.filter(a => a.actualStart && a.actualEnd);
+  const actDone = done.reduce((s, a) => s + (a.actualEnd - a.actualStart) / 60000, 0), planDone = done.reduce((s, a) => s + (+a.durationMin || 0), 0);
+  const remain = endT ? 0 : agenda.filter(a => !a.done && !a.actualEnd).reduce((s, a) => s + (a.actualStart ? Math.max(0, (+a.durationMin || 0) - (now - a.actualStart) / 60000) : (+a.durationMin || 0)), 0);
+  const running = firstStart ? ((endT || now) - firstStart) / 60000 : 0;
+  const songs = agenda.reduce((s, a) => s + (a.cueId && cuesMap.get(a.cueId)?.duration || 0), 0) / 60;
+  const timed = agenda.filter(a => tmin(a.time) !== null), range = timed.length ? `${timed[0].time}–${hm(new Date().setHours(0, tmin(timed[timed.length - 1].time) + (+timed[timed.length - 1].durationMin || 0), 0, 0))}` : '';
+  return { plan, firstStart, endT, running, remain, songs, range, delta: actDone - planDone, doneCount: done.length, est: now + remain * 60000,
+    headerText: endT ? `✅ Acara selesai • total ${fmtDur(running)}` : firstStart ? `⏱ ${fmtDur(running)} berjalan • sisa ±${fmtDur(remain)} • selesai ±${hm(now + remain * 60000)}` : `⏱ Rencana ${fmtDur(plan)}` };
+}
+function startSeg(i) {
+  const a = agenda[i], now = Date.now();
+  agenda.forEach(x => { if (x !== a && x.actualStart && !x.actualEnd) { x.actualEnd = now; x.done = true; logAg(`Selesai: "${x.title}" pukul ${hm(now)} (${Math.max(1, Math.round((now - x.actualStart) / 60000))} mnt${x.durationMin ? ', rencana ' + x.durationMin : ''})`); } });
+  a.actualStart = now; a.actualEnd = null; a.done = false;
+  const pm = tmin(a.time), dd = new Date(now);
+  const diff = pm === null ? null : dd.getHours() * 60 + dd.getMinutes() - pm;
+  logAg(`Mulai: "${a.title}" pukul ${hm(now)}${diff === null ? '' : diff === 0 ? ', tepat jadwal' : `, ${diff > 0 ? '+' : ''}${diff} mnt dari jadwal ${a.time}`}`);
+}
+function endSeg(i) {
+  const a = agenda[i], now = Date.now(); a.actualEnd = now; a.done = true;
+  logAg(`Selesai: "${a.title}" pukul ${hm(now)} (${Math.max(1, Math.round((now - a.actualStart) / 60000))} mnt${a.durationMin ? ', rencana ' + a.durationMin : ''})`);
+}
+// Lagu utama yang terhubung ke segmen mulai diputar -> segmen itu otomatis mulai,
+// segmen sebelumnya yang masih berjalan otomatis selesai (diurus startSeg).
+// Jika acara belum dimulai, hitungan acara ikut dimulai otomatis oleh lagu terhubung pertama.
+function autoSegStart() {
+  if (agendaMeta.eventEnd) return;
+  const i = agenda.findIndex(a => a.cueId && a.cueId === currentCueId && !a.actualStart && !a.done);
+  if (i < 0) return;
+  if (!agendaMeta.eventStart) {
+    agendaMeta.eventStart = Date.now();
+    logAg(`ACARA DIMULAI otomatis pukul ${hmss(agendaMeta.eventStart)} (lagu "${cuesMap.get(currentCueId)?.title || ''}" diputar)`);
+    updEventBtn();
+    showToast('Acara dimulai otomatis. Waktu dicatat dari lagu pertama.');
+  }
+  startSeg(i); renderAgenda();
+}
+function shiftFrom(i) {
+  const n = parseInt(prompt('Geser jam rencana mulai dari segmen ini sampai akhir. Berapa menit?\n(10 = mundur 10 menit, -5 = maju 5 menit)', '10'), 10);
+  if (!n) return;
+  let c = 0;
+  for (let k = i; k < agenda.length; k++) {
+    const a = agenda[k], m = tmin(a.time); if (a.actualStart || m === null) continue;
+    const t = (((m + n) % 1440) + 1440) % 1440; a.time = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); c++;
+  }
+  logAg(`Jadwal digeser ${n > 0 ? '+' : ''}${n} mnt mulai dari "${agenda[i].title}" (${c} segmen)`);
+}
+
+/* --- js/18-agenda-matching.js --- */
+/* ===== 18-agenda-matching.js: Rundown Acara: cocokkan lagu ke segmen, urutkan Rundown Utama ===== */
+// --- rundown acara ---
+const tok = (s) => String(s || '').toLowerCase().match(/[a-z0-9]{2,}/g) || [];
+function matchScore(it, c) {
+  const hay = new Set(tok(c.title + ' ' + c.originalName)), q = tok(it.songHint || (it.title + ' ' + it.performer));
+  if (!q.length) return 0;
+  let s = q.filter(w => hay.has(w)).length / q.length;
+  const n = (c.originalName || '').match(/^\s*0*(\d+)/);
+  if (n && +n[1] === +it.no) s += 0.4;
+  return s;
+}
+function linkCue(it, cueId, doSave = true) {
+  it.cueId = cueId || null;
+  if (cueId) it.needsMusic = true;
+  const c = cueId && cuesMap.get(cueId);
+  if (c && !c.teacherNote) { c.teacherNote = [it.performer, it.pic, it.musicNote].filter(Boolean).join(' • '); saveCueMetadata(c); }
+  if (doSave) { logAg(c ? `Lagu "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
+}
+function autoMatch(silent) {
+  const used = new Set(agenda.map(a => a.cueId).filter(Boolean)); let n = 0;
+  agenda.forEach(it => {
+    if (it.cueId || !it.needsMusic) return;
+    let best = null, bs = 0.45;
+    mainOrder.concat(bgOrder).forEach(id => { const c = cuesMap.get(id); if (!c || used.has(id)) return; const s = matchScore(it, c); if (s > bs) { bs = s; best = id; } });
+    if (best) { linkCue(it, best, false); used.add(best); n++; }
+  });
+  syncOrderFromAgenda(true);
+  saveAgenda(); renderAgenda(); renderCueList();
+  if (!silent) showToast(n ? `${n} lagu berhasil dicocokkan.` : 'Tidak ada lagu yang cocok otomatis. Pilih manual lewat menu.', n ? 'success' : 'warn');
+}
+
+$('btnAgMatch').addEventListener('click', () => autoMatch(false));
+// Urutan lagu di Rundown Utama otomatis mengikuti urutan segmen Rundown Acara (untuk lagu yang sudah terhubung).
+// Dipanggil saat: lagu dihubungkan/dilepas, cocok otomatis, impor rundown, segmen dinaik/turunkan atau dihapus.
+function syncOrderFromAgenda(quiet) {
+  const ord = [...new Set(agenda.map(a => a.cueId).filter(id => id && mainOrder.includes(id)))];
+  if (!ord.length) return false;
+  const next = ord.concat(mainOrder.filter(id => !ord.includes(id)));
+  if (next.length === mainOrder.length && next.every((id, i) => id === mainOrder[i])) return false;
+  mainOrder = next;
+  saveOrders(); renderCueList();
+  if (!quiet) showToast('Urutan lagu mengikuti rundown acara.');
+  return true;
+}
+$('btnAgSort').addEventListener('click', () => {
+  if (!agenda.some(a => a.cueId && mainOrder.includes(a.cueId))) return showToast('Belum ada lagu yang terhubung ke rundown acara.', 'warn');
+  if (!syncOrderFromAgenda(true)) return showToast('Urutan sudah sesuai rundown acara.');
+  showToast('Rundown utama diurutkan sesuai rundown acara.');
+});
+
+/* --- js/19-agenda-view.js --- */
+/* ===== 19-agenda-view.js: Rundown Acara: render tampilan, aksi per segmen, tab modal ===== */
+$('agList').addEventListener('change', (e) => {
+  const s = e.target.closest('select[data-i]'); if (s) linkCue(agenda[+s.dataset.i], s.value || null);
+  const k = e.target.closest('input[data-done]'); if (k) { agenda[+k.dataset.done].done = k.checked; saveAgenda(); renderAgenda(); }
+});
+$('agList').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-load]'); if (!b) return;
+  const a = agenda[+b.dataset.load]; if (!a?.cueId) return;
+  if (!mainOrder.includes(a.cueId)) { closeModal('agendaModal'); toggleBacksoundPad(a.cueId); return; }
+  const live = isCurrentYouTube() ? ytState === 1 : !media.paused;
+  if (live && !confirm('Lagu utama sedang berputar. Ganti sekarang?')) return;
+  closeModal('agendaModal'); loadCue(a.cueId, false);
+});
+$('agFilter').addEventListener('change', renderAgenda);
+
+document.querySelectorAll('.agtab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.agtab').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.agpane').forEach(p => p.classList.toggle('active', p.id === b.dataset.pane));
+}));
+$('btnAgenda').addEventListener('click', () => {
+  renderAgenda();
+  document.querySelector(`.agtab[data-pane="${agenda.length ? 'agView' : 'agImport'}"]`).click();
+  $('agendaModal').classList.add('open');
+});
+
+setInterval(() => { if ($('agendaModal').classList.contains('open')) renderAgenda(); }, 30000);
+
+function renderAgenda() {
+  const box = $('agList'), f = $('agFilter').value;
+  const missing = agenda.filter(a => a.needsMusic && (!a.cueId || !cuesMap.has(a.cueId))).length;
+  $('agSummary').textContent = agenda.length ? `${agenda.length} segmen • ${agenda.filter(a => a.cueId && cuesMap.has(a.cueId)).length} sudah ada lagu • ${missing} perlu lagu` : '';
+  $('agMeta').textContent = [agendaMeta.title, agendaMeta.date, agendaMeta.venue].filter(Boolean).join(' • ');
+  const w = agendaMeta.warnings || [];
+  $('agWarn').innerHTML = w.length ? `<div class="info-box" style="border-color:rgba(245,158,11,.4); color:#fde68a; background:var(--amber-bg);">⚠️ Catatan dari AI:<br>${w.map(x => '• ' + escapeHtml(x)).join('<br>')}</div>` : '';
+  const st = agStats();
+  const em = agendaMeta;
+  $('agEventInfo').innerHTML = !em.eventStart ? '<div class="info-box" style="border-color:rgba(245,158,11,.4); color:#fde68a; background:var(--amber-bg);">⏳ <b>Acara belum dimulai.</b> Hitungan acara dan segmen otomatis mulai saat lagu yang sudah terhubung ke segmen diputar pertama kali. Untuk uji coba suara, putar lagu yang belum terhubung, atau tekan <b>↺ Reset Waktu Acara</b> setelahnya.</div>'
+    : !em.eventEnd ? `<div class="info-box" style="border-color:rgba(16,185,129,.4); color:#6ee7b7; background:rgba(16,185,129,.1);">▶ Acara berjalan sejak <b>${hm(em.eventStart)}</b>. Memutar lagu dari segmen otomatis mencatat jam mulainya.</div>`
+    : `<div class="info-box">✅ Acara selesai pukul <b>${hm(em.eventEnd)}</b> • total <b>${fmtDur((em.eventEnd - em.eventStart) / 60000)}</b>.</div>`;
+  $('agStats').innerHTML = st ? `<div class="ag-stats">
+    <div class="ag-stat"><b>${fmtDur(st.plan)}</b><span>Total rencana${st.range ? ' • ' + st.range : ''}</span></div>
+    <div class="ag-stat"><b>${st.firstStart ? fmtDur(st.running) : '—'}</b><span>${st.endT ? 'Total acara • ' + hm(st.firstStart) + '–' + hm(st.endT) : st.firstStart ? 'Berjalan sejak ' + hm(st.firstStart) : 'Acara belum dimulai'}</span></div>
+    <div class="ag-stat"><b>${fmtDur(st.remain)}</b><span>Sisa${st.firstStart && !st.endT ? ' • selesai ±' + hm(st.est) : ''}</span></div>
+    <div class="ag-stat"><b style="color:${st.delta > 2 ? '#f87171' : st.delta < -2 ? '#6ee7b7' : 'inherit'}">${st.doneCount ? (st.delta > 0 ? '+' : '') + Math.round(st.delta) + ' mnt' : '—'}</b><span>Selisih vs rencana</span></div>
+    <div class="ag-stat"><b>${fmtDur(st.songs)}</b><span>Total durasi lagu</span></div></div>` : '';
+  if (!agenda.length) { box.innerHTML = '<div class="info-box">Belum ada rundown acara. Tambah segmen manual (＋ Segmen) atau buka tab “Impor dari AI”.</div>'; return; }
+  let cur = agenda.findIndex(a => a.cueId && a.cueId === currentCueId && !a.done);
+  if (cur < 0) cur = agenda.findIndex(a => a.actualStart && !a.actualEnd);
+  const live = cur >= 0 && (agenda[cur].actualStart || agenda[cur].cueId === currentCueId);
+  if (cur < 0) cur = agenda.findIndex(a => !a.done);
+  const nxt = agenda.findIndex((a, k) => k > cur && !a.done);
+  const ids = mainOrder.concat(bgOrder.filter(x => !mainOrder.includes(x))).filter(id => cuesMap.has(id));
+  const opts = '<option value="">— hubungkan lagu —</option>' + ids.map(id => `<option value="${id}">${mainOrder.includes(id) ? '' : '🎹 '}${escapeHtml(cuesMap.get(id).title)}</option>`).join('');
+  box.innerHTML = '';
+  agenda.forEach((a, i) => {
+    if (f === 'nomusic' && !(a.needsMusic && !a.cueId)) return;
+    if (f === 'todo' && a.done) return;
+    const c = a.cueId ? cuesMap.get(a.cueId) : null, ready = c && (c.sourceType === 'youtube' || c.objectUrl), sp = getStopPoints(c);
+    const badges = (c ? (ready ? '<span class="badge badge-autonext">🎵 siap</span>' : '<span class="badge badge-miss">file belum ada</span>') + (sp.length ? `<span class="badge badge-done">⏹ ${formatTime(sp[sp.length - 1].time)}</span>` : '<span class="badge badge-warn">belum ada titik berhenti</span>')
+      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
+    const label = i === cur ? (live ? 'SEKARANG' : 'BERIKUTNYA') : (live && i === nxt ? 'BERIKUTNYA' : '');
+    const dur = a.actualStart && a.actualEnd ? Math.max(1, Math.round((a.actualEnd - a.actualStart) / 60000)) : null;
+    const actual = a.actualStart ? `<div style="font-size:10.5px; color:#6ee7b7; margin-top:3px;">▶ ${hm(a.actualStart)}${a.actualEnd ? ' → ' + hm(a.actualEnd) : ''}</div>` : '';
+    const seg = !a.actualStart ? `<button class="btn" data-act="start" data-n="${i}" style="padding:6px 10px;">⏱ Mulai segmen</button>` : !a.actualEnd ? `<button class="btn btn-primary" data-act="end" data-n="${i}" style="padding:6px 10px;">✔ Selesaikan</button>` : `<button class="btn" data-act="reset" data-n="${i}" style="padding:6px 10px;">↺ Ulang</button>`;
+    const el = document.createElement('div');
+    el.className = 'ag-item' + (i === cur ? ' now' : '') + (a.done ? ' done' : '');
+    el.innerHTML = `<div><div class="ag-time">${escapeHtml(a.time || '#' + a.no)}</div>${actual}</div>
+      <div><div class="ag-title">${escapeHtml(a.title)} <span class="badge badge-audio">${escapeHtml(a.type)}</span>${badges}${label ? `<span class="badge badge-next">${label}</span>` : ''}</div>
+        <div class="ag-sub">${[a.performer, a.pic && 'PJ: ' + a.pic, a.durationMin && 'rencana ' + a.durationMin + ' mnt', dur && `aktual ${dur} mnt${a.durationMin ? ' (' + (dur - a.durationMin >= 0 ? '+' : '') + (dur - a.durationMin) + ')' : ''}`].filter(Boolean).map(escapeHtml).join(' • ')}</div>
+        ${a.musicNote ? `<div class="ag-music">🎵 ${escapeHtml(a.musicNote)}</div>` : ''}${a.notes ? `<div class="ag-sub">📌 ${escapeHtml(a.notes)}</div>` : ''}</div>
+      <div class="ag-side"><select class="form-control" data-i="${i}">${a.cueId ? opts.replace(`value="${a.cueId}"`, `value="${a.cueId}" selected`) : opts}</select>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+          <button class="btn btn-primary" data-load="${i}" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu</button>${seg}</div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn-icon" data-act="up" data-n="${i}" title="Naik">▲</button><button class="btn-icon" data-act="down" data-n="${i}" title="Turun">▼</button>
+          <button class="btn-icon" data-act="edit" data-n="${i}" title="Edit segmen">✏️</button><button class="btn-icon" data-act="shift" data-n="${i}" title="Geser jam dari segmen ini">⏩</button><button class="btn-icon" data-act="del" data-n="${i}" title="Hapus segmen">🗑</button>
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center; cursor:pointer; margin-left:6px;"><input type="checkbox" data-done="${i}" ${a.done ? 'checked' : ''}/> Selesai</label></div></div>`;
+    box.appendChild(el);
+  });
+  if (!box.children.length) box.innerHTML = '<div class="info-box">Tidak ada segmen pada filter ini.</div>';
+}
+$('agList').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const i = +b.dataset.n, a = agenda[i]; if (!a) return;
+  switch (b.dataset.act) {
+    case 'start': if (!agendaMeta.eventStart) { if (!confirm('Acara belum dimulai. Mulai hitungan acara sekarang?')) return; startEvent(); } startSeg(i); break;
+    case 'end': endSeg(i); break;
+    case 'reset': a.actualStart = a.actualEnd = null; a.done = false; logAg(`Catatan waktu "${a.title}" direset`); break;
+    case 'edit': openAgEdit(i); return;
+    case 'shift': shiftFrom(i); break;
+    case 'del': if (!confirm(`Hapus segmen "${a.title}"?`)) return; agenda.splice(i, 1); logAg(`Segmen dihapus: "${a.title}"`); syncOrderFromAgenda(); break;
+    case 'up': case 'down': { const j = b.dataset.act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= agenda.length) return; [agenda[i], agenda[j]] = [agenda[j], agenda[i]]; logAg(`Segmen "${a.title}" dipindah ke urutan ${j + 1}`); syncOrderFromAgenda(); break; }
+  }
+  saveAgenda(); renderAgenda(); renderCueList();
+});
+
+/* --- js/20-agenda-edit.js --- */
+/* ===== 20-agenda-edit.js: Rundown Acara: edit/tambah segmen, catatan manual ===== */
+let aeIdx = -1;
+function openAgEdit(i) {
+  aeIdx = i;
+  const a = i >= 0 ? agenda[i] : { title: '', time: '', durationMin: 10, type: 'performance', performer: '', pic: '', musicNote: '', notes: '', needsMusic: true };
+  $('agEditHead').textContent = i >= 0 ? '✏️ Edit Segmen' : '＋ Segmen Baru';
+  $('aeTitle').value = a.title; $('aeTime').value = a.time || ''; $('aeDur').value = a.durationMin || ''; $('aeType').value = a.type || 'other';
+  $('aePerf').value = a.performer || ''; $('aePic').value = a.pic || ''; $('aeMusic').value = a.musicNote || ''; $('aeNotes').value = a.notes || ''; $('aeNeedMusic').checked = !!a.needsMusic;
+  $('agEditModal').classList.add('open');
+}
+$('btnAeSave').addEventListener('click', () => {
+  const v = { title: $('aeTitle').value.trim(), time: $('aeTime').value.trim(), durationMin: +$('aeDur').value || 0, type: $('aeType').value, performer: $('aePerf').value.trim(), pic: $('aePic').value.trim(), musicNote: $('aeMusic').value.trim(), notes: $('aeNotes').value.trim(), needsMusic: $('aeNeedMusic').checked };
+  if (!v.title) return showToast('Nama segmen wajib diisi.', 'warn');
+  if (aeIdx < 0) { agenda.push({ id: 'ag' + Date.now(), no: agenda.length + 1, songHint: '', cueId: null, done: false, ...v }); logAg(`Segmen ditambah: "${v.title}"`); }
+  else {
+    const a = agenda[aeIdx], ch = [];
+    if (a.time !== v.time) ch.push(`jam ${a.time || '-'} → ${v.time || '-'}`);
+    if ((+a.durationMin || 0) !== v.durationMin) ch.push(`durasi ${a.durationMin || 0} → ${v.durationMin} mnt`);
+    if (a.title !== v.title) ch.push(`nama "${a.title}" → "${v.title}"`);
+    if ((a.performer || '') !== v.performer) ch.push(`penampil ${a.performer || '-'} → ${v.performer || '-'}`);
+    Object.assign(a, v); if (ch.length) logAg(`Diubah "${v.title}": ${ch.join('; ')}`);
+  }
+  saveAgenda(); closeModal('agEditModal'); renderAgenda(); renderCueList();
+});
+$('btnAgAdd').addEventListener('click', () => openAgEdit(-1));
+$('btnAgMusicAll').addEventListener('click', () => {
+  let n = 0; agenda.forEach(a => { if (a.type === 'performance' && !a.needsMusic) { a.needsMusic = true; n++; } });
+  saveAgenda(); renderAgenda(); showToast(`${n} penampilan ditandai pakai musik.`);
+});
+$('btnLogCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(agendaLog.map(l => `[${hmss(l.t)}] ${l.text}`).join('\n')); showToast('Catatan disalin.'); } catch (_) { showToast('Gagal menyalin.', 'error'); }
+});
+$('btnLogNote').addEventListener('click', () => { const t = prompt('Tulis catatan (mis. "Listrik padam 5 menit"):'); if (t && t.trim()) logAg('📝 ' + t.trim()); });
+$('btnLogClear').addEventListener('click', () => { if (confirm('Hapus semua catatan perubahan?')) { agendaLog = []; saveAgenda(); renderAgLog(); } });
+
+/* --- js/21-agenda-ai-import.js --- */
+/* ===== 21-agenda-ai-import.js: Rundown Acara: impor rundown dari AI (prompt + JSON) ===== */
+const AI_PROMPT = `Kamu adalah asisten perapih rundown acara sekolah/madrasah. Saya akan memberikan rundown mentah (teks/tabel/foto). Rapikan menjadi SATU blok JSON valid (tanpa penjelasan, tanpa markdown) dengan format persis ini:
+{
+  "event": {"title": "Nama acara", "date": "YYYY-MM-DD", "venue": "Lokasi", "start_time": "HH:MM"},
+  "warnings": ["hal yang tidak jelas atau asumsi yang kamu buat"],
+  "items": [
+    {"no": 1, "time": "08:00", "duration_min": 10, "type": "mc | performance | ceremony | break | other",
+     "title": "Nama segmen", "performer": "Kelas/grup/pengisi", "pic": "Guru penanggung jawab",
+     "needs_music": true, "needs_backsound": false,
+     "song_hint": "judul lagu atau nama file yang diharapkan, mis. 04 Tari Kreasi 4B",
+     "music_note": "kapan musik masuk dan berhenti",
+     "notes": "catatan lain untuk operator"}
+  ]
+}
+Aturan:
+1. Urutkan sesuai urutan acara; "no" berurutan mulai 1.
+2. Jam hanyalah PERKIRAAN karena bisa berubah. Isi time sesuai rundown; jika hanya ada durasi, hitung berurutan dari start_time; jika tidak ada keduanya isi "" (jangan mengarang).
+3. duration_min berupa angka menit (0 jika tidak diketahui).
+4. type: mc = pembawa acara, performance = penampilan siswa/kelas, ceremony = sambutan/doa/pengumuman/penyerahan hadiah, break = istirahat, other = lainnya.
+5. needs_music = true untuk SEMUA type performance kecuali tertulis tanpa musik; true juga bila ada lagu pembuka/penutup/ilustrasi; selain itu false.
+6. needs_backsound = true jika ada musik pengiring saat peserta naik/turun panggung atau siap-siap.
+7. song_hint: judul lagu/nama file yang disebut di rundown; jika tidak ada, tulis "jenis penampilan + nama kelas" (mis. "Tari Kreasi Kelas 4B").
+8. music_note: instruksi operator singkat (mis. "Masuk saat siswa siap, berhenti saat MC maju"); "" jika tidak ada.
+9. Jika satu segmen memakai beberapa lagu, pecah menjadi beberapa item berurutan.
+10. Jangan menambah/menghapus segmen. Teks Bahasa Indonesia, singkat.
+11. Tulis semua ketidakjelasan dan asumsi di "warnings" (array kosong jika tidak ada).
+12. Keluarkan JSON saja.`;
+$('agPrompt').value = AI_PROMPT;
+
+
+$('btnAgCopyPrompt').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(AI_PROMPT); showToast('Prompt disalin. Tempel ke AI bersama rundown Anda.'); }
+  catch (_) { $('agPrompt').select(); showToast('Salin manual dari kotak prompt.', 'warn'); }
+});
+$('btnAgApply').addEventListener('click', () => {
+  try {
+    let t = $('agInput').value.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim(), o;
+    try { o = JSON.parse(t); } catch (_) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); o = JSON.parse(t.slice(a, b + 1)); }
+    const raw = Array.isArray(o) ? o : o.items;
+    if (!Array.isArray(raw) || !raw.length) throw new Error('daftar "items" kosong');
+    if (agenda.length && !confirm('Ganti rundown acara yang ada?')) return;
+    agenda = raw.map((x, i) => ({ id: 'ag' + i + Math.random().toString(36).slice(2, 6), no: x.no ?? i + 1, time: String(x.time || ''), durationMin: +x.duration_min || 0, type: x.type || 'other', title: x.title || '(tanpa judul)', performer: x.performer || '', pic: x.pic || '', needsMusic: x.needs_music != null ? !!x.needs_music : x.type === 'performance', needsBacksound: !!x.needs_backsound, songHint: x.song_hint || '', musicNote: x.music_note || '', notes: x.notes || '', cueId: null, done: false }));
+    agendaMeta = Object.assign({}, (!Array.isArray(o) && o.event) || {}, { warnings: (!Array.isArray(o) && o.warnings) || [] }); logAg('Rundown acara diimpor (' + agenda.length + ' segmen)');
+    if (agendaMeta.title) { $('eventTitleInput').value = agendaMeta.title; localStorage.setItem('stagecue_event_title', agendaMeta.title); }
+    $('agInput').value = '';
+    autoMatch(true); document.querySelector('.agtab[data-pane="agView"]').click();
+    showToast(`${agenda.length} segmen rundown diterapkan.`);
+  } catch (err) { showToast('JSON tidak valid: ' + err.message, 'error'); }
+});
+$('btnAgClear').addEventListener('click', () => { if (!confirm('Hapus rundown acara? (lagu tidak ikut terhapus)')) return; agenda = []; agendaMeta = {}; saveAgenda(); renderAgenda(); renderCueList(); });
+
+/* --- js/22-report-pdf.js --- */
+/* ===== 22-report-pdf.js: Laporan PDF (HTML siap cetak) ===== */
+// ===== Laporan PDF (v3.3): rundown, lagu tiap segmen, waktu segmen & acara, catatan =====
+function buildReportHtml() {
+  const e = escapeHtml, now = Date.now();
+  const title = ($('eventTitleInput').value || agendaMeta.title || 'Acara').trim();
+  const mmss = (ms) => { const s = Math.round(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  const sign = (ms) => (ms > 0 ? '+' : ms < 0 ? '−' : '') + mmss(ms);
+  const dLong = (ms) => new Date(ms).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dShort = (ms) => new Date(ms).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' });
+  const st = agStats(), em = agendaMeta;
+  const hasFile = (c) => c.sourceType === 'youtube' || !!c.objectUrl;
+  const pts = (c) => (c?.cuePoints || []).slice().sort((a, b) => a.time - b.time);
+  const ptsTxt = (c) => pts(c).map(p => `${p.stop ? '⏹ Berhenti' : p.pause ? '⏸ Jeda' : '📍 Penanda'} ${formatTime(p.time)}${p.label ? ' – ' + e(p.label) : ''}`).join('<br>');
+  const segByCue = {};
+  agenda.forEach((a, i) => { if (a.cueId) (segByCue[a.cueId] = segByCue[a.cueId] || []).push(`#${a.no ?? i + 1} ${a.title}`); });
+
+  // --- ringkasan ---
+  const need = agenda.filter(a => a.needsMusic), linked = need.filter(a => a.cueId && cuesMap.has(a.cueId));
+  const noFile = linked.filter(a => !hasFile(cuesMap.get(a.cueId))).length;
+  const noStop = linked.filter(a => !getStopPoints(cuesMap.get(a.cueId)).length).length;
+  const segDone = agenda.filter(a => a.actualStart && a.actualEnd), segRun = agenda.filter(a => a.actualStart && !a.actualEnd);
+  const over = segDone.filter(a => +a.durationMin && (a.actualEnd - a.actualStart) > a.durationMin * 60000 + 30000).length;
+  const evTotal = em.eventStart ? (em.eventEnd || now) - em.eventStart : null;
+  const planMin = agenda.reduce((s, a) => s + (+a.durationMin || 0), 0);
+  const stats = [
+    ['Mulai acara (aktual)', em.eventStart ? hmss(em.eventStart) : 'Belum dimulai'],
+    ['Selesai acara (aktual)', em.eventEnd ? hmss(em.eventEnd) : (em.eventStart ? 'Masih berjalan' : '-')],
+    ['Total durasi acara', evTotal !== null ? mmss(evTotal) + (em.eventEnd ? '' : ' (sementara)') : '-'],
+    ['Total rencana segmen', planMin ? fmtDur(planMin) : '-'],
+    ['Rentang jam rencana', st?.range || '-'],
+    ['Selisih segmen selesai vs rencana', segDone.length ? sign(st.delta * 60000) : '-'],
+    ['Segmen', `${agenda.length} total • ${segDone.length} selesai • ${segRun.length} berjalan`],
+    ['Segmen melebihi rencana (>30 dtk)', segDone.length ? String(over) : '-'],
+    ['Segmen pakai musik', `${need.length} • ${linked.length} terhubung • ${need.length - linked.length} perlu lagu`],
+    ['Lagu: file belum ada / tanpa titik berhenti', `${noFile} / ${noStop}`],
+    ['Total durasi lagu terhubung', st && st.songs ? fmtDur(st.songs) : '-'],
+    ['Lagu utama / pengiring', `${mainOrder.length} / ${bgOrder.length}`]
+  ];
+
+  // --- tabel segmen ---
+  const segRows = agenda.map((a, i) => {
+    const c = a.cueId ? cuesMap.get(a.cueId) : null;
+    const planMs = (+a.durationMin || 0) * 60000;
+    const act = a.actualStart ? (a.actualEnd || now) - a.actualStart : null;
+    const status = a.actualStart ? (a.actualEnd ? 'Selesai' : 'Berjalan') : (a.done ? 'Ditandai selesai' : 'Belum');
+    const pm = tmin(a.time); let startNote = '';
+    if (a.actualStart && pm !== null) { const d = new Date(a.actualStart), df = d.getHours() * 60 + d.getMinutes() - pm; startNote = `<div class="sm ${df > 0 ? 'bad' : 'ok'}">${df === 0 ? 'tepat jadwal' : (df > 0 ? '+' : '−') + Math.abs(df) + ' mnt dari jadwal'}</div>`; }
+    let diff = '-';
+    if (act !== null && planMs) { const dd = act - planMs; diff = a.actualEnd ? `<span class="${dd > 30000 ? 'bad' : 'ok'}">${sign(dd)}</span>` : '<span class="mut">berjalan</span>'; }
+    const song = !a.needsMusic ? '<span class="mut">tanpa musik</span>'
+      : !c ? '<b class="bad">Belum ada lagu</b>' + (a.songHint ? `<div class="sm">Petunjuk: ${e(a.songHint)}</div>` : '')
+      : `<b dir="auto">${e(c.title)}</b><div class="sm">${c.sourceType === 'youtube' ? 'YouTube' : e(c.originalName || '')} • ${c.duration ? formatTime(c.duration) : '-'}${c.startAt ? ' • mulai ' + formatTime(c.startAt) : ''}${hasFile(c) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` + (ptsTxt(c) ? `<div class="sm">${ptsTxt(c)}</div>` : '<div class="sm warn">belum ada titik berhenti</div>');
+    return `<tr class="${a.actualStart && !a.actualEnd ? 'run' : ''}"><td class="c">${e(a.no ?? i + 1)}</td><td class="c">${e(a.time || '-')}</td>
+      <td><b dir="auto">${e(a.title)}</b> <span class="tag">${e(a.type || '')}</span><div class="sm">${[a.performer, a.pic && 'PJ: ' + a.pic].filter(Boolean).map(e).join(' • ')}</div>${a.musicNote ? `<div class="sm">🎵 ${e(a.musicNote)}</div>` : ''}${a.notes ? `<div class="sm">📌 ${e(a.notes)}</div>` : ''}</td>
+      <td>${song}</td><td class="c">${a.durationMin ? a.durationMin + ' mnt' : '-'}</td>
+      <td class="c">${a.actualStart ? hmss(a.actualStart) + startNote : '-'}</td><td class="c">${a.actualEnd ? hmss(a.actualEnd) : '-'}</td>
+      <td class="c"><b>${act !== null ? mmss(act) : '-'}</b></td><td class="c">${diff}</td><td class="c">${status}</td></tr>`;
+  }).join('');
+
+  // --- tabel lagu ---
+  const songRows = (ids, withPlayed) => ids.map(id => cuesMap.get(id)).filter(Boolean).map((c, i) => `<tr><td class="c">${i + 1}</td>
+      <td><b dir="auto">${e(c.title)}</b>${c.teacherNote ? `<div class="sm">📌 ${e(c.teacherNote)}</div>` : ''}</td>
+      <td class="sm">${c.sourceType === 'youtube' ? 'YouTube' : e(c.originalName || '')}</td><td class="c">${c.duration ? formatTime(c.duration) : '-'}</td><td class="c">${c.startAt ? formatTime(c.startAt) : '-'}</td>
+      <td class="sm">${ptsTxt(c) || '-'}</td><td class="sm">${(segByCue[c.id] || []).map(e).join('<br>') || '<span class="mut">belum terhubung</span>'}</td>
+      <td class="c">${hasFile(c) ? '<span class="ok">siap</span>' : '<span class="bad">file belum ada</span>'}${withPlayed ? '<br>' + (c.isPlayed ? 'sudah diputar' : 'belum diputar') : ''}</td></tr>`).join('');
+  const songHead = '<thead><tr><th style="width:4%">No</th><th style="width:20%">Judul</th><th style="width:15%">File / sumber</th><th style="width:6%">Durasi</th><th style="width:6%">Mulai dari</th><th style="width:19%">Titik berhenti / jeda / penanda</th><th style="width:20%">Segmen rundown acara</th><th style="width:10%">Status</th></tr></thead>';
+
+  const warns = (em.warnings || []).filter(Boolean);
+  const logRows = agendaLog.map(l => `<tr><td class="c" style="width:14%">${dShort(l.t)} ${hmss(l.t)}</td><td>${e(l.text)}</td></tr>`).join('');
+  const evTitle = [em.title, em.date, em.venue].filter(Boolean).map(e).join(' • ');
+
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laporan - ${e(title)} - ${new Date(now).toISOString().slice(0, 10)}</title><style>
+@page { size: A4 landscape; margin: 10mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 11px/1.4 'Segoe UI', Roboto, Arial, sans-serif; color: #111; margin: 0; padding: 12px; background: #fff; }
+h1 { font-size: 21px; margin: 0 0 2px; color: #1e3a8a; } h2 { font-size: 14px; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #1d4ed8; color: #1e3a8a; break-after: avoid; }
+.meta { color: #475569; font-size: 11.5px; } .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.stat { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; break-inside: avoid; } .stat .l { font-size: 9px; color: #475569; text-transform: uppercase; letter-spacing: .3px; } .stat .v { font-size: 13px; font-weight: 700; margin-top: 1px; }
+table { width: 100%; border-collapse: collapse; font-size: 10px; } th { background: #1e3a8a; color: #fff; text-align: left; padding: 4px 5px; font-size: 9.5px; } td { border-bottom: 1px solid #d6dde8; padding: 4px 5px; vertical-align: top; }
+tr { break-inside: avoid; } thead { display: table-header-group; } tr.run td { background: #ecfdf5; }
+.c { text-align: center; } .sm { font-size: 9px; color: #475569; margin-top: 1px; } .bad { color: #b91c1c; } .warn { color: #b45309; } .ok { color: #047857; } .mut { color: #64748b; }
+.tag { font-size: 8.5px; background: #e2e8f0; border-radius: 3px; padding: 0 4px; text-transform: uppercase; } .warnbox { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 6px; padding: 6px 10px; }
+.bar { position: sticky; top: 0; background: #fff; padding: 8px 0 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .bar button { padding: 9px 14px; font-size: 13px; font-weight: 700; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; cursor: pointer; } .bar span { color: #475569; font-size: 12px; }
+.foot { margin-top: 14px; font-size: 9px; color: #64748b; } @media print { .bar { display: none; } body { padding: 0; } }
+</style></head><body onload="setTimeout(function(){ window.print(); }, 700)">
+<div class="bar"><button onclick="window.print()">🖨 Cetak / Simpan sebagai PDF</button><span>Pada jendela cetak pilih tujuan <b>Simpan sebagai PDF</b>, orientasi lanskap.</span></div>
+<h1 dir="auto">${e(title)}</h1><div class="meta">${evTitle ? evTitle + '<br>' : ''}Laporan dibuat ${dLong(now)}, pukul ${hmss(now)} • StageCue Pro</div>
+<h2>Ringkasan Waktu &amp; Kesiapan</h2><div class="stats">${stats.map(s => `<div class="stat"><div class="l">${e(s[0])}</div><div class="v">${e(s[1])}</div></div>`).join('')}</div>
+${warns.length ? `<h2>Peringatan dari Rundown</h2><div class="warnbox"><ul style="margin:0; padding-left:18px;">${warns.map(w => `<li>${e(typeof w === 'string' ? w : JSON.stringify(w))}</li>`).join('')}</ul></div>` : ''}
+<h2>Rundown Acara, Lagu &amp; Waktu Tiap Segmen</h2>
+${agenda.length ? `<table><thead><tr><th style="width:3%">No</th><th style="width:5%">Jam rencana</th><th style="width:20%">Segmen</th><th style="width:25%">Lagu</th><th style="width:5%">Rencana</th><th style="width:8%">Mulai aktual</th><th style="width:6%">Selesai aktual</th><th style="width:7%">Durasi aktual (mnt:dtk)</th><th style="width:7%">Selisih</th><th style="width:6%">Status</th></tr></thead><tbody>${segRows}</tbody></table>` : '<div class="info">Belum ada rundown acara.</div>'}
+<h2>Daftar Lagu Rundown Utama (urutan putar)</h2>
+${mainOrder.length ? `<table>${songHead}<tbody>${songRows(mainOrder, true)}</tbody></table>` : '<div class="mut">Belum ada lagu di rundown utama.</div>'}
+${bgOrder.length ? `<h2>Lagu Pengiring (Backsound)</h2><table>${songHead}<tbody>${songRows(bgOrder, false)}</tbody></table>` : ''}
+${agendaLog.length ? `<h2>Catatan Perubahan &amp; Kejadian (${agendaLog.length})</h2><table><thead><tr><th>Waktu</th><th>Catatan</th></tr></thead><tbody>${logRows}</tbody></table>` : ''}
+<div class="foot">Jam rencana hanyalah perkiraan; waktu aktual dicatat otomatis dari pemutaran lagu atau tombol segmen. Dokumen ini dibuat otomatis oleh StageCue Pro.</div>
+</body></html>`;
+}
+function exportReportPdf() {
+  let html;
+  try { html = buildReportHtml(); } catch (err) { console.error(err); return showToast('Gagal menyusun laporan: ' + err.message, 'error'); }
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  const w = window.open(url, '_blank');
+  if (!w) {
+    const a = document.createElement('a'); a.href = url;
+    a.download = 'laporan-' + ($('eventTitleInput').value || 'acara').trim().replace(/[^\w]+/g, '-') + '.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast('Pop-up diblokir. Laporan diunduh sebagai file HTML: buka lalu cetak ke PDF.', 'warn');
+  } else showToast('Laporan dibuka. Pilih "Simpan sebagai PDF" di jendela cetak.');
+  setTimeout(() => URL.revokeObjectURL(url), 600000);
+}
+$('btnReportPdf').addEventListener('click', exportReportPdf);
+$('btnAgPdf').addEventListener('click', exportReportPdf);
+
+/* --- js/23-event-clock.js --- */
+/* ===== 23-event-clock.js: Mulai / akhiri / reset waktu acara ===== */
+// --- mulai/akhiri acara (manual) ---
+function startEvent() {
+  if (agendaMeta.eventStart && !agendaMeta.eventEnd) return;
+  if (agendaMeta.eventEnd && !confirm('Acara sudah ditandai selesai. Mulai ulang hitungan waktu acara?')) return;
+  agendaMeta.eventStart = Date.now(); agendaMeta.eventEnd = null;
+  logAg(`ACARA DIMULAI pukul ${hmss(agendaMeta.eventStart)}`); renderAgenda(); updEventBtn();
+  showToast('Acara dimulai. Waktu mulai dicatat.');
+}
+function endEvent() {
+  if (!confirm('Akhiri acara sekarang? Waktu selesai dan total durasi akan dicatat.')) return;
+  const now = Date.now();
+  agenda.forEach(x => { if (x.actualStart && !x.actualEnd) { x.actualEnd = now; x.done = true; } });
+  agendaMeta.eventEnd = now;
+  logAg(`ACARA SELESAI pukul ${hmss(now)} — total ${fmtDur((now - agendaMeta.eventStart) / 60000)}`); renderAgenda(); updEventBtn();
+}
+function resetEvent() {
+  if (!confirm('Reset waktu acara dan semua catatan jam aktual segmen? (Rundown, lagu, dan penanda tidak berubah.) Cocok setelah uji coba pagi hari.')) return;
+  agendaMeta.eventStart = agendaMeta.eventEnd = null;
+  agenda.forEach(a => { a.actualStart = a.actualEnd = null; a.done = false; });
+  logAg('Waktu acara direset (uji coba dibersihkan)'); renderAgenda(); renderCueList(); updEventBtn();
+}
+function updEventBtn() {
+  const b = $('btnEvent'), m = agendaMeta;
+  if (!m.eventStart) { b.textContent = '▶ MULAI ACARA'; b.className = 'btn btn-primary'; }
+  else if (!m.eventEnd) { b.textContent = '⏹ Akhiri • ' + fmtDur((Date.now() - m.eventStart) / 60000); b.className = 'btn btn-danger-outline'; }
+  else { b.textContent = '✅ Selesai • ' + fmtDur((m.eventEnd - m.eventStart) / 60000); b.className = 'btn'; }
+}
+$('btnEvent').addEventListener('click', () => { if (!agendaMeta.eventStart || agendaMeta.eventEnd) startEvent(); else endEvent(); });
+$('btnAgResetEvent').addEventListener('click', resetEvent);
+updEventBtn();
+renderAgLog();
+setInterval(() => { const st = agStats(); $('schedDelta').textContent = st ? st.headerText : ''; updEventBtn(); }, 5000);
+
+/* --- js/24-misc.js --- */
+/* ===== 24-misc.js: Pengaman & kenyamanan (v3.1): beforeunload, drop file, error media, salin rundown ===== */
+// --- v3.1 additions ---
+navigator.storage?.persist?.();
+window.addEventListener('beforeunload', (e) => {
+  if (currentCueId && (isCurrentYouTube() ? ytState === 1 : !media.paused)) { e.preventDefault(); e.returnValue = ''; }
+});
+// klik tombol tidak menahan fokus (Spasi tidak lagi menekan tombol dua kali)
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.blur(); });
+// file yang terlepas di luar area drop tidak lagi membuka/menutup aplikasi
+['dragover', 'drop'].forEach(ev => window.addEventListener(ev, (e) => {
+  if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
+}));
+document.querySelector('.deck-b-card').addEventListener('drop', (e) => {
+  if (e.dataTransfer?.files?.length) processImportedFiles(e.dataTransfer.files, 'backsound');
+});
+media.addEventListener('error', () => showToast('File utama gagal diputar (format/rusak).', 'error'));
+bgMedia.addEventListener('error', () => showToast('File pengiring gagal diputar.', 'error'));
+document.getElementById('ytUrlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btnSaveYT').click(); });
+document.getElementById('btnCopyRundown').addEventListener('click', async () => {
+  if (!mainOrder.length) return showToast('Rundown masih kosong.', 'warn');
+  const txt = document.getElementById('eventTitleInput').value + '\n' + mainOrder.map((id, i) => {
+    const c = cuesMap.get(id);
+    return `${String(i + 1).padStart(2, '0')}. ${c.title}${c.duration ? ' [' + formatTime(c.duration) + ']' : ''}${c.teacherNote ? ' — ' + c.teacherNote : ''}`;
+  }).join('\n');
+  try { await navigator.clipboard.writeText(txt); showToast('Rundown disalin ke clipboard.'); }
+  catch (_) { showToast('Gagal menyalin rundown.', 'error'); }
+});
+
+/* --- js/25-operator-tools.js --- */
+/* ===== 25-operator-tools.js: Alat operator (v3.3): auto-siap, volume per lagu, STOP darurat, layar penuh, wake lock, cek kesiapan ===== */
+// ===== v3.3: praktis saat acara =====
+let autoReady = localStorage.getItem('stagecue_autoready') !== '0';
+const updAR = () => { $('btnAutoReady').textContent = '⏭ Auto-siap: ' + (autoReady ? 'ON' : 'OFF'); };
+$('btnAutoReady').addEventListener('click', () => { autoReady = !autoReady; localStorage.setItem('stagecue_autoready', autoReady ? '1' : '0'); updAR(); showToast(autoReady ? 'Lagu berikutnya otomatis disiapkan setelah lagu selesai.' : 'Auto-siap dimatikan.'); });
+updAR();
+
+// volume diingat per lagu
+function setMasterVol(v) {
+  masterVolume = v; $('volumeSlider').value = v;
+  const pct = Math.round(v * 100); $('volumeText').textContent = pct + '%'; $('volumeText').classList.toggle('boosted', pct > 100);
+  applyEffectiveVolume();
+}
+let volT;
+$('volumeSlider').addEventListener('input', () => {
+  const c = cuesMap.get(currentCueId); if (!c) return;
+  c.vol = masterVolume; clearTimeout(volT); volT = setTimeout(() => saveCueMetadata(c), 400);
+});
+
+// tombol darurat
+function panicStop() {
+  clearFade(); clearBgFade();
+  const a = fadeMultiplier, b = bgFadeMultiplier; let n = 0;
+  const t = setInterval(() => {
+    n++; fadeMultiplier = Math.max(0, a * (1 - n / 16)); bgFadeMultiplier = Math.max(0, b * (1 - n / 16)); applyEffectiveVolume();
+    if (n < 16) return;
+    clearInterval(t);
+    if (isCurrentYouTube() && ytPlayer && ytReady) ytPlayer.pauseVideo();
+    media.pause(); bgMedia.pause(); bgMedia.currentTime = 0; activeBgId = null;
+    fadeMultiplier = 1; bgFadeMultiplier = 1; applyEffectiveVolume(); renderBacksoundPads();
+    showToast('🛑 Semua audio dihentikan.', 'warn');
+  }, 50);
+}
+$('btnPanic').addEventListener('click', panicStop);
+document.addEventListener('keydown', (e) => {
+  if (e.shiftKey && e.code === 'KeyS' && !['TEXTAREA', 'SELECT', 'INPUT'].includes(document.activeElement.tagName)) { e.preventDefault(); panicStop(); }
+});
+$('btnFull').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else (document.documentElement.requestFullscreen?.() || Promise.reject()).catch(() => showToast('Layar penuh tidak didukung browser ini.', 'warn'));
+});
+
+// layar tetap menyala, status internet & baterai
+let wakeLock = null, batt = null, lowWarned = false;
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; updNet(); }); updNet(); } } catch (_) {}
+}
+document.addEventListener('pointerdown', keepAwake);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+function updNet() {
+  const p = [navigator.onLine ? '🟢 Online' : '🔴 Offline'];
+  if (batt) p.push((batt.charging ? '🔌 ' : '🔋 ') + Math.round(batt.level * 100) + '%');
+  if (wakeLock) p.push('☀️ layar aktif');
+  $('netStatus').textContent = p.join(' • ');
+  if (batt && !batt.charging && batt.level < 0.2 && !lowWarned) { lowWarned = true; showToast('Baterai tinggal ' + Math.round(batt.level * 100) + '%. Colokkan charger!', 'error'); }
+}
+navigator.getBattery?.().then(b => { batt = b; b.addEventListener('levelchange', updNet); b.addEventListener('chargingchange', updNet); updNet(); }).catch(() => {});
+window.addEventListener('online', updNet);
+window.addEventListener('offline', () => { updNet(); if ([...cuesMap.values()].some(c => c.sourceType === 'youtube')) showToast('Internet terputus — lagu YouTube tidak bisa diputar.', 'error'); });
+setInterval(updNet, 15000); updNet();
+
+
+// cek kesiapan
+async function runPreflight() {
+  const rows = [], add = (l, t) => rows.push([l, t]);
+  const all = [...cuesMap.values()], local = all.filter(c => c.sourceType === 'local'), yt = all.filter(c => c.sourceType === 'youtube');
+  const miss = local.filter(c => !c.objectUrl);
+  if (!all.length) add('err', 'Belum ada lagu sama sekali.');
+  else if (miss.length) add('err', `${miss.length} lagu belum ada filenya: ${miss.slice(0, 4).map(c => c.title).join(', ')}${miss.length > 4 ? '…' : ''}`);
+  else add('ok', `${local.length} file lokal siap (bisa offline)`);
+  if (yt.length) add(navigator.onLine ? 'warn' : 'err', `${yt.length} lagu YouTube butuh internet saat acara${navigator.onLine ? '' : ' — SEKARANG OFFLINE'}`);
+  if (local.some(c => c.objectUrl && !c.duration)) add('warn', 'Ada file yang durasinya tidak terbaca — coba putar sekali untuk memastikan.');
+  const nostop = mainOrder.filter(id => cuesMap.get(id) && !getStopPoints(cuesMap.get(id)).length).length;
+  if (mainOrder.length) add(nostop ? 'warn' : 'ok', nostop ? `${nostop} lagu belum punya titik berhenti (abaikan jika diputar sampai habis)` : 'Semua lagu utama punya titik berhenti');
+  if (agenda.length) {
+    const bad = agenda.filter(a => a.needsMusic && (!a.cueId || !cuesMap.has(a.cueId)));
+    add(bad.length ? 'err' : 'ok', bad.length ? `${bad.length} segmen musik belum ada lagunya: ${bad.slice(0, 3).map(a => a.title).join(', ')}${bad.length > 3 ? '…' : ''}` : 'Semua segmen musik terhubung ke lagu');
+  } else add('warn', 'Rundown acara belum diisi (opsional).');
+  add(bgOrder.length ? 'ok' : 'warn', bgOrder.length ? `${bgOrder.length} lagu pengiring siap di Deck B` : 'Belum ada lagu pengiring di Deck B.');
+  try {
+    const e = await navigator.storage.estimate(), p = await navigator.storage.persisted?.();
+    add(p ? 'ok' : 'warn', `Penyimpanan ${(e.usage / 1048576).toFixed(0)} MB terpakai • ${p ? 'permanen' : 'belum permanen — simpan JSON (💾) sebagai cadangan'}`);
+  } catch (_) {}
+  add(batt ? (batt.charging || batt.level > 0.3 ? 'ok' : 'warn') : 'warn', batt ? `Baterai ${Math.round(batt.level * 100)}%${batt.charging ? ' (mengisi)' : ''}` : 'Status baterai tidak terbaca — pastikan perangkat terisi/dicolok.');
+  add('wakeLock' in navigator ? 'ok' : 'warn', 'wakeLock' in navigator ? 'Layar dijaga tetap menyala saat aplikasi dipakai' : 'Browser tidak bisa menjaga layar — atur waktu layar mati ke maksimal.');
+  const worst = rows.some(r => r[0] === 'err') ? 'err' : rows.some(r => r[0] === 'warn') ? 'warn' : 'ok';
+  $('ckVerdict').textContent = { err: '❌ Ada yang harus diperbaiki sebelum acara', warn: '⚠️ Hampir siap — periksa catatan di bawah', ok: '✅ Siap untuk acara!' }[worst];
+  const col = { ok: '#6ee7b7', warn: '#fbbf24', err: '#fca5a5' }, ic = { ok: '✅', warn: '⚠️', err: '❌' };
+  $('ckList').innerHTML = rows.map(([l, t]) => `<div style="padding:8px 10px; border-radius:8px; background:var(--bg-app); border-left:4px solid ${col[l]}; font-size:13px;">${ic[l]} ${escapeHtml(t)}</div>`).join('');
+}
+$('btnCheck').addEventListener('click', () => { $('checkModal').classList.add('open'); runPreflight(); });
+$('btnCkRerun').addEventListener('click', runPreflight);
+$('btnTestTone').addEventListener('click', () => {
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain();
+  g.gain.value = 0.12; o.frequency.value = 440; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 1);
+  setTimeout(() => ac.close(), 1300);
+});
+
+/* --- js/99-main.js --- */
+/* ===== 99-main.js: Titik masuk: initApp() dan pemulihan lagu terakhir ===== */
+async function initApp() {
+  setupVisualizerDOM();
+  const savedTitle = localStorage.getItem('stagecue_event_title');
+  if (savedTitle) document.getElementById('eventTitleInput').value = savedTitle;
+  const savedApiKey = localStorage.getItem('stagecue_gd_apikey');
+  if (savedApiKey) document.getElementById('gdApiKeyInput').value = savedApiKey;
+
+  await openDB();
+  const all = await dbGetAllCues();
+  all.forEach(c => {
+    if (c.blob) c.objectUrl = URL.createObjectURL(c.blob);
+    cuesMap.set(c.id, c);
+  });
+
+  const savedMain = JSON.parse(localStorage.getItem('stagecue_main_order_v3') || '[]');
+  const savedBg = JSON.parse(localStorage.getItem('stagecue_bg_order_v3') || '[]');
+  mainOrder = savedMain.filter(id => cuesMap.has(id));
+  bgOrder = savedBg.filter(id => cuesMap.has(id));
+
+  cuesMap.forEach((c, id) => {
+    if (c.inMain && !mainOrder.includes(id)) mainOrder.push(id);
+    if (c.inBacksound && !bgOrder.includes(id)) bgOrder.push(id);
+  });
+
+  saveOrders();
+  renderCueList();
+  renderBacksoundPads();
+  updateHeaderStats();
+  applyBgVolume();
+}
+
+
+initApp().then(() => {
+  const id = localStorage.getItem('stagecue_last_cue'), c = cuesMap.get(id);
+  if (c && c.sourceType === 'local' && c.objectUrl) loadCue(id, false);
+});
+</script>
+</body>
+</html>

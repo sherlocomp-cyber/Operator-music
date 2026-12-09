@@ -1,0 +1,55 @@
+/* Header: logo, judul acara, progres, jam */
+header {
+  background: rgba(13, 19, 32, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 30;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo-badge {
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  width: 40px; height: 40px; border-radius: 11px;
+  display: grid; place-items: center;
+  font-weight: 900; font-size: 16px; color: #02121f;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+.event-meta-wrap { min-width: 0; }
+.event-title-input {
+  background: transparent; border: 1px solid transparent;
+  color: var(--text-main); font-size: 16px; font-weight: 700;
+  padding: 3px 8px; margin-left: -8px; border-radius: 7px;
+  width: 270px; max-width: 100%; transition: 0.2s;
+}
+.event-title-input:hover, .event-title-input:focus {
+  border-color: var(--border-light); background: var(--bg-card); outline: none;
+}
+
+.event-progress-line {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11.5px; color: var(--text-muted); margin-top: 2px;
+}
+.mini-progress-track {
+  width: 85px; height: 5px; background: var(--bg-card); border-radius: 99px; overflow: hidden;
+}
+.mini-progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  transition: width 0.3s ease;
+}
+
+.top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.clock-box {
+  background: var(--bg-app); border: 1px solid var(--border);
+  padding: 7px 12px; border-radius: 9px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 14.5px; font-weight: 700; color: var(--cyan);
+}

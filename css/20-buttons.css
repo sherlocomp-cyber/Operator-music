@@ -1,0 +1,28 @@
+/* Tombol umum (.btn, .btn-primary, dst.) */
+button {
+  cursor: pointer; border: none; border-radius: 9px;
+  font-family: inherit; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.15s ease;
+}
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn {
+  padding: 8px 12px; font-size: 12.5px;
+  background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+}
+.btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--border-light); }
+
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #2563eb; box-shadow: 0 4px 14px var(--accent-glow); }
+
+.btn-yt { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.btn-yt:hover:not(:disabled) { background: var(--red); color: #fff; }
+
+.btn-gdrive { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
+.btn-gdrive:hover:not(:disabled) { background: var(--accent); color: #fff; }
+
+.btn-lock-active { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+.btn-danger-outline { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+.btn-danger-outline:hover:not(:disabled) { background: var(--red); color: #fff; }

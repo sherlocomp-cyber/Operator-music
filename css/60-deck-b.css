@@ -1,0 +1,50 @@
+/* Console: Deck B (pengiring) dan kartu "Berikutnya" */
+.deck-b-card {
+  background: linear-gradient(165deg, rgba(6, 182, 212, 0.1) 0%, #0d1524 100%);
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  border-radius: 13px; padding: 12px 14px;
+}
+.deck-b-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
+}
+.deck-b-title {
+  font-size: 12px; font-weight: 800; color: #67e8f9;
+  text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px;
+}
+.deck-b-controls { display: flex; align-items: center; gap: 8px; }
+
+.bg-pads-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 7px; margin-bottom: 9px;
+}
+.bg-pad {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  cursor: pointer; transition: 0.15s; text-align: left;
+}
+.bg-pad:hover { border-color: var(--cyan); background: var(--bg-card-hover); }
+.bg-pad.bg-playing {
+  background: rgba(6, 182, 212, 0.22);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+}
+.bg-pad-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg-pad-sub { font-size: 10px; color: var(--text-muted); }
+.bg-pad-del { color: var(--text-muted); font-size: 12px; padding: 2px 4px; border-radius: 4px; }
+.bg-pad-del:hover { color: var(--red); background: rgba(239,68,68,0.15); }
+
+.deck-b-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.btn-crossfade {
+  flex: 1; padding: 9px 12px; font-size: 12px; font-weight: 800;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  color: #022026;
+}
+.btn-crossfade:hover:not(:disabled) { filter: brightness(1.1); color: #000; }
+
+.up-next-card {
+  background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px; padding: 9px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}

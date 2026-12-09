@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StageCue Pro v3.6 — Dual-Deck Stage Music Operator</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="stylesheet" href="css/00-base.css" />
+  <link rel="stylesheet" href="css/10-header.css" />
+  <link rel="stylesheet" href="css/20-buttons.css" />
+  <link rel="stylesheet" href="css/30-layout.css" />
+  <link rel="stylesheet" href="css/40-rundown.css" />
+  <link rel="stylesheet" href="css/50-deck-a.css" />
+  <link rel="stylesheet" href="css/60-deck-b.css" />
+  <link rel="stylesheet" href="css/70-toast.css" />
+  <link rel="stylesheet" href="css/80-modals.css" />
+  <link rel="stylesheet" href="css/90-overrides.css" />
+  <link rel="stylesheet" href="css/95-agenda.css" />
+
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">SC</div>
+      <div class="event-meta-wrap">
+        <input id="eventTitleInput" class="event-title-input" type="text" value="Pentas Seni & Akhirussanah 2026" title="Klik untuk ganti nama acara" />
+        <div class="event-progress-line">
+          <span id="eventProgressText">0 / 0 selesai</span>
+          <div class="mini-progress-track"><div class="mini-progress-fill" id="eventProgressFill"></div></div>
+          <span id="storageStatus">0 MB • Siap Offline</span>
+          <span id="totalDur"></span>
+          <span id="netStatus"></span>
+          <span id="schedDelta"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="clock-box" id="liveClock">00:00:00</div>
+      <button class="btn btn-primary" id="btnAddFiles">+ File / ZIP GDrive</button>
+      <input type="file" id="fileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
+      <button class="btn btn-yt" id="btnOpenYT">+ Link YouTube</button>
+      <button class="btn btn-gdrive" id="btnOpenGDrive">☁️ GDrive</button>
+      <button class="btn" id="btnToggleLock">🔓 Edit</button>
+      <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
+      <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)" style="background:var(--red); border-color:var(--red); color:#fff;">🛑 STOP</button>
+      <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek</button>
+      <button class="btn" id="btnFull" title="Layar penuh">⛶</button>
+      <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
+      <button class="btn" id="btnData" title="Simpan/muat pengaturan (JSON)">💾</button>
+      <button class="btn" id="btnCopyRundown" title="Salin daftar rundown ke clipboard">📋</button>
+      <button class="btn" id="btnReportPdf" title="Export laporan PDF: rundown, lagu, waktu segmen & acara">📄 PDF</button>
+      <button class="btn" id="btnShortcuts" title="Tombol Pintas Keyboard">⌨️</button>
+      <button class="btn btn-danger-outline" id="btnClearAll" title="Hapus semua data acara">🗑️</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel" id="rundownPanel">
+      <div class="panel-header">
+        <div class="panel-title">🎵 Rundown Penampilan Utama (<span id="cueCount">0</span>)</div>
+        <button class="btn" id="btnResetPlayed" style="padding:4px 10px; font-size:11.5px;">↺ Reset Status Putar</button>
+      </div>
+
+      <div class="rundown-toolbar">
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">Semua</button>
+          <button class="filter-pill" data-filter="unplayed">Belum</button>
+          <button class="filter-pill" data-filter="played">Selesai ✓</button>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-box" placeholder="Cari lagu, guru, kelas..." />
+        </div>
+      </div>
+
+      <div class="cue-list-container" id="cueList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🎛️ Console Operator (Dual-Deck)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn" id="btnAutoReady" title="Setelah lagu selesai, lagu berikutnya otomatis dimuat (siap ditekan Spasi)" style="padding:4px 10px; font-size:11.5px;">⏭ Auto-siap</button>
+        <button class="btn" id="btnToggleVideo" style="padding:4px 10px; font-size:11.5px;">🎬 Video Preview</button></div>
+      </div>
+
+      <div class="console-body">
+        <div class="deck-a-card">
+          <div class="np-top-row">
+            <div class="status-pill" id="playerStatusPill">DECK A • STANDBY</div>
+            <div class="visualizer-bars" id="visualizerBars"></div>
+          </div>
+
+          <div class="np-title" id="npTitle">Belum ada lagu dipilih</div>
+          <div class="np-sub" id="npSub">Klik ▶ PLAY di Rundown sebelah kiri (bisa MP3, MP4, ZIP, atau YouTube)</div>
+
+          <div class="np-teacher-alert" id="npAlert"></div>
+
+          <div class="yt-error-fallback" id="ytErrorBox">
+            <span id="ytErrorText">Video YouTube ini dibatasi pemiliknya untuk diputar di luar YouTube.</span>
+            <a id="ytExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yt" style="text-decoration:none; padding:5px 10px; font-size:11.5px;">↗ Buka di YouTube</a>
+          </div>
+
+          <div class="video-preview-wrap" id="videoWrap">
+            <video id="mainMedia" playsinline></video>
+            <div id="ytPlayerWrap"><div id="ytPlayerMount"></div></div>
+          </div>
+
+          <div class="time-readout">
+            <div>
+              <span class="time-elapsed" id="timeElapsed">00:00</span>
+              <span class="time-total" id="timeTotal"> / 00:00</span>
+            </div>
+            <div class="time-remaining" id="timeRemaining">-00:00</div>
+          </div>
+
+          <div class="scrubber-container">
+            <div class="scrubber-pins-layer" id="scrubberPins"></div>
+            <input type="range" id="scrubber" class="scrubber" min="0" max="100" value="0" step="0.1" disabled />
+          </div>
+
+          <div class="approaching-cue-alert" id="approachingCueAlert"></div>
+
+          <div class="cuepoints-box">
+            <div class="cuepoints-input-row">
+              <input type="text" id="cpLabelInput" placeholder="Catatan tanda detik (misal: Stop puisi) lalu tekan Enter" />
+              <button class="btn btn-primary" id="btnAddCuePoint" style="padding:5px 10px; font-size:11.5px;" disabled>+ Tandai Detik</button>
+              <button class="btn-pausept" id="btnAddPause" disabled title="Lagu otomatis jeda di detik ini, lanjut saat Anda klik Mulai">⏸ Titik Pause</button>
+              <button class="btn-stoppt" id="btnAddStop" disabled title="Lagu otomatis berhenti di detik ini">⏹ Titik Berhenti</button>
+              <button class="btn-startpt" id="btnAddStart" disabled title="Lagu mulai dari detik ini">▶ Titik Mulai</button>
+            </div>
+            <div class="cuepoints-list" id="cuePointsList">
+              <span style="font-size:11px; color:var(--text-muted);">Belum ada penanda detik pada lagu ini.</span>
+            </div>
+          </div>
+
+          <div class="transport-grid">
+            <button class="btn-giant-play" id="btnPlayPause" disabled>▶ PUTAR LAGU UTAMA (SPASI)</button>
+            <button class="btn-fade" id="btnFadePause" disabled>🔉 Fade Pause / Resume (F)</button>
+            <button class="btn-seek" id="btnRewind" disabled>⏪ -5s</button>
+            <button class="btn-seek" id="btnForward" disabled>+5s ⏩</button>
+            <button class="btn-stop" id="btnStop" disabled>⏹ Stop & Reset</button>
+            <button class="btn-loop" id="btnLoop" disabled>🔁 Loop: OFF</button>
+          </div>
+
+          <div class="volume-bar">
+            <div class="volume-slider-wrap">
+              <span style="font-size:14px;">🔊</span>
+              <input type="range" id="volumeSlider" min="0" max="1.5" step="0.02" value="1" title="Bisa digeser hingga 150% Boost" />
+              <span id="volumeText" class="vol-badge">100%</span>
+            </div>
+            <button class="btn-duck" id="btnDuck">🎤 MC Bicara 20% (D)</button>
+          </div>
+        </div>
+
+        <div class="deck-b-card">
+          <div class="deck-b-header">
+            <div class="deck-b-title">🎹 Deck B: Pengiring Siswa Naik Panggung & Siap-Siap (Auto-Loop)</div>
+            <div class="deck-b-controls">
+              <button class="btn" id="btnAddBgFiles" style="padding:4px 9px; font-size:11px; border-color:rgba(6,182,212,0.4); color:#67e8f9;">+ Tambah Pengiring</button>
+              <input type="file" id="bgFileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
+            </div>
+          </div>
+
+          <div class="bg-pads-grid" id="bgPadsGrid"></div>
+
+          <div class="deck-b-footer">
+            <div style="display:flex; align-items:center; gap:6px; min-width:130px;">
+              <span style="font-size:12px;">🔈</span>
+              <input type="range" id="bgVolumeSlider" min="0" max="1" step="0.02" value="0.65" style="width:90px; accent-color:var(--cyan); cursor:pointer;" />
+              <span id="bgVolumeText" style="font-size:11px; font-family:monospace; color:#67e8f9;">65%</span>
+            </div>
+            <button class="btn" id="btnBgFadeStop" disabled style="padding:8px 10px; font-size:11.5px;">🔉 Fade Stop Pengiring (B)</button>
+            <button class="btn-crossfade" id="btnCrossfade" disabled title="Kecilkan lagu pengiring perlahan lalu langsung putar lagu utama berikutnya">🔀 Fade Pengiring & Putar Utama (X)</button>
+          </div>
+          <video id="bgMedia" hidden playsinline loop></video>
+        </div>
+
+        <div class="up-next-card" id="upNextCard" style="display:none;">
+          <div style="min-width:0;">
+            <div style="font-size:10px; font-weight:800; color:var(--amber); text-transform:uppercase;">Berikutnya di Rundown:</div>
+            <div id="upNextTitle" style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>
+            <div id="upNextNote" style="font-size:11px; color:#fcd34d; display:none;"></div>
+          </div>
+          <button class="btn btn-primary" id="btnPlayNext" style="flex-shrink:0; padding:7px 12px;">⏭ Putar Berikutnya</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="modal-backdrop" id="ytModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">▶️ Tambah Lagu dari Link YouTube</h3>
+        <button class="btn-icon" onclick="closeModal('ytModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          Jika guru hanya mengirim link YouTube (biasa, <code>youtu.be</code>, atau Shorts), tempel link-nya di sini. <b>Catatan:</b> Saat acara, laptop harus terhubung internet untuk memutar link YouTube.
+        </div>
+        <div class="form-group">
+          <label>Link YouTube</label>
+          <input type="text" id="ytUrlInput" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+        <div class="form-group">
+          <label>Nama Tampilan di Rundown (Kosongkan untuk ambil judul otomatis)</label>
+          <input type="text" id="ytTitleInput" class="form-control" placeholder="Misal: 04. Tari Kreasi - Kelas 4B" />
+        </div>
+        <div class="form-group">
+          <label>Catatan Guru / Kelas</label>
+          <input type="text" id="ytNoteInput" class="form-control" placeholder="Misal: Pak Budi • Mulai dari detik 00:15" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('ytModal')">Batal</button>
+        <button class="btn btn-yt" id="btnSaveYT">+ Masukkan ke Rundown</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">✏️ Edit Detail Penampilan</h3>
+        <button class="btn-icon" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCueId" />
+        <div class="form-group">
+          <label>Nama Tampilan di Rundown</label>
+          <input type="text" id="editTitle" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Nama Guru / Kelas / Catatan Khusus Operator</label>
+          <textarea id="editNote" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Setelah Lagu Ini Selesai:</label>
+          <select id="editAutoNext" class="form-control">
+            <option value="false">Auto-Stop (Berhenti agar MC/Penampil berikutnya siap)</option>
+            <option value="true">Auto-Next (Langsung lanjut ke lagu berikutnya)</option>
+          </select>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-muted);">Sumber: <span id="editOriginalName"></span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('editModal')">Batal</button>
+        <button class="btn btn-primary" id="btnSaveEdit">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gdriveModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">☁️ Kumpulkan File dari Guru via Google Drive</h3>
+        <button class="btn-icon" onclick="closeModal('gdriveModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tabPraktis">✅ Download ZIP (Paling Praktis)</button>
+          <button class="tab-btn" data-tab="tabApi">🔗 Sync Otomatis API GDrive</button>
+        </div>
+        <div class="tab-content active" id="tabPraktis">
+          <div class="info-box">
+            Aplikasi ini bisa <b>langsung membuka file .ZIP</b> hasil download folder Google Drive tanpa perlu di-extract manual!
+          </div>
+          <ol style="padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+            <li>Kumpulkan file guru via <b>Google Form (Upload File)</b> agar masuk ke 1 folder Google Drive.</li>
+            <li>Buka folder Google Drive → klik nama folder → pilih <b>Download</b> (hasilnya berupa file <code>.zip</code>).</li>
+            <li>Tarik langsung file <code>.zip</code> tersebut ke kolom Rundown di aplikasi ini! Semua MP3/MP4 di dalamnya akan otomatis terbaca dan tersimpan offline.</li>
+          </ol>
+        </div>
+        <div class="tab-content" id="tabApi">
+          <div class="info-box">Masukkan Link Folder GDrive (akses publik) dan Google API Key untuk menarik seluruh file secara otomatis.</div>
+          <div class="form-group">
+            <label>Link Folder / Folder ID Google Drive</label>
+            <input type="text" id="gdFolderInput" class="form-control" placeholder="https://drive.google.com/drive/folders/..." />
+          </div>
+          <div class="form-group">
+            <label>Google Cloud API Key</label>
+            <input type="text" id="gdApiKeyInput" class="form-control" placeholder="AIzaSy..." />
+          </div>
+          <div><button class="btn btn-primary" id="btnFetchGDrive">🔍 Scan Folder</button></div>
+          <div id="gdStatus" style="font-size:12px; color:var(--text-muted);"></div>
+          <div class="gdrive-file-list" id="gdFileList" style="display:none;"></div>
+          <div id="gdImportWrap" style="display:none;"><button class="btn btn-primary" id="btnImportGDrive" style="width:100%;">⬇️ Download & Masukkan ke Rundown</button></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal('gdriveModal')">Tutup</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dataModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header"><h3 style="font-size:15px;">💾 Simpan / Pindah Pengaturan</h3><button class="btn-icon" onclick="closeModal('dataModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="info-box">File JSON berisi urutan rundown, catatan, titik mulai/berhenti, penanda detik, lagu pengiring, volume, dan rundown acara. <b>File audio/video tidak ikut</b> (terlalu besar): di perangkat baru, muat JSON lalu tambahkan ZIP/file yang sama — otomatis terpasang berdasarkan nama file.</div>
+        <button class="btn btn-primary" id="btnExportJson">⬇️ Simpan Pengaturan (.json)</button>
+        <button class="btn" id="btnImportJson">⬆️ Muat Pengaturan dari .json</button>
+        <input type="file" id="jsonInput" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="agendaModal">
+    <div class="modal" style="max-width:960px;">
+      <div class="modal-header"><h3 style="font-size:15px;">📅 Rundown Acara</h3><button class="btn-icon" onclick="closeModal('agendaModal')">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex; gap:6px;">
+          <button class="agtab active" data-pane="agView">📅 Tampilan Rundown</button>
+          <button class="agtab" data-pane="agLog">📝 Catatan Perubahan</button>
+          <button class="agtab" data-pane="agImport">🤖 Impor dari AI</button>
+        </div>
+        <div class="agpane active" id="agView">
+          <div id="agMeta" style="font-size:12.5px; color:var(--text-secondary); font-weight:700;"></div>
+          <div id="agWarn"></div>
+          <div id="agEventInfo"></div>
+          <div id="agStats"></div>
+          <div class="ag-toolbar">
+            <select id="agFilter" class="form-control" style="padding:6px; font-size:12px;">
+              <option value="all">Semua segmen</option><option value="nomusic">Perlu lagu saja</option><option value="todo">Belum selesai</option>
+            </select>
+            <button class="btn" id="btnAgMatch">✨ Cocokkan Lagu Otomatis</button>
+            <button class="btn" id="btnAgResetEvent" title="Hapus waktu acara & jam aktual (setelah uji coba)">↺ Reset Waktu Acara</button>
+            <button class="btn btn-primary" id="btnAgAdd">＋ Segmen</button>
+            <button class="btn" id="btnAgMusicAll" title="Tandai semua penampilan memakai musik">🎵 Semua penampilan pakai musik</button>
+            <button class="btn btn-primary" id="btnAgPdf" title="Laporan lengkap: rundown, lagu tiap segmen, waktu segmen & acara, catatan">📄 Export PDF Laporan</button>
+            <button class="btn" id="btnAgSort">↕ Urutkan Rundown Utama sesuai Acara</button>
+            <span id="agSummary" style="font-size:11.5px; color:var(--text-muted);"></span>
+          </div>
+          <div class="ag-list" id="agList"></div>
+        </div>
+        <div class="agpane" id="agLog">
+          <div class="info-box">Jam di rundown hanya perkiraan. Setiap mulai/selesai segmen, perubahan jam, penggeseran jadwal, dan pergantian lagu dicatat otomatis di sini.</div>
+          <div class="ag-toolbar"><button class="btn" id="btnLogCopy">📋 Salin Catatan</button><button class="btn" id="btnLogNote">＋ Catatan Manual</button><button class="btn btn-danger-outline" id="btnLogClear">Hapus</button></div>
+          <div id="agLogList" style="display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+        <div class="agpane" id="agImport">
+          <div class="info-box"><b>Cara pakai:</b> 1) Salin prompt di bawah. 2) Tempel ke AI (ChatGPT/Claude/Gemini) bersama rundown mentah Anda (teks/foto/tabel). 3) Salin hasil JSON dari AI, tempel di kotak kedua, lalu klik Terapkan.</div>
+          <div><button class="btn btn-primary" id="btnAgCopyPrompt">📋 Salin Prompt untuk AI</button></div>
+          <textarea id="agPrompt" class="form-control" rows="7" readonly></textarea>
+          <label style="font-size:12px; font-weight:700; color:var(--text-secondary);">Tempel hasil JSON dari AI:</label>
+          <textarea id="agInput" class="form-control" rows="8" placeholder='{"event": {...}, "items": [...]}'></textarea>
+          <div style="display:flex; gap:8px;"><button class="btn btn-primary" id="btnAgApply">✅ Terapkan Rundown</button><button class="btn btn-danger-outline" id="btnAgClear">Hapus Rundown Acara</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="agEditModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header"><h3 style="font-size:15px;" id="agEditHead">✏️ Segmen</h3><button class="btn-icon" onclick="closeModal('agEditModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Nama segmen</label><input id="aeTitle" class="form-control" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div class="form-group"><label>Jam (rencana)</label><input id="aeTime" class="form-control" placeholder="08:30" /></div>
+          <div class="form-group"><label>Durasi (mnt)</label><input id="aeDur" type="number" class="form-control" /></div>
+          <div class="form-group"><label>Jenis</label><select id="aeType" class="form-control"><option>performance</option><option>mc</option><option>ceremony</option><option>break</option><option>other</option></select></div>
+        </div>
+        <div class="form-group"><label>Penampil / Kelas</label><input id="aePerf" class="form-control" /></div>
+        <div class="form-group"><label>Penanggung jawab</label><input id="aePic" class="form-control" /></div>
+        <div class="form-group"><label>Catatan musik (kapan masuk / berhenti)</label><input id="aeMusic" class="form-control" /></div>
+        <div class="form-group"><label>Catatan lain</label><input id="aeNotes" class="form-control" /></div>
+        <label style="display:flex; gap:6px; align-items:center; font-size:13px;"><input type="checkbox" id="aeNeedMusic" /> Segmen ini pakai musik</label>
+      </div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal('agEditModal')">Batal</button><button class="btn btn-primary" id="btnAeSave">Simpan</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="checkModal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-header"><h3 style="font-size:15px;">✅ Cek Kesiapan Acara</h3><button class="btn-icon" onclick="closeModal('checkModal')">✕</button></div>
+      <div class="modal-body">
+        <div id="ckVerdict" style="font-weight:800; font-size:15px;"></div>
+        <div id="ckList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn" id="btnTestTone">🔊 Tes Suara (1 detik)</button><button class="btn" id="btnCkRerun">↻ Cek Ulang</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shortcutsModal">
+
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px;">⌨️ Tombol Pintas Operator (Keyboard)</h3>
+        <button class="btn-icon" onclick="closeModal('shortcutsModal')">✕</button>
+      </div>
+      <div class="modal-body" style="gap:9px;">
+        <div style="display:flex; justify-content:space-between;"><span>Play / Pause Lagu Utama</span><kbd>Spasi</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Fade Pause / Resume Lagu Utama</span><kbd>F</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>MC Bicara (Kecilkan Volume 20%)</span><kbd>D</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Putar / Stop Lagu Pengiring 1–4</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Fade Stop Lagu Pengiring</span><kbd>B</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Fade Pengiring & Putar Utama</span><kbd>X</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Putar Lagu Berikutnya</span><kbd>N</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>STOP DARURAT (fade semua audio)</span><span><kbd>Shift</kbd> <kbd>S</kbd></span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Ulang Terus (Loop Lagu Utama)</span><kbd>L</kbd></div>
+        <div style="display:flex; justify-content:space-between;"><span>Mundur / Maju 5 Detik</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/01-db.js"></script>
+  <script src="js/02-state.js"></script>
+  <script src="js/03-utils.js"></script>
+  <script src="js/04-audio-engine.js"></script>
+  <script src="js/05-header-status.js"></script>
+  <script src="js/06-rundown.js"></script>
+  <script src="js/07-deck-b.js"></script>
+  <script src="js/08-import-files.js"></script>
+  <script src="js/09-youtube.js"></script>
+  <script src="js/10-deck-a-player.js"></script>
+  <script src="js/11-cuepoints.js"></script>
+  <script src="js/12-modals.js"></script>
+  <script src="js/13-toolbar.js"></script>
+  <script src="js/14-gdrive.js"></script>
+  <script src="js/15-keyboard.js"></script>
+  <script src="js/16-settings-json.js"></script>
+  <script src="js/17-agenda-timing.js"></script>
+  <script src="js/18-agenda-matching.js"></script>
+  <script src="js/19-agenda-view.js"></script>
+  <script src="js/20-agenda-edit.js"></script>
+  <script src="js/21-agenda-ai-import.js"></script>
+  <script src="js/22-report-pdf.js"></script>
+  <script src="js/23-event-clock.js"></script>
+  <script src="js/24-misc.js"></script>
+  <script src="js/25-operator-tools.js"></script>
+  <script src="js/99-main.js"></script>
+</body>
+</html>

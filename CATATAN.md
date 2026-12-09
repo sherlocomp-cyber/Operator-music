@@ -1,0 +1,64 @@
+# CATATAN — StageCue Pro (Operator Music)
+
+## Status
+Versi sumber: StageCue Pro v3.6 (judul di `index.html`; berkas asal bernama `stagecue-pro-v3_3.html`).
+Refactor terakhir: file tunggal 3195 baris dipecah menjadi 11 file CSS + 26 file JS. **Perilaku tidak diubah.**
+Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berjalan (lihat "Dibuang").
+
+## Peta kode (urutan muat)
+
+| File | Isi |
+|---|---|
+| `js/01-db.js` | IndexedDB: `openDB`, `dbPutCue`, `dbGetAllCues`, `dbDeleteCue`, `dbClearAll`, `saveCueMetadata` |
+| `js/02-state.js` | State global (`cuesMap`, `mainOrder`, `bgOrder`, volume, player YouTube, `agenda*`, `firedStops`) |
+| `js/03-utils.js` | `$`, `showToast`, `formatTime`, `escapeHtml`, `generateId`, deteksi tipe file |
+| `js/04-audio-engine.js` | Web Audio, visualizer, `applyEffectiveVolume`, `applyBgVolume` |
+| `js/05-header-status.js` | `saveOrders`, `updateHeaderStats`, jam digital |
+| `js/06-rundown.js` | `renderCueList`, `moveCue`, `deleteMainCue` |
+| `js/07-deck-b.js` | Deck B: pad pengiring, fade, `crossfadeToMain` |
+| `js/08-import-files.js` | `processImportedFiles` (file/ZIP), `addMediaBlob`, drag & drop |
+| `js/09-youtube.js` | IFrame API, `loadYouTubeCue`, modal tambah link |
+| `js/10-deck-a-player.js` | `loadCue`, play/pause/fade/stop/seek, `updateStatusUI`, `updateTimeUI`, `handleCueEnded`, loop, volume, duck |
+| `js/11-cuepoints.js` | Penanda detik, titik mulai/jeda/berhenti (`checkStopPoints`, `fireStop`, `addPoint`), `renderCuePoints` |
+| `js/12-modals.js` | Edit lagu, `closeModal`, klik backdrop |
+| `js/13-toolbar.js` | Kunci edit, filter, cari, reset status, hapus semua |
+| `js/14-gdrive.js` | Modal GDrive (scan/impor via API) |
+| `js/15-keyboard.js` | Pintasan keyboard |
+| `js/16-settings-json.js` | `buildSettings`, `importSettings` |
+| `js/17-agenda-timing.js` | `hm/hmss/fmtDur/tmin`, `logAg`, `agStats`, `startSeg/endSeg`, `autoSegStart`, `shiftFrom` |
+| `js/18-agenda-matching.js` | `matchScore`, `linkCue`, `autoMatch`, `syncOrderFromAgenda` |
+| `js/19-agenda-view.js` | `renderAgenda` (versi aktif), aksi per segmen |
+| `js/20-agenda-edit.js` | `openAgEdit`, tambah/edit segmen, catatan manual |
+| `js/21-agenda-ai-import.js` | `AI_PROMPT`, tempel JSON dari AI |
+| `js/22-report-pdf.js` | `buildReportHtml`, `exportReportPdf` |
+| `js/23-event-clock.js` | `startEvent`, `endEvent`, `resetEvent`, `updEventBtn` |
+| `js/24-misc.js` | beforeunload, cegah drop file liar, error media, salin rundown |
+| `js/25-operator-tools.js` | auto-siap, volume per lagu, STOP darurat, layar penuh, wake lock/baterai, cek kesiapan |
+| `js/99-main.js` | `initApp`, pemulihan lagu terakhir |
+
+CSS: `00-base` → `10-header` → `20-buttons` → `30-layout` → `40-rundown` → `50-deck-a` → `60-deck-b` → `70-toast` → `80-modals` → `90-overrides` → `95-agenda`.
+
+## Keputusan
+- Skrip klasik berbagi satu cakupan (bukan ES module) agar tetap jalan dari `file://` dan identik dengan aslinya.
+- `dist/stagecue-pro.html` ikut di-commit supaya operator tinggal mengunduh satu file.
+- Hanya urutan kode yang dipindah; `const`/`let` yang dipakai saat muat dipindah ke file awal (`$` ke `03-utils`, `agenda*`, `firedStops`, `ytStartDone` ke `02-state`).
+
+## Dibuang (duplikat mati)
+Fungsi dideklarasikan dua kali dan versi pertama tidak pernah dipakai (yang terakhir menang): `renderScrubberPins` dan `renderCuePoints` (versi lama tanpa titik mulai/jeda/berhenti), serta `renderAgenda` (versi lama sebelum jam aktual). Versi aktif ada di `11-cuepoints.js` dan `19-agenda-view.js`.
+
+## Hasil uji
+- `node --check` lulus untuk semua file JS.
+- Isi JS hasil pecah dibandingkan baris per baris dengan aslinya: tidak ada yang hilang selain 78 baris duplikat di atas.
+- Chromium headless: asli, `index.html`, dan `dist/` memuat tanpa error; impor rundown AI, render agenda, dan laporan PDF memberi hasil sama.
+- **Belum diuji**: pemutaran audio nyata, YouTube, ZIP, dan Google Drive (butuh file/akun/internet).
+
+## Kandidat perbaikan (usulan, belum dikerjakan)
+1. `updateStatusUI()` memanggil `renderCueList()` penuh tiap perubahan status; bisa berat jika lagu ratusan.
+2. Dua listener `click` pada `#agList` (`19-agenda-view.js`: satu untuk `data-load`, satu untuk `data-act`); bisa digabung jadi satu.
+3. `css/90-overrides.css` menimpa aturan di file sebelumnya (`.btn-icon`, `.cue-title`, `.workspace`, dst.); bisa dilebur ke file asalnya.
+4. Kunci `localStorage` (`stagecue_*`) tersebar; satu modul penyimpanan akan memudahkan migrasi.
+5. Penamaan campur Indonesia/Inggris dan versi di komentar (`v3.1`, `v3.2`, `v3.5`) bisa dirapikan.
+6. Tambah tes otomatis untuk fungsi murni (`matchScore`, `syncOrderFromAgenda`, `agStats`).
+
+## Langkah berikutnya
+Pilih satu dari "Kandidat perbaikan" (usul: no. 2 lalu no. 3, risikonya kecil), kerjakan di `index.html`, uji, lalu `python3 build.py`.
