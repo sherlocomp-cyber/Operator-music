@@ -1,0 +1,8 @@
+{
+  "appId": "id.sherlocomp.stagecue",
+  "appName": "StageCue Pro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -41,6 +41,14 @@ def build():
         return ''
     html = re.sub(r'[ \t]*<link rel="stylesheet" href="css/[^"]+"\s*/?>\n?', repl_css, html)
 
+    # pustaka pihak ketiga (vendor/) di-inline sebagai blok <script> sendiri, sebelum kode aplikasi
+    def repl_vendor(m):
+        code = read(m.group(1))
+        if '</script' in code.lower():
+            sys.exit(f'{m.group(1)} berisi "</script"; tidak aman di-inline')
+        return f'<script>\n{code}\n</script>\n'
+    html = re.sub(r'[ \t]*<script src="(vendor/[^"]+)"></script>\n?', repl_vendor, html)
+
     first[0] = True
 
     def repl_js(_):

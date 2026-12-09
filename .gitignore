@@ -1,0 +1,6 @@
+android-app/node_modules/
+android-app/android/
+android-app/www/
+android-app/package-lock.json
+_site/
+__pycache__/
