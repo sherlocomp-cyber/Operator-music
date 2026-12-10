@@ -100,6 +100,27 @@ def run(browser, name, url, wav):
     check('tombol ikon kartu cue punya aria-label', pg.locator('.cue-card .btn-icon').count() >= 4 and lbl == 0, str(lbl))
     check('toast: aria-live + galat role=alert', a11y['live'] == 'polite' and a11y['alert'])
 
+    # pintasan: Spasi ditahan tidak boleh berulang, dan diam saat modal terbuka
+    paused = lambda: pg.evaluate('media.paused')
+    pg.evaluate('() => { loadCue(mainOrder[0], false); stopPlayback(); }'); pg.wait_for_timeout(400)
+    pg.keyboard.down('Space'); pg.wait_for_timeout(250)
+    pg.keyboard.down('Space'); pg.wait_for_timeout(250)  # event kedua = key repeat
+    check('Spasi ditahan tidak membalik putar/jeda', not paused())
+    pg.keyboard.up('Space')
+    pg.evaluate('stopPlayback()'); pg.wait_for_timeout(200)
+    pg.evaluate("document.getElementById('shortcutsModal').classList.add('open')")
+    pg.keyboard.press('Space'); pg.wait_for_timeout(300)
+    check('Spasi diabaikan saat modal terbuka', paused())
+    pg.keyboard.press('Escape')
+    check('Esc tetap menutup modal', pg.locator('.modal-backdrop.open').count() == 0)
+
+    # penyimpanan penuh: transaksi dibatalkan -> harus ada pesan galat, bukan diam
+    pg.evaluate('''() => { const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...a) { const r = put.apply(this, a); this.transaction.abort(); return r; }; }''')
+    pg.set_input_files('#fileInput', wav); pg.wait_for_timeout(1200)
+    check('gagal simpan memunculkan toast galat', pg.locator('.toast.error').filter(has_text='Gagal menyimpan').count() == 1)
+    check('lagu yang gagal disimpan tidak masuk rundown', pg.locator('.cue-card').count() == 1)
+
     check('tanpa error JS', not errs, str(errs[:3]))
     ctx.close()
 
