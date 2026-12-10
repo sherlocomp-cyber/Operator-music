@@ -32,8 +32,7 @@ async function processImportedFiles(fileList, targetRole = 'main') {
           const rawBlob = await entry.async('blob');
           const mime = inferMimeFromName(pureName);
           const typedBlob = new Blob([rawBlob], { type: mime });
-          await addMediaBlob(typedBlob, pureName, mime, 'Dari ZIP GDrive', targetRole);
-          addedCount++;
+          if (await importMedia(typedBlob, pureName, mime, 'Dari ZIP GDrive', targetRole)) addedCount++;
         }
       } catch (err) {
         showToast(`Error membaca ZIP ${file.name}: ${err.message}`, 'error');
@@ -45,8 +44,7 @@ async function processImportedFiles(fileList, targetRole = 'main') {
       showToast(`Format tidak didukung: ${file.name}`, 'warn');
       continue;
     }
-    await addMediaBlob(file, file.name, file.type || inferMimeFromName(file.name), '', targetRole);
-    addedCount++;
+    if (await importMedia(file, file.name, file.type || inferMimeFromName(file.name), '', targetRole)) addedCount++;
   }
 
   if (addedCount > 0) {
@@ -54,6 +52,17 @@ async function processImportedFiles(fileList, targetRole = 'main') {
     renderBacksoundPads();
     updateHeaderStats();
     showToast(`✅ ${addedCount} lagu berhasil ditambahkan!`, 'success');
+  }
+}
+
+// satu file gagal disimpan tidak boleh menghentikan impor lainnya, dan operator harus diberi tahu
+async function importMedia(blob, filename, mimeType, note, targetRole) {
+  try {
+    await addMediaBlob(blob, filename, mimeType, note, targetRole);
+    return true;
+  } catch (err) {
+    showToast(`Gagal menyimpan "${filename}": ${err?.name === 'QuotaExceededError' || !err?.message ? 'penyimpanan penuh' : err.message}. Kosongkan ruang lalu impor ulang.`, 'error');
+    return false;
   }
 }
 
