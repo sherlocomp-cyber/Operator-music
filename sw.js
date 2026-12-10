@@ -4,7 +4,10 @@
 const CACHE = 'stagecue-shell-v1';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then(c => c.add('./')).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c =>
+    // halaman utama wajib; berkas lain upaya terbaik (addAll akan gagal semua bila satu saja gagal)
+    c.add('./').then(() => c.add('manifest.webmanifest').catch(() => {}))
+  ).catch(() => {}).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

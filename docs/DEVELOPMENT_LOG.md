@@ -28,3 +28,7 @@
 ## 2026-12-10 (lanjutan) — Offline
 - `sw.js` network-first (online selalu versi terbaru; cache hanya cadangan). Didaftarkan dari `js/99-main.js` untuk http/https non-Capacitor. `pages.yml` menyalin `sw.js` ke `_site`.
 - Tes baru `run_offline` (server HTTP lokal + mode offline Playwright): terdaftar, terbuka offline, tidak menyajikan versi lama saat online.
+
+## 2026-12-10 (lanjutan) — Manifest PWA
+- `manifest.webmanifest` + ikon 192/512/maskable dari logo SC; `theme-color`, apple-touch-icon; `pages.yml` menerbitkan keduanya. Tes statis `run_pwa`.
+- Regresi tertangkap tes offline: `cache.addAll` di service worker gagal total bila satu berkas gagal; diganti: halaman utama wajib, manifest upaya terbaik.

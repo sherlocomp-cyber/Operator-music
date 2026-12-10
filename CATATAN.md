@@ -36,6 +36,7 @@ Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berja
 | `js/25-operator-tools.js` | auto-siap, volume per lagu, STOP darurat, layar penuh, wake lock/baterai, cek kesiapan |
 | `js/26-header-menu.js` | menu "Lainnya" di header (buka/tutup, Esc, klik luar, Enter/Spasi); di ponsel memindahkan `#btnAddFiles`, `#btnOpenYT`, `#btnToggleLock`, `#btnAgenda` ke menu |
 | `js/27-mode-show.js` | sakelar Mode Siapkan/Tampil (`#btnMode`): Tampil = `isLocked` true + kelas `body.mode-show`; kunci sebelumnya dipulihkan saat kembali; disimpan di `localStorage` `stagecue_mode`. Gaya di `css/96-mode-show.css` |
+| `manifest.webmanifest`, `icons/` | manifest PWA dan ikon (dibuat dari logo SC); ditautkan di `<head>` `index.html`, disalin ke `_site/` oleh `pages.yml` |
 | `sw.js` (akar repo) | service worker network-first; didaftarkan di akhir `js/99-main.js` hanya untuk http/https tanpa Capacitor; disalin ke `_site/` oleh `pages.yml` |
 | `js/99-main.js` | `initApp`, pemulihan lagu terakhir |
 

@@ -38,6 +38,7 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 - Tombol header dipindah antara `.top-actions` dan `#moreExtra` oleh `js/26-header-menu.js`; jangan menyalin/menggandakan elemen (ID harus unik).
 
 ## Known issues
+- PWA: `manifest.webmanifest` + `icons/` (ikon dari logo SC; diterbitkan oleh `pages.yml`). Opsi "Pasang aplikasi / Tambahkan ke layar utama" belum diuji di perangkat. Manifest hanya efektif di Pages (http/https), bukan `file://`/APK.
 - Offline: `sw.js` (network-first, cadangan cache) hanya aktif di http/https (Pages), tidak di `file://`/APK. Hanya `index.html` yang di-cache; tombol YouTube/GDrive tetap butuh internet. Belum diuji di perangkat sungguhan/Safari.
 - Pintasan global (`js/15-keyboard.js`) melepas fokus tombol saat Enter/Spasi sehingga tombol lain di header tak bisa diaktifkan dengan Enter dari keyboard (menu Lainnya sudah menanganinya sendiri).
 - Tata letak bergantung font: runner CI tanpa Inter/Segoe jatuh ke DejaVu (lebar). Header kini satu baris-status (info terakhir terpotong, jadwal didahulukan). Jangan andalkan ukuran piksel dari sandbox tanpa memaku font.
@@ -50,4 +51,4 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 1. Cek tab Actions untuk commit terbaru (Pages + APK) dan buka halaman produksi.
 2. Minta masukan operator tentang mode Tampil (apa lagi yang perlu disembunyikan/diperbesar); uji di perangkat sungguhan.
 3. Phase 1 lanjutan: tipografi, komponen, dan tema gelap Warm Minimalist.
-4. Manifest PWA (ikon, pasang ke layar utama); rapikan pintasan keyboard Enter/Spasi pada tombol.
+4. Rapikan pintasan keyboard Enter/Spasi pada tombol; Phase 1 lanjutan (tipografi, komponen, tema gelap).

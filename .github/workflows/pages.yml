@@ -36,7 +36,8 @@ jobs:
         run: |
           mkdir _site
           python3 build.py -o _site/index.html
-          cp sw.js _site/sw.js
+          cp sw.js manifest.webmanifest _site/
+          cp -r icons _site/icons
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

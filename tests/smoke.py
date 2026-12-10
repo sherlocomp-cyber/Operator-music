@@ -341,6 +341,25 @@ def run_offline(browser, dist, tmp):
         ctx.close(); srv.shutdown()
 
 
+def run_pwa():
+    """Manifest PWA: berkas ada, valid, ikon ada, dan index.html menautkannya."""
+    print('[pwa: manifest]')
+    mf = os.path.join(ROOT, 'manifest.webmanifest')
+    ok = os.path.exists(mf)
+    data = json.load(open(mf, encoding='utf-8')) if ok else {}
+    check('manifest ada dan memuat nama, start_url, display standalone',
+          ok and data.get('name') and data.get('short_name') and data.get('start_url') == './' and data.get('display') == 'standalone', str(data)[:80])
+    icons = data.get('icons', []) if ok else []
+    sizes = {i.get('sizes') for i in icons}
+    check('manifest: ikon 192 dan 512 (termasuk maskable)', {'192x192', '512x512'} <= sizes
+          and any('maskable' in i.get('purpose', '') for i in icons), str(sizes))
+    check('manifest: berkas ikon ada', bool(icons) and all(os.path.exists(os.path.join(ROOT, i['src'])) for i in icons))
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    check('index.html menaut manifest dan theme-color', 'rel="manifest" href="manifest.webmanifest"' in html and 'name="theme-color"' in html)
+    wf = open(os.path.join(ROOT, '.github', 'workflows', 'pages.yml'), encoding='utf-8').read()
+    check('pages.yml menerbitkan manifest dan ikon', 'manifest.webmanifest' in wf and 'icons' in wf)
+
+
 def main():
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, 'nada-tes.wav')
@@ -354,6 +373,7 @@ def main():
         run_layout(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_layout(b, 'gabungan', 'file://' + dist, wav)
         run_offline(b, dist, tmp)
+        run_pwa()
         run_mode(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_mode(b, 'gabungan', 'file://' + dist, wav)
         run_layout(b, 'font terlebar (DejaVu)', 'file://' + os.path.join(ROOT, 'index.html'), wav, FONT_WIDE, strict=False)
