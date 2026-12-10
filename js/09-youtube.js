@@ -143,7 +143,14 @@ document.getElementById('btnSaveYT').addEventListener('click', async () => {
     cuePoints: []
   };
 
-  await dbPutCue(cueObj);
+  try {
+    await dbPutCue(cueObj);
+  } catch (err) {
+    // gagal simpan (mis. penyimpanan penuh): jangan masuk rundown, pulihkan tombol, beri tahu operator
+    document.getElementById('btnSaveYT').disabled = false;
+    showToast(`Gagal menyimpan link YouTube "${title}": ${err?.name === 'QuotaExceededError' || !err?.message ? 'penyimpanan penuh' : err.message}. Kosongkan ruang lalu coba lagi.`, 'error');
+    return;
+  }
   cuesMap.set(id, cueObj);
   mainOrder.push(id);
   saveOrders();

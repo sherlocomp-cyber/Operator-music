@@ -121,6 +121,18 @@ def run(browser, name, url, wav):
     check('gagal simpan memunculkan toast galat', pg.locator('.toast.error').filter(has_text='Gagal menyimpan').count() == 1)
     check('lagu yang gagal disimpan tidak masuk rundown', pg.locator('.cue-card').count() == 1)
 
+    # YouTube: simpan gagal (penyimpanan masih dalam mode gagal) -> toast galat, tombol pulih, tidak masuk rundown
+    pg.evaluate("document.getElementById('btnOpenYT').click()")
+    pg.fill('#ytUrlInput', 'https://youtu.be/dQw4w9WgXcQ')
+    pg.fill('#ytTitleInput', 'Tes YouTube')  # judul diisi: tanpa fetch ke internet
+    n_before = pg.evaluate('cuesMap.size')
+    pg.click('#btnSaveYT'); pg.wait_for_timeout(600)
+    check('YouTube gagal simpan: toast galat', pg.locator('.toast.error').filter(has_text='Gagal menyimpan').count() >= 2)
+    check('YouTube gagal simpan: tombol Simpan aktif lagi', pg.evaluate("!document.getElementById('btnSaveYT').disabled"))
+    check('YouTube gagal simpan: tidak masuk rundown', pg.evaluate('cuesMap.size') == n_before)
+    check('YouTube gagal simpan: modal tetap terbuka', pg.evaluate("document.getElementById('ytModal').classList.contains('open')"))
+    pg.evaluate("closeModal('ytModal')")
+
     check('tanpa error JS', not errs, str(errs[:3]))
     ctx.close()
 
