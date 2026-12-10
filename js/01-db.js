@@ -21,6 +21,7 @@ function dbPutCue(cueObj) {
     tx.objectStore(STORE_NAME).put(cueObj);
     tx.oncomplete = () => resolve();
     tx.onerror = (e) => reject(e.target.error);
+    tx.onabort = () => reject(tx.error || new Error('penyimpanan penuh atau ditolak browser')); // kuota penuh membatalkan transaksi
   });
 }
 
