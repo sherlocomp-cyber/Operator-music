@@ -52,13 +52,15 @@ header {
 
 /* ---------- Baris status kecil ---------- */
 .event-progress-line {
-  display: flex; align-items: center; flex-wrap: wrap;
-  gap: 4px 12px;
+  display: flex; align-items: center; flex-wrap: nowrap; overflow: hidden; white-space: nowrap;
+  gap: 4px 12px; /* satu baris: header tidak boleh membengkak bila font lebar; info paling akhir yang terpotong */
   margin-top: 2px;
   font-size: 11.5px; color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 .event-progress-line > span:empty { display: none; }
+#eventProgressText { order: -2; }
+#schedDelta { order: -1; } /* selisih jadwal penting saat tayang: jangan jadi yang terpotong */
 
 .mini-progress-track {
   width: 88px; height: 4px;
@@ -141,7 +143,6 @@ body.on-air .logo-badge { animation: pulseAlert 1.4s infinite; }
 @media (max-width: 700px) {
   header { padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); gap: 8px; }
   .event-title-input { width: 100%; max-width: 100%; font-size: 15px; }
-  .event-progress-line { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
   .mini-progress-track { display: none; } /* teks "n / m selesai" sudah cukup; satu baris status */
 
   /* hanya aksi inti di header: jam | MULAI ACARA | STOP | Lainnya (sisanya di menu) */

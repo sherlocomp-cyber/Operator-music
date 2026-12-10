@@ -11,7 +11,7 @@ Menguji versi sumber (index.html) DAN versi gabungan (hasil build.py):
   4. titik berhenti otomatis menghentikan lagu
 Keluar dengan kode 1 jika ada yang gagal.
 """
-import math, os, struct, subprocess, sys, tempfile, wave
+import json, math, os, struct, subprocess, sys, tempfile, wave
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -143,12 +143,24 @@ VISIBLE_JS = '''(sel) => { const e = document.querySelector(sel); if (!e) return
     && b.left >= 0 && b.right <= innerWidth + 0.5 && b.top >= 0 && b.bottom <= innerHeight + 0.5; }'''
 
 
-def run_layout(browser, name, url, wav):
-    """Tata letak operasional: desktop 1440x900 dan ponsel 390x844, lagu sedang diputar."""
+FONT_REF = ('Liberation Sans', 'Liberation Serif', 'Liberation Mono')   # metrik Arial: mirip Segoe UI/Helvetica
+FONT_WIDE = ('DejaVu Sans', 'DejaVu Serif', 'DejaVu Sans Mono')           # font terlebar yang lazim: uji tekanan
+
+
+def font_css(fonts):
+    return (':root{--font-sans:"%s",sans-serif !important;--font-display:"%s",serif !important;--font-mono:"%s",monospace !important}' % fonts)
+
+
+def run_layout(browser, name, url, wav, fonts=FONT_REF, strict=True):
+    """Tata letak operasional: desktop 1440x900 dan ponsel 390x844, lagu sedang diputar.
+    Hasil ukur bergantung pada font, jadi font dipaku. strict=True (font acuan): konsol harus muat tanpa bar.
+    strict=False (font terlebar): hanya invarian, yaitu tak ada konsol menggulung tanpa bar yang membawa pad."""
     print(f'[tata letak - {name}]')
+    css = font_css(fonts)
 
     def open_page(vp, mobile):
         ctx = browser.new_context(viewport=vp, has_touch=mobile, is_mobile=mobile)
+        ctx.add_init_script('document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent=%s;document.head.appendChild(s)})' % json.dumps(css))
         pg = ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -161,13 +173,16 @@ def run_layout(browser, name, url, wav):
     ctx, pg, errs = open_page({'width': 1440, 'height': 900}, False)
     m = pg.evaluate('''() => { const cb = document.querySelector('.console-body');
       return {sh: cb.scrollHeight, ch: cb.clientHeight, hh: document.querySelector('header').getBoundingClientRect().height}; }''')
-    check('1440x900: Deck B muat tanpa menggulung konsol', m['sh'] <= m['ch'] + 1, f"isi {m['sh']} > area {m['ch']}")
+    bar_on = pg.evaluate(VISIBLE_JS, '.live-bar')
+    if strict:
+        check('1440x900: Deck B muat tanpa menggulung konsol', m['sh'] <= m['ch'] + 1, f"isi {m['sh']} > area {m['ch']}")
+    check('1440x900: konsol tidak menggulung tanpa bar kontrol cepat', m['sh'] <= m['ch'] + 1 or bar_on, f"isi {m['sh']} > area {m['ch']}, bar {bar_on}")
     check('1440x900: header satu baris (<= 80 px)', m['hh'] <= 80, f"{m['hh']} px")
     for sel in ('#btnAddFiles', '#btnOpenYT', '#btnEvent', '#btnPanic', '#btnAgenda', '#btnMore'):
         check(f'1440x900: {sel} terlihat di header', pg.evaluate(VISIBLE_JS, sel))
 
-    check('1440x900: bar kontrol cepat tersembunyi saat konsol sudah muat',
-          not pg.evaluate(VISIBLE_JS, '.live-bar'))
+    if strict:
+        check('1440x900: bar kontrol cepat tersembunyi saat konsol sudah muat', not bar_on)
     # 4 pengiring (maksimum pintasan 1-4): bila konsol tak muat, bar kontrol cepat (berisi pad) wajib tampil
     for _ in range(4):
         pg.set_input_files('#bgFileInput', wav); pg.wait_for_timeout(450)
@@ -243,6 +258,7 @@ def main():
         run(b, 'gabungan: build.py', 'file://' + dist, wav)
         run_layout(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_layout(b, 'gabungan', 'file://' + dist, wav)
+        run_layout(b, 'font terlebar (DejaVu)', 'file://' + os.path.join(ROOT, 'index.html'), wav, FONT_WIDE, strict=False)
         b.close()
     print('\nSEMUA LULUS' if not FAILS else f'\n{len(FAILS)} GAGAL: {FAILS}')
     sys.exit(1 if FAILS else 0)

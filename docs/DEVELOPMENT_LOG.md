@@ -17,3 +17,4 @@
 - feat: menu Lainnya (`js/26-header-menu.js`), bar kontrol cepat adaptif (`js/24-misc.js`), pemadatan jarak layar pendek, pil On Air nowrap, status header ponsel satu baris. Commit f4367ce.
 - Tes baru: `run_layout` di `tests/smoke.py`. Semua lulus untuk sumber dan build.
 - Cara push: `git push origin main` berfungsi (catatan Phase 0 tentang `put_file` sudah usang).
+- CI pada f4367ce GAGAL (hanya tes tata letak; alur inti lulus): runner memakai font DejaVu yang lebih lebar daripada Inter di sandbox, baris status header membungkus (93 px) dan isi konsol 792 px. Direproduksi lokal dengan DejaVu. Akar masalah: baris status boleh membungkus. Perbaikan: baris status satu baris (jadwal didahulukan), tes memaku font Liberation + uji tekanan DejaVu (invarian).
