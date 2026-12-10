@@ -9,33 +9,37 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 
 ## Baca berurutan
 1. `CLAUDE.md` (aturan wajib), `CATATAN.md` (arsitektur dan peta file)
-2. `docs/INITIAL_AUDIT.md` (fitur, status, temuan), `docs/DEVELOPMENT_LOG.md`, `docs/SKILL_USAGE.md`
+2. `docs/INITIAL_AUDIT.md`, `docs/DEVELOPMENT_LOG.md`, `docs/DESIGN_REFERENCE.md`, `docs/SKILL_USAGE.md`
 3. Riwayat lama: `HANDOFF-UIUX.md`, `HANDOFF-TEMA-CERAH.md`, `HANDOFF-ALUR.md`
 
-`ARCHITECTURE.md`, `TESTING_GUIDE.md`, `FEATURE_STATUS.md`, `CHANGELOG.md` belum dibuat; sementara gunakan CATATAN.md, CLAUDE.md, dan INITIAL_AUDIT.md.
+`ARCHITECTURE.md`, `TESTING_GUIDE.md`, `FEATURE_STATUS.md`, `CHANGELOG.md` belum dibuat.
 
 ## Progres
 - Phase 0 (audit): selesai.
-- Phase 1-6: belum dimulai. Perkiraan progres terhadap master prompt: sekitar 10% (fitur existing sudah banyak).
+- Phase 1 (design system): sebagian. Token warna tema cerah selesai; tipografi, komponen, spacing, dan tema gelap bergaya hangat belum diubah.
+- Perbaikan bug audit 1-3: selesai.
+- Phase 2-6: belum.
 
 ## Status GitHub
-- Branch: `main`. Kode aplikasi terakhir: c26d031. Commit Phase 0: commit `docs:` setelahnya.
-- Push lewat `put_file` langsung ke `main` (tanpa branch). Setiap push ke `main` memicu publish Pages; `apk.yml` hanya untuk perubahan kode.
-- Status CI untuk commit Phase 0: belum diperiksa.
+- Branch `main`, push lewat `put_file` (satu file per commit). Commit kode terakhir: c6be1f6.
+- Status CI dan deploy: belum terverifikasi (batas API).
 
-## Uji
-- PASS: smoke test, sintaks JS, build, overflow 1440/390 px, muat JSON berisi skrip, crossfade lalu STOP.
-- FAIL: Spasi ditahan; Spasi saat modal terbuka; impor saat penyimpanan penuh.
-- NOT TESTED: YouTube, Google Drive, ZIP, ekspor JSON, hasil cetak PDF, suara fade/crossfade, APK.
-- BLOCKED: status GitHub Actions (batas API).
+## Uji (clone bersih, c6be1f6)
+- PASS: `tests/smoke.py` (sumber dan build), termasuk Spasi ditahan, Spasi saat modal, gagal simpan (disimulasikan dengan membatalkan transaksi).
+- PASS: tema cerah dicek visual di 1440x900 dan 390x844.
+- NOT TESTED: kuota penuh asli di perangkat, YouTube, Google Drive, ZIP, ekspor JSON, cetak PDF, APK.
 
-## Keputusan dan batasan
-- Jangan ubah bentuk data IndexedDB/localStorage/JSON tanpa migrasi.
-- Jangan ubah urutan file `js/`, jangan jadikan ES module, tanpa dependensi CDN.
-- Jangan edit `dist/` manual.
+## Batasan
+- Jangan ubah bentuk data tersimpan tanpa migrasi; jangan ubah urutan `js/`; tanpa CDN; jangan edit `dist/` manual.
+- `dist/` di repo masih lama (build di komputer lokal: `python3 build.py`). Pages dan APK membangun dari sumber.
+
+## Known issues
+- Deck B terpotong oleh bar kontrol cepat di 1440x900.
+- Ponsel: header tergeser dan tulisan status On Air membungkus/terpotong.
+- Tombol tambah YouTube: bila simpan gagal, tombol tetap nonaktif dan tanpa pesan (`js/09-youtube.js`).
+- Tidak ada service worker (muat ulang tanpa internet belum terjamin).
 
 ## Next Actions
-1. Putuskan cara kirim kode: langsung ke `main` atau berkas/patch untuk di-push pemilik ke branch kerja (`put_file` tidak bisa membuat branch).
-2. Perbaiki 3 bug di INITIAL_AUDIT, tambahkan tes di `tests/smoke.py`.
-3. Phase 1: token Warm Minimalist di `css/00-base.css`, tema gelap tetap ada.
-4. Phase 2: gabungkan dengan langkah 3-4 `HANDOFF-ALUR.md`.
+1. Cek tab Actions dan halaman produksi.
+2. Phase 2: perbaiki dua masalah tata letak di atas, gabungkan dengan langkah 3-4 `HANDOFF-ALUR.md`.
+3. Perbaiki simpan YouTube dan service worker.
