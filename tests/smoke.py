@@ -360,6 +360,59 @@ def run_pwa():
     check('pages.yml menerbitkan manifest dan ikon', 'manifest.webmanifest' in wf and 'icons' in wf)
 
 
+def run_two_songs(browser, name, url):
+    """Satu segmen/kelas bisa punya dua lagu (cueId + cueId2 opsional; data lama tanpa cueId2 tetap valid)."""
+    print(f'[dua lagu per segmen - {name}]')
+    ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('dialog', lambda d: d.accept())
+    pg.goto(url); pg.wait_for_timeout(600)
+    for vid, title in (('dQw4w9WgXcQ', 'Lagu Satu'), ('9bZkp7q19f0', 'Lagu Dua'), ('kJQP7kiw5Fk', 'Lagu Tiga')):
+        pg.evaluate("document.getElementById('btnOpenYT').click()")
+        pg.fill('#ytUrlInput', 'https://youtu.be/' + vid); pg.fill('#ytTitleInput', title)
+        pg.click('#btnSaveYT'); pg.wait_for_timeout(500)
+        pg.evaluate("closeModal('ytModal')")
+    ids = pg.evaluate("Object.fromEntries([...cuesMap.values()].map(c => [c.title, c.id]))")
+    pg.evaluate("""() => { cuesMap.get(%s).duration = 120; cuesMap.get(%s).duration = 90;
+      agenda = [{id: 'ag1', no: 1, time: '08:00', title: 'Kelas 1A', type: 'tampil', needsMusic: true, durationMin: 5, cueId: null, done: false}];
+      saveAgenda(); renderAgenda(); }""" % (json.dumps(ids['Lagu Dua']), json.dumps(ids['Lagu Tiga'])))
+    pg.evaluate("document.getElementById('btnAgenda').click()"); pg.wait_for_timeout(300)
+    two = pg.locator('select[data-i="0"][data-slot="2"]')
+    check('segmen punya pilihan lagu ke-2', two.count() == 1)
+    if two.count() == 1:
+        check('lagu ke-2 nonaktif sebelum lagu ke-1 dipilih', two.is_disabled())
+        pg.select_option('select[data-i="0"][data-slot="1"]', ids['Lagu Dua']); pg.wait_for_timeout(200)
+        pg.select_option('select[data-i="0"][data-slot="2"]', ids['Lagu Tiga']); pg.wait_for_timeout(200)
+    st = pg.evaluate("({a: agenda[0].cueId, b: agenda[0].cueId2, order: mainOrder.slice(0, 3)})")
+    check('segmen menyimpan dua lagu', st['a'] == ids['Lagu Dua'] and st['b'] == ids['Lagu Tiga'], str(st))
+    check('urutan rundown utama: lagu 1 lalu lagu 2 berdampingan di depan',
+          st['order'] == [ids['Lagu Dua'], ids['Lagu Tiga'], ids['Lagu Satu']], str(st['order']))
+    check('tombol Muat Lagu untuk kedua lagu', pg.locator('button[data-load="0"][data-slot="1"]').count() == 1
+          and pg.locator('button[data-load="0"][data-slot="2"]').count() == 1)
+    check('total durasi lagu menghitung dua lagu (210 dtk)', pg.evaluate('Math.round(agStats().songs * 60)') == 210)
+    check('kartu lagu ke-2 menampilkan segmennya', 'Kelas 1A' in pg.evaluate(f"agendaPill({json.dumps(ids['Lagu Tiga'])})"))
+    pg.evaluate(f"currentCueId = {json.dumps(ids['Lagu Tiga'])}; autoSegStart();")
+    check('memutar lagu ke-2 memulai segmen otomatis', pg.evaluate('!!agenda[0].actualStart'))
+    rep = pg.evaluate('buildReportHtml()')
+    check('laporan PDF memuat kedua judul lagu', 'Lagu Dua' in rep and 'Lagu Tiga' in rep)
+    check('segmen dengan dua lagu tidak dihitung "perlu lagu"', pg.evaluate("document.getElementById('agSummary').textContent").count('0 perlu lagu') == 1)
+    # ekspor -> impor di perangkat baru: cueId2 ikut dipetakan ke ID baru
+    data = pg.evaluate('JSON.stringify(buildSettings())')
+    ctx2 = browser.new_context(); pg2 = ctx2.new_page(); pg2.on('dialog', lambda d: d.accept())
+    pg2.goto(url); pg2.wait_for_timeout(500)
+    pg2.evaluate('(d) => importSettings(JSON.parse(d))', data); pg2.wait_for_timeout(600)
+    got = pg2.evaluate("({a: cuesMap.get(agenda[0].cueId)?.title, b: cuesMap.get(agenda[0].cueId2)?.title})")
+    check('impor JSON: lagu ke-2 terpetakan ke ID baru', got == {'a': 'Lagu Dua', 'b': 'Lagu Tiga'}, str(got))
+    ctx2.close()
+    # data lama (tanpa cueId2) tetap valid
+    pg.evaluate("agenda[0].cueId2 = undefined; delete agenda[0].cueId2; renderAgenda()")
+    check('data lama tanpa cueId2 tetap tampil', pg.locator('#agList .ag-item').count() == 1 and pg.locator('select[data-i="0"][data-slot="2"]').count() == 1)
+    check('dua lagu: tanpa error JS', not errs, str(errs[:2]))
+    ctx.close()
+
+
 def main():
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, 'nada-tes.wav')
@@ -372,6 +425,8 @@ def main():
         run(b, 'gabungan: build.py', 'file://' + dist, wav)
         run_layout(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_layout(b, 'gabungan', 'file://' + dist, wav)
+        run_two_songs(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'))
+        run_two_songs(b, 'gabungan', 'file://' + dist)
         run_offline(b, dist, tmp)
         run_pwa()
         run_mode(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)

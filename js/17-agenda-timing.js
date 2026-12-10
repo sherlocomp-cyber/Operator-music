@@ -23,7 +23,7 @@ function agStats() {
   const actDone = done.reduce((s, a) => s + (a.actualEnd - a.actualStart) / 60000, 0), planDone = done.reduce((s, a) => s + (+a.durationMin || 0), 0);
   const remain = endT ? 0 : agenda.filter(a => !a.done && !a.actualEnd).reduce((s, a) => s + (a.actualStart ? Math.max(0, (+a.durationMin || 0) - (now - a.actualStart) / 60000) : (+a.durationMin || 0)), 0);
   const running = firstStart ? ((endT || now) - firstStart) / 60000 : 0;
-  const songs = agenda.reduce((s, a) => s + (a.cueId && cuesMap.get(a.cueId)?.duration || 0), 0) / 60;
+  const songs = agenda.reduce((s, a) => s + agCueIds(a).reduce((t, id) => t + (cuesMap.get(id)?.duration || 0), 0), 0) / 60;
   const timed = agenda.filter(a => tmin(a.time) !== null), range = timed.length ? `${timed[0].time}–${hm(new Date().setHours(0, tmin(timed[timed.length - 1].time) + (+timed[timed.length - 1].durationMin || 0), 0, 0))}` : '';
   return { plan, firstStart, endT, running, remain, songs, range, delta: actDone - planDone, doneCount: done.length, est: now + remain * 60000,
     headerText: endT ? `✅ Acara selesai • total ${fmtDur(running)}` : firstStart ? `⏱ ${fmtDur(running)} berjalan • sisa ±${fmtDur(remain)} • selesai ±${hm(now + remain * 60000)}` : `⏱ Rencana ${fmtDur(plan)}` };
@@ -45,7 +45,7 @@ function endSeg(i) {
 // Jika acara belum dimulai, hitungan acara ikut dimulai otomatis oleh lagu terhubung pertama.
 function autoSegStart() {
   if (agendaMeta.eventEnd) return;
-  const i = agenda.findIndex(a => a.cueId && a.cueId === currentCueId && !a.actualStart && !a.done);
+  const i = agenda.findIndex(a => currentCueId && agCueIds(a).includes(currentCueId) && !a.actualStart && !a.done);
   if (i < 0) return;
   if (!agendaMeta.eventStart) {
     agendaMeta.eventStart = Date.now();

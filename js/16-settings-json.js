@@ -40,7 +40,7 @@ async function importSettings(d) {
   const mp = (ids) => (ids || []).map(i => idMap[i]).filter(Boolean);
   mainOrder = mp(d.mainOrder); bgOrder = mp(d.bgOrder);
   cuesMap.forEach((c, id) => { if (c.inMain && !mainOrder.includes(id)) mainOrder.push(id); if (c.inBacksound && !bgOrder.includes(id)) bgOrder.push(id); });
-  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null }));
+  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null, cueId2: a.cueId2 ? (idMap[a.cueId2] || null) : null }));
   agendaMeta = d.agendaMeta || {}; agendaLog = d.agendaLog || [];
   if (d.event?.title) { $('eventTitleInput').value = d.event.title; localStorage.setItem('stagecue_event_title', d.event.title); }
   if (d.volumes) {

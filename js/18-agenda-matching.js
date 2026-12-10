@@ -9,15 +9,23 @@ function matchScore(it, c) {
   if (n && +n[1] === +it.no) s += 0.4;
   return s;
 }
-function linkCue(it, cueId, doSave = true) {
-  it.cueId = cueId || null;
+// slot 1 = lagu utama segmen, slot 2 = lagu kedua (opsional)
+function linkCue(it, cueId, doSave = true, slot = 1) {
+  if (slot === 2) {
+    if (cueId && cueId === it.cueId) { showToast('Lagu ke-2 harus berbeda dari lagu ke-1.', 'warn'); renderAgenda(); return; }
+    it.cueId2 = cueId || null;
+  } else {
+    if (cueId && cueId === it.cueId2) it.cueId2 = null;           // dipindah dari slot 2 ke slot 1
+    it.cueId = cueId || null;
+    if (!cueId && it.cueId2) { it.cueId = it.cueId2; it.cueId2 = null; } // lagu 1 dilepas: lagu 2 naik jadi lagu 1
+  }
   if (cueId) it.needsMusic = true;
   const c = cueId && cuesMap.get(cueId);
   if (c && !c.teacherNote) { c.teacherNote = [it.performer, it.pic, it.musicNote].filter(Boolean).join(' • '); saveCueMetadata(c); }
-  if (doSave) { logAg(c ? `Lagu "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
+  if (doSave) { logAg(c ? `Lagu${slot === 2 ? ' ke-2' : ''} "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu${slot === 2 ? ' ke-2' : ''} dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
 }
 function autoMatch(silent) {
-  const used = new Set(agenda.map(a => a.cueId).filter(Boolean)); let n = 0;
+  const used = new Set(agenda.flatMap(agCueIds)); let n = 0;
   agenda.forEach(it => {
     if (it.cueId || !it.needsMusic) return;
     let best = null, bs = 0.45;
@@ -33,7 +41,7 @@ $('btnAgMatch').addEventListener('click', () => autoMatch(false));
 // Urutan lagu di Rundown Utama otomatis mengikuti urutan segmen Rundown Acara (untuk lagu yang sudah terhubung).
 // Dipanggil saat: lagu dihubungkan/dilepas, cocok otomatis, impor rundown, segmen dinaik/turunkan atau dihapus.
 function syncOrderFromAgenda(quiet) {
-  const ord = [...new Set(agenda.map(a => a.cueId).filter(id => id && mainOrder.includes(id)))];
+  const ord = [...new Set(agenda.flatMap(agCueIds).filter(id => mainOrder.includes(id)))];
   if (!ord.length) return false;
   const next = ord.concat(mainOrder.filter(id => !ord.includes(id)));
   if (next.length === mainOrder.length && next.every((id, i) => id === mainOrder[i])) return false;
@@ -43,7 +51,7 @@ function syncOrderFromAgenda(quiet) {
   return true;
 }
 $('btnAgSort').addEventListener('click', () => {
-  if (!agenda.some(a => a.cueId && mainOrder.includes(a.cueId))) return showToast('Belum ada lagu yang terhubung ke rundown acara.', 'warn');
+  if (!agenda.some(a => agCueIds(a).some(id => mainOrder.includes(id)))) return showToast('Belum ada lagu yang terhubung ke rundown acara.', 'warn');
   if (!syncOrderFromAgenda(true)) return showToast('Urutan sudah sesuai rundown acara.');
   showToast('Rundown utama diurutkan sesuai rundown acara.');
 });

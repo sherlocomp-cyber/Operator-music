@@ -32,3 +32,8 @@
 ## 2026-12-10 (lanjutan) — Manifest PWA
 - `manifest.webmanifest` + ikon 192/512/maskable dari logo SC; `theme-color`, apple-touch-icon; `pages.yml` menerbitkan keduanya. Tes statis `run_pwa`.
 - Regresi tertangkap tes offline: `cache.addAll` di service worker gagal total bila satu berkas gagal; diganti: halaman utama wajib, manifest upaya terbaik.
+
+## 2026-12-10 (lanjutan) — Dua lagu per segmen
+- Permintaan: "sebagian kelas bisa dua lagu". Dibuat aditif: field opsional `cueId2` (data lama valid, tanpa migrasi; aturan 5 CLAUDE.md terjaga).
+- Tes RED dulu (`run_two_songs`): UI dua pilihan, urutan rundown, durasi total, segmen mulai otomatis dari lagu ke-2, pill kartu, laporan, ekspor/impor ke perangkat baru (ID dipetakan ulang), data lama tanpa `cueId2`.
+- Perilaku: melepas lagu 1 menaikkan lagu 2; memilih lagu yang sama di kedua slot ditolak/dipindah.

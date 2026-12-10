@@ -19,6 +19,7 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 - Phase 1 (design system): sebagian. Token warna tema cerah selesai; tipografi, komponen, spacing, dan tema gelap bergaya hangat belum diubah.
 - Perbaikan bug audit 1-3: selesai.
 - Phase 2 (tata letak): sebagian. Selesai: Deck B tidak terpotong di 1440x900, header ponsel satu baris, pil On Air satu baris, menu "Lainnya" (langkah 3 `HANDOFF-ALUR.md`), simpan YouTube gagal. Mode Siapkan/Tampil (`js/27-mode-show.js`, keputusan Claude tanpa wawancara: sakelar tampilan di atas kunci edit yang ada, bukan dua layar terpisah). Belum: layar Tampil khusus yang lebih ringkas/besar bila operator menginginkannya.
+- Fitur permintaan pengguna (10 Des 2026): satu segmen/kelas bisa punya dua lagu (`cueId2`). Lagu 2 dipilih di modal Rundown Acara; memutar salah satu lagu memulai segmen; urutan Rundown Utama menaruh lagu 1 lalu 2 berdampingan; laporan PDF dan ekspor/impor JSON ikut. Belum: impor AI belum mengisi lagu ke-2 otomatis; modal Edit segmen tidak punya kolom lagu; maksimal 2 lagu.
 - Phase 3-6: belum.
 
 ## Status GitHub

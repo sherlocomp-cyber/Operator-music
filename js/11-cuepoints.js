@@ -28,8 +28,8 @@ function stopBadge(c) {
     (c.sourceType !== 'youtube' && !c.objectUrl ? '<span class="badge badge-miss">FILE BELUM ADA</span>' : '');
 }
 function agendaPill(id) {
-  const it = agenda.find(a => a.cueId === id);
-  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}</span>` : '';
+  const it = agenda.find(a => agCueIds(a).includes(id));
+  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}${it.cueId2 === id ? ' (lagu 2)' : ''}</span>` : '';
 }
 
 // --- auto-stop di titik berhenti ---

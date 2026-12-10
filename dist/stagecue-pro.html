@@ -2147,6 +2147,9 @@ function isVideoFile(mime, name) {
 
 const $ = (id) => document.getElementById(id);
 
+// Segmen agenda boleh punya dua lagu: cueId (lagu 1) dan cueId2 (lagu 2, opsional; data lama tanpa cueId2 tetap valid)
+const agCueIds = (a) => [a.cueId, a.cueId2].filter(Boolean);
+
 /* --- js/04-audio-engine.js --- */
 /* ===== 04-audio-engine.js: Web Audio (gain, visualizer) dan volume efektif Deck A/B ===== */
 function isCurrentYouTube() {
@@ -3311,8 +3314,8 @@ function stopBadge(c) {
     (c.sourceType !== 'youtube' && !c.objectUrl ? '<span class="badge badge-miss">FILE BELUM ADA</span>' : '');
 }
 function agendaPill(id) {
-  const it = agenda.find(a => a.cueId === id);
-  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}</span>` : '';
+  const it = agenda.find(a => agCueIds(a).includes(id));
+  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}${it.cueId2 === id ? ' (lagu 2)' : ''}</span>` : '';
 }
 
 // --- auto-stop di titik berhenti ---
@@ -3645,7 +3648,7 @@ async function importSettings(d) {
   const mp = (ids) => (ids || []).map(i => idMap[i]).filter(Boolean);
   mainOrder = mp(d.mainOrder); bgOrder = mp(d.bgOrder);
   cuesMap.forEach((c, id) => { if (c.inMain && !mainOrder.includes(id)) mainOrder.push(id); if (c.inBacksound && !bgOrder.includes(id)) bgOrder.push(id); });
-  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null }));
+  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null, cueId2: a.cueId2 ? (idMap[a.cueId2] || null) : null }));
   agendaMeta = d.agendaMeta || {}; agendaLog = d.agendaLog || [];
   if (d.event?.title) { $('eventTitleInput').value = d.event.title; localStorage.setItem('stagecue_event_title', d.event.title); }
   if (d.volumes) {
@@ -3684,7 +3687,7 @@ function agStats() {
   const actDone = done.reduce((s, a) => s + (a.actualEnd - a.actualStart) / 60000, 0), planDone = done.reduce((s, a) => s + (+a.durationMin || 0), 0);
   const remain = endT ? 0 : agenda.filter(a => !a.done && !a.actualEnd).reduce((s, a) => s + (a.actualStart ? Math.max(0, (+a.durationMin || 0) - (now - a.actualStart) / 60000) : (+a.durationMin || 0)), 0);
   const running = firstStart ? ((endT || now) - firstStart) / 60000 : 0;
-  const songs = agenda.reduce((s, a) => s + (a.cueId && cuesMap.get(a.cueId)?.duration || 0), 0) / 60;
+  const songs = agenda.reduce((s, a) => s + agCueIds(a).reduce((t, id) => t + (cuesMap.get(id)?.duration || 0), 0), 0) / 60;
   const timed = agenda.filter(a => tmin(a.time) !== null), range = timed.length ? `${timed[0].time}–${hm(new Date().setHours(0, tmin(timed[timed.length - 1].time) + (+timed[timed.length - 1].durationMin || 0), 0, 0))}` : '';
   return { plan, firstStart, endT, running, remain, songs, range, delta: actDone - planDone, doneCount: done.length, est: now + remain * 60000,
     headerText: endT ? `✅ Acara selesai • total ${fmtDur(running)}` : firstStart ? `⏱ ${fmtDur(running)} berjalan • sisa ±${fmtDur(remain)} • selesai ±${hm(now + remain * 60000)}` : `⏱ Rencana ${fmtDur(plan)}` };
@@ -3706,7 +3709,7 @@ function endSeg(i) {
 // Jika acara belum dimulai, hitungan acara ikut dimulai otomatis oleh lagu terhubung pertama.
 function autoSegStart() {
   if (agendaMeta.eventEnd) return;
-  const i = agenda.findIndex(a => a.cueId && a.cueId === currentCueId && !a.actualStart && !a.done);
+  const i = agenda.findIndex(a => currentCueId && agCueIds(a).includes(currentCueId) && !a.actualStart && !a.done);
   if (i < 0) return;
   if (!agendaMeta.eventStart) {
     agendaMeta.eventStart = Date.now();
@@ -3739,15 +3742,23 @@ function matchScore(it, c) {
   if (n && +n[1] === +it.no) s += 0.4;
   return s;
 }
-function linkCue(it, cueId, doSave = true) {
-  it.cueId = cueId || null;
+// slot 1 = lagu utama segmen, slot 2 = lagu kedua (opsional)
+function linkCue(it, cueId, doSave = true, slot = 1) {
+  if (slot === 2) {
+    if (cueId && cueId === it.cueId) { showToast('Lagu ke-2 harus berbeda dari lagu ke-1.', 'warn'); renderAgenda(); return; }
+    it.cueId2 = cueId || null;
+  } else {
+    if (cueId && cueId === it.cueId2) it.cueId2 = null;           // dipindah dari slot 2 ke slot 1
+    it.cueId = cueId || null;
+    if (!cueId && it.cueId2) { it.cueId = it.cueId2; it.cueId2 = null; } // lagu 1 dilepas: lagu 2 naik jadi lagu 1
+  }
   if (cueId) it.needsMusic = true;
   const c = cueId && cuesMap.get(cueId);
   if (c && !c.teacherNote) { c.teacherNote = [it.performer, it.pic, it.musicNote].filter(Boolean).join(' • '); saveCueMetadata(c); }
-  if (doSave) { logAg(c ? `Lagu "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
+  if (doSave) { logAg(c ? `Lagu${slot === 2 ? ' ke-2' : ''} "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu${slot === 2 ? ' ke-2' : ''} dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
 }
 function autoMatch(silent) {
-  const used = new Set(agenda.map(a => a.cueId).filter(Boolean)); let n = 0;
+  const used = new Set(agenda.flatMap(agCueIds)); let n = 0;
   agenda.forEach(it => {
     if (it.cueId || !it.needsMusic) return;
     let best = null, bs = 0.45;
@@ -3763,7 +3774,7 @@ $('btnAgMatch').addEventListener('click', () => autoMatch(false));
 // Urutan lagu di Rundown Utama otomatis mengikuti urutan segmen Rundown Acara (untuk lagu yang sudah terhubung).
 // Dipanggil saat: lagu dihubungkan/dilepas, cocok otomatis, impor rundown, segmen dinaik/turunkan atau dihapus.
 function syncOrderFromAgenda(quiet) {
-  const ord = [...new Set(agenda.map(a => a.cueId).filter(id => id && mainOrder.includes(id)))];
+  const ord = [...new Set(agenda.flatMap(agCueIds).filter(id => mainOrder.includes(id)))];
   if (!ord.length) return false;
   const next = ord.concat(mainOrder.filter(id => !ord.includes(id)));
   if (next.length === mainOrder.length && next.every((id, i) => id === mainOrder[i])) return false;
@@ -3773,7 +3784,7 @@ function syncOrderFromAgenda(quiet) {
   return true;
 }
 $('btnAgSort').addEventListener('click', () => {
-  if (!agenda.some(a => a.cueId && mainOrder.includes(a.cueId))) return showToast('Belum ada lagu yang terhubung ke rundown acara.', 'warn');
+  if (!agenda.some(a => agCueIds(a).some(id => mainOrder.includes(id)))) return showToast('Belum ada lagu yang terhubung ke rundown acara.', 'warn');
   if (!syncOrderFromAgenda(true)) return showToast('Urutan sudah sesuai rundown acara.');
   showToast('Rundown utama diurutkan sesuai rundown acara.');
 });
@@ -3781,16 +3792,16 @@ $('btnAgSort').addEventListener('click', () => {
 /* --- js/19-agenda-view.js --- */
 /* ===== 19-agenda-view.js: Rundown Acara: render tampilan, aksi per segmen, tab modal ===== */
 $('agList').addEventListener('change', (e) => {
-  const s = e.target.closest('select[data-i]'); if (s) linkCue(agenda[+s.dataset.i], s.value || null);
+  const s = e.target.closest('select[data-i]'); if (s) linkCue(agenda[+s.dataset.i], s.value || null, true, +s.dataset.slot || 1);
   const k = e.target.closest('input[data-done]'); if (k) { agenda[+k.dataset.done].done = k.checked; saveAgenda(); renderAgenda(); }
 });
 $('agList').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-load]'); if (!b) return;
-  const a = agenda[+b.dataset.load]; if (!a?.cueId) return;
-  if (!mainOrder.includes(a.cueId)) { closeModal('agendaModal'); toggleBacksoundPad(a.cueId); return; }
+  const a = agenda[+b.dataset.load], cid = a && (+b.dataset.slot === 2 ? a.cueId2 : a.cueId); if (!cid) return;
+  if (!mainOrder.includes(cid)) { closeModal('agendaModal'); toggleBacksoundPad(cid); return; }
   const live = isCurrentYouTube() ? ytState === 1 : !media.paused;
   if (live && !confirm('Lagu utama sedang berputar. Ganti sekarang?')) return;
-  closeModal('agendaModal'); loadCue(a.cueId, false);
+  closeModal('agendaModal'); loadCue(cid, false);
 });
 $('agFilter').addEventListener('change', renderAgenda);
 
@@ -3825,20 +3836,22 @@ function renderAgenda() {
     <div class="ag-stat"><b style="color:${st.delta > 2 ? 'var(--red-text)' : st.delta < -2 ? 'var(--green-text)' : 'inherit'}">${st.doneCount ? (st.delta > 0 ? '+' : '') + Math.round(st.delta) + ' mnt' : '—'}</b><span>Selisih vs rencana</span></div>
     <div class="ag-stat"><b>${fmtDur(st.songs)}</b><span>Total durasi lagu</span></div></div>` : '';
   if (!agenda.length) { box.innerHTML = '<div class="info-box">Belum ada rundown acara. Tambah segmen manual (＋ Segmen) atau buka tab “Impor dari AI”.</div>'; return; }
-  let cur = agenda.findIndex(a => a.cueId && a.cueId === currentCueId && !a.done);
+  let cur = agenda.findIndex(a => currentCueId && agCueIds(a).includes(currentCueId) && !a.done);
   if (cur < 0) cur = agenda.findIndex(a => a.actualStart && !a.actualEnd);
-  const live = cur >= 0 && (agenda[cur].actualStart || agenda[cur].cueId === currentCueId);
+  const live = cur >= 0 && (agenda[cur].actualStart || (currentCueId && agCueIds(agenda[cur]).includes(currentCueId)));
   if (cur < 0) cur = agenda.findIndex(a => !a.done);
   const nxt = agenda.findIndex((a, k) => k > cur && !a.done);
   const ids = mainOrder.concat(bgOrder.filter(x => !mainOrder.includes(x))).filter(id => cuesMap.has(id));
-  const opts = '<option value="">— hubungkan lagu —</option>' + ids.map(id => `<option value="${id}">${mainOrder.includes(id) ? '' : '🎹 '}${escapeHtml(cuesMap.get(id).title)}</option>`).join('');
+  const optList = ids.map(id => `<option value="${id}">${mainOrder.includes(id) ? '' : '🎹 '}${escapeHtml(cuesMap.get(id).title)}</option>`).join('');
+  const selHtml = (i, slot, cid, ph, off) => `<select class="form-control" data-i="${i}" data-slot="${slot}" aria-label="Lagu ${slot}"${off ? ' disabled' : ''}><option value="">${ph}</option>${cid ? optList.replace(`value="${cid}"`, `value="${cid}" selected`) : optList}</select>`;
   box.innerHTML = '';
   agenda.forEach((a, i) => {
     if (f === 'nomusic' && !(a.needsMusic && !a.cueId)) return;
     if (f === 'todo' && a.done) return;
     const c = a.cueId ? cuesMap.get(a.cueId) : null, ready = c && (c.sourceType === 'youtube' || c.objectUrl), sp = getStopPoints(c);
+    const c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null, ready2 = c2 && (c2.sourceType === 'youtube' || c2.objectUrl);
     const badges = (c ? (ready ? '<span class="badge badge-autonext">🎵 siap</span>' : '<span class="badge badge-miss">file belum ada</span>') + (sp.length ? `<span class="badge badge-done">⏹ ${formatTime(sp[sp.length - 1].time)}</span>` : '<span class="badge badge-warn">belum ada titik berhenti</span>')
-      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
+      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + (c2 ? `<span class="badge ${ready2 ? 'badge-autonext' : 'badge-miss'}">+ lagu ke-2${ready2 ? '' : ' (file belum ada)'}</span>` : '') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
     const label = i === cur ? (live ? 'SEKARANG' : 'BERIKUTNYA') : (live && i === nxt ? 'BERIKUTNYA' : '');
     const dur = a.actualStart && a.actualEnd ? Math.max(1, Math.round((a.actualEnd - a.actualStart) / 60000)) : null;
     const actual = a.actualStart ? `<div style="font-size:10.5px; color:var(--green-text); margin-top:3px;">▶ ${hm(a.actualStart)}${a.actualEnd ? ' → ' + hm(a.actualEnd) : ''}</div>` : '';
@@ -3849,9 +3862,9 @@ function renderAgenda() {
       <div><div class="ag-title">${escapeHtml(a.title)} <span class="badge badge-audio">${escapeHtml(a.type)}</span>${badges}${label ? `<span class="badge badge-next">${label}</span>` : ''}</div>
         <div class="ag-sub">${[a.performer, a.pic && 'PJ: ' + a.pic, a.durationMin && 'rencana ' + a.durationMin + ' mnt', dur && `aktual ${dur} mnt${a.durationMin ? ' (' + (dur - a.durationMin >= 0 ? '+' : '') + (dur - a.durationMin) + ')' : ''}`].filter(Boolean).map(escapeHtml).join(' • ')}</div>
         ${a.musicNote ? `<div class="ag-music">🎵 ${escapeHtml(a.musicNote)}</div>` : ''}${a.notes ? `<div class="ag-sub">📌 ${escapeHtml(a.notes)}</div>` : ''}</div>
-      <div class="ag-side"><select class="form-control" data-i="${i}">${a.cueId ? opts.replace(`value="${a.cueId}"`, `value="${a.cueId}" selected`) : opts}</select>
+      <div class="ag-side">${selHtml(i, 1, a.cueId, '— hubungkan lagu —', false)}${selHtml(i, 2, a.cueId2, '— lagu ke-2 (opsional) —', !a.cueId)}
         <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-          <button class="btn btn-primary" data-load="${i}" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu</button>${seg}</div>
+          <button class="btn btn-primary" data-load="${i}" data-slot="1" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu${c2 ? ' 1' : ''}</button>${c2 ? `<button class="btn btn-primary" data-load="${i}" data-slot="2" ${ready2 ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu 2</button>` : ''}${seg}</div>
         <div style="display:flex; gap:4px;">
           <button class="btn-icon" data-act="up" data-n="${i}" title="Naik">▲</button><button class="btn-icon" data-act="down" data-n="${i}" title="Turun">▼</button>
           <button class="btn-icon" data-act="edit" data-n="${i}" title="Edit segmen">✏️</button><button class="btn-icon" data-act="shift" data-n="${i}" title="Geser jam dari segmen ini">⏩</button><button class="btn-icon" data-act="del" data-n="${i}" title="Hapus segmen">🗑</button>
@@ -3978,7 +3991,7 @@ function buildReportHtml() {
   const pts = (c) => (c?.cuePoints || []).slice().sort((a, b) => a.time - b.time);
   const ptsTxt = (c) => pts(c).map(p => `${p.stop ? '⏹ Berhenti' : p.pause ? '⏸ Jeda' : '📍 Penanda'} ${formatTime(p.time)}${p.label ? ' – ' + e(p.label) : ''}`).join('<br>');
   const segByCue = {};
-  agenda.forEach((a, i) => { if (a.cueId) (segByCue[a.cueId] = segByCue[a.cueId] || []).push(`#${a.no ?? i + 1} ${a.title}`); });
+  agenda.forEach((a, i) => { agCueIds(a).forEach(id => (segByCue[id] = segByCue[id] || []).push(`#${a.no ?? i + 1} ${a.title}`)); });
 
   // --- ringkasan ---
   const need = agenda.filter(a => a.needsMusic), linked = need.filter(a => a.cueId && cuesMap.has(a.cueId));
@@ -4005,7 +4018,8 @@ function buildReportHtml() {
 
   // --- tabel segmen ---
   const segRows = agenda.map((a, i) => {
-    const c = a.cueId ? cuesMap.get(a.cueId) : null;
+    const c = a.cueId ? cuesMap.get(a.cueId) : null, c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null;
+    const song2 = c2 ? `<div class="sm" dir="auto">➕ Lagu ke-2: <b>${e(c2.title)}</b> • ${c2.duration ? formatTime(c2.duration) : '-'}${hasFile(c2) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` : '';
     const planMs = (+a.durationMin || 0) * 60000;
     const act = a.actualStart ? (a.actualEnd || now) - a.actualStart : null;
     const status = a.actualStart ? (a.actualEnd ? 'Selesai' : 'Berjalan') : (a.done ? 'Ditandai selesai' : 'Belum');
@@ -4018,7 +4032,7 @@ function buildReportHtml() {
       : `<b dir="auto">${e(c.title)}</b><div class="sm">${c.sourceType === 'youtube' ? 'YouTube' : e(c.originalName || '')} • ${c.duration ? formatTime(c.duration) : '-'}${c.startAt ? ' • mulai ' + formatTime(c.startAt) : ''}${hasFile(c) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` + (ptsTxt(c) ? `<div class="sm">${ptsTxt(c)}</div>` : '<div class="sm warn">belum ada titik berhenti</div>');
     return `<tr class="${a.actualStart && !a.actualEnd ? 'run' : ''}"><td class="c">${e(a.no ?? i + 1)}</td><td class="c">${e(a.time || '-')}</td>
       <td><b dir="auto">${e(a.title)}</b> <span class="tag">${e(a.type || '')}</span><div class="sm">${[a.performer, a.pic && 'PJ: ' + a.pic].filter(Boolean).map(e).join(' • ')}</div>${a.musicNote ? `<div class="sm">🎵 ${e(a.musicNote)}</div>` : ''}${a.notes ? `<div class="sm">📌 ${e(a.notes)}</div>` : ''}</td>
-      <td>${song}</td><td class="c">${a.durationMin ? a.durationMin + ' mnt' : '-'}</td>
+      <td>${song}${song2}</td><td class="c">${a.durationMin ? a.durationMin + ' mnt' : '-'}</td>
       <td class="c">${a.actualStart ? hmss(a.actualStart) + startNote : '-'}</td><td class="c">${a.actualEnd ? hmss(a.actualEnd) : '-'}</td>
       <td class="c"><b>${act !== null ? mmss(act) : '-'}</b></td><td class="c">${diff}</td><td class="c">${status}</td></tr>`;
   }).join('');

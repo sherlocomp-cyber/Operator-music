@@ -63,3 +63,6 @@ function isVideoFile(mime, name) {
 
 
 const $ = (id) => document.getElementById(id);
+
+// Segmen agenda boleh punya dua lagu: cueId (lagu 1) dan cueId2 (lagu 2, opsional; data lama tanpa cueId2 tetap valid)
+const agCueIds = (a) => [a.cueId, a.cueId2].filter(Boolean);

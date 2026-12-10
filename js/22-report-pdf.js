@@ -12,7 +12,7 @@ function buildReportHtml() {
   const pts = (c) => (c?.cuePoints || []).slice().sort((a, b) => a.time - b.time);
   const ptsTxt = (c) => pts(c).map(p => `${p.stop ? '⏹ Berhenti' : p.pause ? '⏸ Jeda' : '📍 Penanda'} ${formatTime(p.time)}${p.label ? ' – ' + e(p.label) : ''}`).join('<br>');
   const segByCue = {};
-  agenda.forEach((a, i) => { if (a.cueId) (segByCue[a.cueId] = segByCue[a.cueId] || []).push(`#${a.no ?? i + 1} ${a.title}`); });
+  agenda.forEach((a, i) => { agCueIds(a).forEach(id => (segByCue[id] = segByCue[id] || []).push(`#${a.no ?? i + 1} ${a.title}`)); });
 
   // --- ringkasan ---
   const need = agenda.filter(a => a.needsMusic), linked = need.filter(a => a.cueId && cuesMap.has(a.cueId));
@@ -39,7 +39,8 @@ function buildReportHtml() {
 
   // --- tabel segmen ---
   const segRows = agenda.map((a, i) => {
-    const c = a.cueId ? cuesMap.get(a.cueId) : null;
+    const c = a.cueId ? cuesMap.get(a.cueId) : null, c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null;
+    const song2 = c2 ? `<div class="sm" dir="auto">➕ Lagu ke-2: <b>${e(c2.title)}</b> • ${c2.duration ? formatTime(c2.duration) : '-'}${hasFile(c2) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` : '';
     const planMs = (+a.durationMin || 0) * 60000;
     const act = a.actualStart ? (a.actualEnd || now) - a.actualStart : null;
     const status = a.actualStart ? (a.actualEnd ? 'Selesai' : 'Berjalan') : (a.done ? 'Ditandai selesai' : 'Belum');
@@ -52,7 +53,7 @@ function buildReportHtml() {
       : `<b dir="auto">${e(c.title)}</b><div class="sm">${c.sourceType === 'youtube' ? 'YouTube' : e(c.originalName || '')} • ${c.duration ? formatTime(c.duration) : '-'}${c.startAt ? ' • mulai ' + formatTime(c.startAt) : ''}${hasFile(c) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` + (ptsTxt(c) ? `<div class="sm">${ptsTxt(c)}</div>` : '<div class="sm warn">belum ada titik berhenti</div>');
     return `<tr class="${a.actualStart && !a.actualEnd ? 'run' : ''}"><td class="c">${e(a.no ?? i + 1)}</td><td class="c">${e(a.time || '-')}</td>
       <td><b dir="auto">${e(a.title)}</b> <span class="tag">${e(a.type || '')}</span><div class="sm">${[a.performer, a.pic && 'PJ: ' + a.pic].filter(Boolean).map(e).join(' • ')}</div>${a.musicNote ? `<div class="sm">🎵 ${e(a.musicNote)}</div>` : ''}${a.notes ? `<div class="sm">📌 ${e(a.notes)}</div>` : ''}</td>
-      <td>${song}</td><td class="c">${a.durationMin ? a.durationMin + ' mnt' : '-'}</td>
+      <td>${song}${song2}</td><td class="c">${a.durationMin ? a.durationMin + ' mnt' : '-'}</td>
       <td class="c">${a.actualStart ? hmss(a.actualStart) + startNote : '-'}</td><td class="c">${a.actualEnd ? hmss(a.actualEnd) : '-'}</td>
       <td class="c"><b>${act !== null ? mmss(act) : '-'}</b></td><td class="c">${diff}</td><td class="c">${status}</td></tr>`;
   }).join('');
