@@ -24,7 +24,7 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 ## Status GitHub
 - Branch `main`; `git push origin main` berfungsi (sesi 10 Des 2026, tanpa `put_file`).
 - Commit kode terakhir: lihat `git log` (fix YouTube, lalu feat menu Lainnya + tata letak). `dist/` dibangun ulang bersama kode.
-- Sebelum sesi ini: Actions hijau (2a3b5b9). Commit feat pertama GAGAL di CI (tes tata letak bergantung font runner); diperbaiki di commit "fix: tata letak tahan font lebar". Cek tab Actions untuk hasil akhir.
+- Sebelum sesi ini: Actions hijau (2a3b5b9). Commit feat pertama GAGAL di CI (tes tata letak bergantung font runner); diperbaiki di commit "fix: tata letak tahan font lebar". Hasil: Pages dan APK SUKSES di 342d7bc (diverifikasi lewat `gh run list`). Halaman produksi belum dibuka (diblokir proxy).
 - Halaman produksi tidak bisa dibuka dari sandbox (proxy memblokir github.io); verifikasi lewat Actions atau browser sendiri.
 
 ## Uji
