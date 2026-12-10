@@ -8,6 +8,10 @@ document.addEventListener('keydown', (e) => {
   const ae = document.activeElement, tag = ae.tagName;
   if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && ae.type !== 'range')) return;
   if (tag === 'INPUT' && ae.type === 'range') ae.blur();
+  // modal terbuka: pintasan diam agar lagu tidak berubah di balik dialog ('?' tetap bisa menutup bantuan)
+  if (document.querySelector('.modal-backdrop.open') && e.key !== '?') return;
+  // tombol ditahan: hanya geser waktu (panah) yang boleh berulang
+  if (e.repeat && e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') { if (e.code === 'Space') e.preventDefault(); return; }
   if (tag === 'BUTTON' && (e.code === 'Space' || e.key === 'Enter')) ae.blur();
 
   if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
