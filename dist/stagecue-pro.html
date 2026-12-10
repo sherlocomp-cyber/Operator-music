@@ -329,13 +329,6 @@ header {
   letter-spacing: 0.02em;
 }
 
-/* Tombol ikon tunggal (layar penuh, data, salin, pintasan, hapus) dibuat ringkas & seragam */
-header #btnFull,
-header #btnData,
-header #btnCopyRundown,
-header #btnShortcuts,
-header #btnClearAll { min-width: 36px; padding-left: 9px; padding-right: 9px; }
-
 /* STOP darurat: selalu mudah ditemukan, warna merah dari token (selector ID menang atas .btn) */
 header #btnPanic {
   background: var(--red-solid); border-color: var(--red-solid); color: var(--on-red);
@@ -351,12 +344,23 @@ header .btn-primary:not(#btnEvent):hover:not(:disabled) {
   background: var(--bg-card-hover); border-color: var(--border-strong); box-shadow: var(--shadow-sm);
 }
 
-/* Aksi merusak dipisah dari utilitas lain */
-header #btnClearAll { margin-left: 8px; position: relative; }
-header #btnClearAll::before {
-  content: ""; position: absolute; left: -7px; top: 22%; bottom: 22%;
-  width: 1px; background: var(--border-light);
+/* ---------- Menu "Lainnya": aksi sekunder (js/26-header-menu.js) ---------- */
+.more-wrap { position: relative; }
+.more-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  width: 260px; max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px); /* tidak tertutup bar bawah; gulir di dalam menu */
+  overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: var(--sp-2);
+  background: var(--bg-elevated); border: 1px solid var(--border-light);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
 }
+.more-menu[hidden] { display: none; }
+.more-menu .btn { width: 100%; justify-content: flex-start; text-align: left; min-height: 40px; white-space: nowrap; }
+.more-extra { display: flex; flex-direction: column; gap: 4px; padding-bottom: var(--sp-2); margin-bottom: var(--sp-1); border-bottom: 1px solid var(--border); }
+.more-extra:empty { display: none; }
+.more-sep { height: 1px; margin: var(--sp-1) 0; background: var(--border-light); }
 
 /* ---------- Saat tayang (lagu utama sedang diputar) ---------- */
 header { transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease); }
@@ -376,20 +380,17 @@ body.on-air .logo-badge { animation: pulseAlert 1.4s infinite; }
 @media (max-width: 700px) {
   header { padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); gap: 8px; }
   .event-title-input { width: 100%; max-width: 100%; font-size: 15px; }
-  .mini-progress-track { width: 64px; }
+  .event-progress-line { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+  .mini-progress-track { display: none; } /* teks "n / m selesai" sudah cukup; satu baris status */
 
-  .top-actions {
-    flex-wrap: nowrap;
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-  }
-  .top-actions > * { flex-shrink: 0; scroll-snap-align: start; }
+  /* hanya aksi inti di header: jam | MULAI ACARA | STOP | Lainnya (sisanya di menu) */
+  .top-actions { display: flex; flex-wrap: nowrap; width: 100%; gap: 6px; }
   .top-actions .btn { min-height: 40px; white-space: nowrap; }
-  header #btnClearAll { margin-left: 4px; }
+  .clock-box { padding: 6px 8px; font-size: 13px; letter-spacing: 0; }
+  #btnEvent { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #btnMore { min-width: 44px; padding-left: 10px; padding-right: 10px; }
+  .more-lbl { display: none; }
+  .more-menu .btn { min-height: 44px; }
 }
 
 /* --- css/20-buttons.css --- */
@@ -527,6 +528,10 @@ button .ico { pointer-events: none; }
 @media (max-width: 700px) {
   .workspace { gap: var(--sp-2); padding: var(--sp-2); }
 }
+/* Layar lebar tapi pendek: kurangi ruang kosong atas/bawah demi tinggi konsol */
+@media (min-width: 1051px) and (max-height: 950px) {
+  .workspace { padding-top: var(--sp-3); padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom)); }
+}
 
 /* ---- Panel: permukaan berlapis, bayangan dari token ---- */
 .panel {
@@ -628,10 +633,14 @@ button .ico { pointer-events: none; }
 }
 
 /* ---- Bar kontrol cepat (js/24-misc.js): ponsel, tablet, dan layar pendek ---- */
+/* Ponsel/tablet: selalu tampil. Layar lebar: hanya bila konsol tak muat tanpa menggulung
+   (kelas body.live-bar-on diatur js/24-misc.js), supaya tidak menyita tinggi & menduplikasi tombol Deck A. */
 .live-bar { display: none; }
-@media (max-width: 1050px), (max-height: 950px) {
+@media (max-width: 1050px) { .live-bar { display: flex; } }
+body.live-bar-on .live-bar { display: flex; }
+@media all {
   .live-bar {
-    display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: center; gap: var(--sp-2);
+    flex-wrap: wrap; flex-shrink: 0; align-items: center; gap: var(--sp-2);
     position: sticky; bottom: 0; z-index: 40;
     padding: var(--sp-2) var(--sp-3) max(var(--sp-2), env(safe-area-inset-bottom));
     background: var(--bg-elevated); border-top: 1px solid var(--border-light);
@@ -648,8 +657,10 @@ button .ico { pointer-events: none; }
   .lb-pads:empty { display: none; }
   .lb-pads .btn { display: block; flex: 0 0 auto; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .live-bar .lb-on { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan-text); }
-  body .toast-container { top: var(--sp-3); bottom: auto; }
 }
+/* toast pindah ke atas hanya bila bar bawah terlihat */
+@media (max-width: 1050px) { body .toast-container { top: var(--sp-3); bottom: auto; } }
+body.live-bar-on .toast-container { top: var(--sp-3); bottom: auto; }
 @media (max-width: 700px) {
   .lb-row { flex: 1 1 100%; }
   .lb-row:not(.lb-pads) .btn { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
@@ -868,6 +879,13 @@ button .ico { pointer-events: none; }
   display: flex; flex-direction: column; gap: var(--sp-3);
 }
 
+/* Layar lebar tapi pendek: padatkan jarak agar Deck B ikut terlihat tanpa menggulung */
+@media (min-width: 1051px) and (max-height: 950px) {
+  .console-body { padding-top: var(--sp-2); padding-bottom: var(--sp-3); gap: var(--sp-2); }
+  .deck-a-card { padding: var(--sp-2) var(--sp-4) var(--sp-3); }
+  .np-top-row { margin-bottom: var(--sp-2); }
+}
+
 /* ---------- Kartu Deck A ---------- */
 .deck-a-card {
   background: linear-gradient(165deg, var(--bg-card) 0%, var(--bg-panel) 100%);
@@ -887,6 +905,7 @@ button .ico { pointer-events: none; }
   font-size: 11px; font-weight: 700; line-height: 1.4;
   text-transform: uppercase; letter-spacing: 0.06em;
   padding: var(--sp-1) var(--sp-3); border-radius: 99px;
+  white-space: nowrap; flex-shrink: 0; /* "ON AIR — SEDANG DIPUTAR" tidak boleh membungkus */
   background: var(--bg-elevated); color: var(--text-muted);
   border: 1px solid transparent;
   transition: background-color 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
@@ -895,7 +914,7 @@ button .ico { pointer-events: none; }
 .status-pill.paused { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-bg); }
 
 /* Visualizer: batang netral; hijau saat ON AIR */
-.visualizer-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.visualizer-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; min-width: 0; overflow: hidden; }
 .v-bar {
   width: 4px; height: 3px; background: var(--border-light); border-radius: 2px;
   transition: height 0.08s ease, background-color 0.2s var(--ease);
@@ -1560,21 +1579,28 @@ textarea.form-control { resize: vertical; font-family: var(--font-mono); font-si
 
     <div class="top-actions">
       <div class="clock-box" id="liveClock">00:00:00</div>
-      <button class="btn btn-primary" id="btnAddFiles">+ File / ZIP GDrive</button>
+      <button class="btn btn-primary" id="btnAddFiles">+ File / ZIP</button>
       <input type="file" id="fileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
       <button class="btn btn-yt" id="btnOpenYT">+ Link YouTube</button>
-      <button class="btn btn-gdrive" id="btnOpenGDrive">☁️ GDrive</button>
-      <button class="btn" id="btnToggleLock">🔓 Edit</button>
+      <button class="btn" id="btnToggleLock" title="Kunci/buka pengeditan rundown">🔓 Edit</button>
       <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
       <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)">🛑 STOP</button>
-      <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek</button>
-      <button class="btn" id="btnFull" title="Layar penuh">⛶</button>
       <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
-      <button class="btn" id="btnData" title="Simpan/muat pengaturan (JSON)">💾</button>
-      <button class="btn" id="btnCopyRundown" title="Salin daftar rundown ke clipboard">📋</button>
-      <button class="btn" id="btnReportPdf" title="Export laporan PDF: rundown, lagu, waktu segmen & acara">📄 PDF</button>
-      <button class="btn" id="btnShortcuts" title="Tombol Pintas Keyboard">⌨️</button>
-      <button class="btn btn-danger-outline" id="btnClearAll" title="Hapus semua data acara">🗑️</button>
+      <div class="more-wrap">
+        <button class="btn" id="btnMore" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" aria-label="Menu lainnya" title="Menu lainnya"><span aria-hidden="true">⋯</span><span class="more-lbl"> Lainnya</span></button>
+        <div class="more-menu" id="moreMenu" role="group" aria-label="Menu lainnya" hidden>
+          <div class="more-extra" id="moreExtra"></div>
+          <button class="btn" id="btnOpenGDrive">☁️ Google Drive</button>
+          <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek Kesiapan</button>
+          <button class="btn" id="btnFull" title="Layar penuh">⛶ Layar Penuh</button>
+          <button class="btn" id="btnData" title="Simpan/muat pengaturan (JSON)">💾 Simpan / Muat Data</button>
+          <button class="btn" id="btnCopyRundown" title="Salin daftar rundown ke clipboard">📋 Salin Rundown</button>
+          <button class="btn" id="btnReportPdf" title="Export laporan PDF: rundown, lagu, waktu segmen & acara">📄 Laporan PDF</button>
+          <button class="btn" id="btnShortcuts" title="Tombol Pintas Keyboard">⌨️ Pintasan Keyboard</button>
+          <div class="more-sep" role="separator"></div>
+          <button class="btn btn-danger-outline" id="btnClearAll" title="Hapus semua data acara">🗑️ Hapus Semua Data</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -4161,6 +4187,22 @@ const lbWatch = new MutationObserver(updLiveBar);
 new MutationObserver(updLivePads).observe($('bgPadsGrid'), { childList: true });
 updLiveBar();
 
+// layar lebar: bar kontrol cepat muncul hanya bila konsol (Deck A + B) tidak muat tanpa menggulung
+(function autoLiveBar() {
+  const cb = document.querySelector('.console-body');
+  const sync = () => {
+    const on = document.body.classList.contains('live-bar-on');
+    const barH = on ? liveBar.offsetHeight : 0; // tinggi total (konsol + bar) konstan -> tidak berkedip
+    const need = cb.scrollHeight > cb.clientHeight + barH + 1;
+    if (need !== on) document.body.classList.toggle('live-bar-on', need);
+  };
+  const later = () => requestAnimationFrame(sync);
+  const ro = new ResizeObserver(later);
+  ro.observe(cb); [...cb.children].forEach(c => ro.observe(c));
+  window.addEventListener('resize', later);
+  sync();
+})();
+
 /* --- js/25-operator-tools.js --- */
 /* ===== 25-operator-tools.js: Alat operator (v3.3): auto-siap, volume per lagu, STOP darurat, layar penuh, tema gelap/cerah, wake lock, cek kesiapan ===== */
 // ===== v3.3: praktis saat acara =====
@@ -4218,7 +4260,7 @@ $('btnFull').addEventListener('click', () => {
   const full = $('btnFull');
   if (full && !$('btnTheme')) {
     const b = document.createElement('button');
-    b.className = 'btn'; b.id = 'btnTheme'; b.textContent = '🌓';
+    b.className = 'btn'; b.id = 'btnTheme'; b.textContent = '🌓 Tema Gelap/Cerah';
     b.setAttribute('aria-label', 'Ganti tema gelap/cerah');
     full.insertAdjacentElement('afterend', b);
     b.addEventListener('click', () => {
@@ -4285,6 +4327,43 @@ $('btnTestTone').addEventListener('click', () => {
   g.gain.value = 0.12; o.frequency.value = 440; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 1);
   setTimeout(() => ac.close(), 1300);
 });
+
+/* --- js/26-header-menu.js --- */
+/* ===== 26-header-menu.js: menu "Lainnya" di header + aksi tambahan pindah ke menu di ponsel ===== */
+(function initHeaderMenu() {
+  const btn = $('btnMore'), menu = $('moreMenu'), extra = $('moreExtra');
+  const wrap = btn.closest('.more-wrap'), actions = document.querySelector('.top-actions');
+
+  const setOpen = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  const toggle = () => setOpen(menu.hidden);
+
+  btn.addEventListener('click', toggle);
+  // tombol <button> di dalam header: Enter/Spasi dipakai pintasan global (putar/jeda), jadi aktifkan di sini saja
+  wrap.addEventListener('keydown', (e) => {
+    const b = e.target.closest('.btn');
+    if (b && (e.key === 'Enter' || e.code === 'Space')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) b.click(); }
+  });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.btn')) setOpen(false); });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !wrap.contains(e.target)) setOpen(false); });
+  wrap.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false); });
+  // Esc: tutup menu dulu (fase capture) agar tidak ikut menutup dialog lain
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    e.stopPropagation(); setOpen(false); btn.focus();
+  }, true);
+
+  // ponsel: aksi tambahan (+File, +YouTube, Edit, Acara) pindah ke menu agar header tetap satu baris.
+  // Elemen dipindah (bukan disalin), jadi ID dan pendengar klik tetap utuh.
+  const MOVABLE = ['btnAddFiles', 'btnOpenYT', 'btnToggleLock', 'btnAgenda'];
+  const place = (phone) => MOVABLE.forEach(id => {
+    const el = $(id);
+    if (phone) extra.appendChild(el);
+    else actions.insertBefore(el, id === 'btnAgenda' ? wrap : $('btnEvent'));
+  });
+  const mq = window.matchMedia('(max-width: 700px)');
+  place(mq.matches);
+  mq.addEventListener('change', (e) => { setOpen(false); place(e.matches); });
+})();
 
 /* --- js/99-main.js --- */
 /* ===== 99-main.js: Titik masuk: initApp() dan pemulihan lagu terakhir ===== */

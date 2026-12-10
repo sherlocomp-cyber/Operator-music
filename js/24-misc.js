@@ -90,3 +90,19 @@ const lbWatch = new MutationObserver(updLiveBar);
   lbWatch.observe($(id), { attributes: true, childList: true }));
 new MutationObserver(updLivePads).observe($('bgPadsGrid'), { childList: true });
 updLiveBar();
+
+// layar lebar: bar kontrol cepat muncul hanya bila konsol (Deck A + B) tidak muat tanpa menggulung
+(function autoLiveBar() {
+  const cb = document.querySelector('.console-body');
+  const sync = () => {
+    const on = document.body.classList.contains('live-bar-on');
+    const barH = on ? liveBar.offsetHeight : 0; // tinggi total (konsol + bar) konstan -> tidak berkedip
+    const need = cb.scrollHeight > cb.clientHeight + barH + 1;
+    if (need !== on) document.body.classList.toggle('live-bar-on', need);
+  };
+  const later = () => requestAnimationFrame(sync);
+  const ro = new ResizeObserver(later);
+  ro.observe(cb); [...cb.children].forEach(c => ro.observe(c));
+  window.addEventListener('resize', later);
+  sync();
+})();

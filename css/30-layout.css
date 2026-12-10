@@ -25,6 +25,10 @@
 @media (max-width: 700px) {
   .workspace { gap: var(--sp-2); padding: var(--sp-2); }
 }
+/* Layar lebar tapi pendek: kurangi ruang kosong atas/bawah demi tinggi konsol */
+@media (min-width: 1051px) and (max-height: 950px) {
+  .workspace { padding-top: var(--sp-3); padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom)); }
+}
 
 /* ---- Panel: permukaan berlapis, bayangan dari token ---- */
 .panel {
@@ -126,10 +130,14 @@
 }
 
 /* ---- Bar kontrol cepat (js/24-misc.js): ponsel, tablet, dan layar pendek ---- */
+/* Ponsel/tablet: selalu tampil. Layar lebar: hanya bila konsol tak muat tanpa menggulung
+   (kelas body.live-bar-on diatur js/24-misc.js), supaya tidak menyita tinggi & menduplikasi tombol Deck A. */
 .live-bar { display: none; }
-@media (max-width: 1050px), (max-height: 950px) {
+@media (max-width: 1050px) { .live-bar { display: flex; } }
+body.live-bar-on .live-bar { display: flex; }
+@media all {
   .live-bar {
-    display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: center; gap: var(--sp-2);
+    flex-wrap: wrap; flex-shrink: 0; align-items: center; gap: var(--sp-2);
     position: sticky; bottom: 0; z-index: 40;
     padding: var(--sp-2) var(--sp-3) max(var(--sp-2), env(safe-area-inset-bottom));
     background: var(--bg-elevated); border-top: 1px solid var(--border-light);
@@ -146,8 +154,10 @@
   .lb-pads:empty { display: none; }
   .lb-pads .btn { display: block; flex: 0 0 auto; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .live-bar .lb-on { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan-text); }
-  body .toast-container { top: var(--sp-3); bottom: auto; }
 }
+/* toast pindah ke atas hanya bila bar bawah terlihat */
+@media (max-width: 1050px) { body .toast-container { top: var(--sp-3); bottom: auto; } }
+body.live-bar-on .toast-container { top: var(--sp-3); bottom: auto; }
 @media (max-width: 700px) {
   .lb-row { flex: 1 1 100%; }
   .lb-row:not(.lb-pads) .btn { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }

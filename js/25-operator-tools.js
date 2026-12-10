@@ -54,7 +54,7 @@ $('btnFull').addEventListener('click', () => {
   const full = $('btnFull');
   if (full && !$('btnTheme')) {
     const b = document.createElement('button');
-    b.className = 'btn'; b.id = 'btnTheme'; b.textContent = '🌓';
+    b.className = 'btn'; b.id = 'btnTheme'; b.textContent = '🌓 Tema Gelap/Cerah';
     b.setAttribute('aria-label', 'Ganti tema gelap/cerah');
     full.insertAdjacentElement('afterend', b);
     b.addEventListener('click', () => {

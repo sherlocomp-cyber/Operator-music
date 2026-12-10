@@ -37,21 +37,28 @@
 
     <div class="top-actions">
       <div class="clock-box" id="liveClock">00:00:00</div>
-      <button class="btn btn-primary" id="btnAddFiles">+ File / ZIP GDrive</button>
+      <button class="btn btn-primary" id="btnAddFiles">+ File / ZIP</button>
       <input type="file" id="fileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
       <button class="btn btn-yt" id="btnOpenYT">+ Link YouTube</button>
-      <button class="btn btn-gdrive" id="btnOpenGDrive">☁️ GDrive</button>
-      <button class="btn" id="btnToggleLock">🔓 Edit</button>
+      <button class="btn" id="btnToggleLock" title="Kunci/buka pengeditan rundown">🔓 Edit</button>
       <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
       <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)">🛑 STOP</button>
-      <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek</button>
-      <button class="btn" id="btnFull" title="Layar penuh">⛶</button>
       <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
-      <button class="btn" id="btnData" title="Simpan/muat pengaturan (JSON)">💾</button>
-      <button class="btn" id="btnCopyRundown" title="Salin daftar rundown ke clipboard">📋</button>
-      <button class="btn" id="btnReportPdf" title="Export laporan PDF: rundown, lagu, waktu segmen & acara">📄 PDF</button>
-      <button class="btn" id="btnShortcuts" title="Tombol Pintas Keyboard">⌨️</button>
-      <button class="btn btn-danger-outline" id="btnClearAll" title="Hapus semua data acara">🗑️</button>
+      <div class="more-wrap">
+        <button class="btn" id="btnMore" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" aria-label="Menu lainnya" title="Menu lainnya"><span aria-hidden="true">⋯</span><span class="more-lbl"> Lainnya</span></button>
+        <div class="more-menu" id="moreMenu" role="group" aria-label="Menu lainnya" hidden>
+          <div class="more-extra" id="moreExtra"></div>
+          <button class="btn" id="btnOpenGDrive">☁️ Google Drive</button>
+          <button class="btn" id="btnCheck" title="Cek kesiapan acara">✅ Cek Kesiapan</button>
+          <button class="btn" id="btnFull" title="Layar penuh">⛶ Layar Penuh</button>
+          <button class="btn" id="btnData" title="Simpan/muat pengaturan (JSON)">💾 Simpan / Muat Data</button>
+          <button class="btn" id="btnCopyRundown" title="Salin daftar rundown ke clipboard">📋 Salin Rundown</button>
+          <button class="btn" id="btnReportPdf" title="Export laporan PDF: rundown, lagu, waktu segmen & acara">📄 Laporan PDF</button>
+          <button class="btn" id="btnShortcuts" title="Tombol Pintas Keyboard">⌨️ Pintasan Keyboard</button>
+          <div class="more-sep" role="separator"></div>
+          <button class="btn btn-danger-outline" id="btnClearAll" title="Hapus semua data acara">🗑️ Hapus Semua Data</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -428,6 +435,7 @@
   <script src="js/23-event-clock.js"></script>
   <script src="js/24-misc.js"></script>
   <script src="js/25-operator-tools.js"></script>
+  <script src="js/26-header-menu.js"></script>
   <script src="js/99-main.js"></script>
 </body>
 </html>

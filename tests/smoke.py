@@ -137,6 +137,100 @@ def run(browser, name, url, wav):
     ctx.close()
 
 
+VISIBLE_JS = '''(sel) => { const e = document.querySelector(sel); if (!e) return false;
+  const s = getComputedStyle(e); const b = e.getBoundingClientRect();
+  return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0
+    && b.left >= 0 && b.right <= innerWidth + 0.5 && b.top >= 0 && b.bottom <= innerHeight + 0.5; }'''
+
+
+def run_layout(browser, name, url, wav):
+    """Tata letak operasional: desktop 1440x900 dan ponsel 390x844, lagu sedang diputar."""
+    print(f'[tata letak - {name}]')
+
+    def open_page(vp, mobile):
+        ctx = browser.new_context(viewport=vp, has_touch=mobile, is_mobile=mobile)
+        pg = ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(url); pg.wait_for_timeout(600)
+        pg.set_input_files('#fileInput', wav); pg.wait_for_timeout(900)
+        pg.locator('.btn-play-row').first.click(); pg.wait_for_timeout(900)
+        return ctx, pg, errs
+
+    # --- desktop 1440x900 ---
+    ctx, pg, errs = open_page({'width': 1440, 'height': 900}, False)
+    m = pg.evaluate('''() => { const cb = document.querySelector('.console-body');
+      return {sh: cb.scrollHeight, ch: cb.clientHeight, hh: document.querySelector('header').getBoundingClientRect().height}; }''')
+    check('1440x900: Deck B muat tanpa menggulung konsol', m['sh'] <= m['ch'] + 1, f"isi {m['sh']} > area {m['ch']}")
+    check('1440x900: header satu baris (<= 80 px)', m['hh'] <= 80, f"{m['hh']} px")
+    for sel in ('#btnAddFiles', '#btnOpenYT', '#btnEvent', '#btnPanic', '#btnAgenda', '#btnMore'):
+        check(f'1440x900: {sel} terlihat di header', pg.evaluate(VISIBLE_JS, sel))
+
+    check('1440x900: bar kontrol cepat tersembunyi saat konsol sudah muat',
+          not pg.evaluate(VISIBLE_JS, '.live-bar'))
+    # 4 pengiring (maksimum pintasan 1-4): bila konsol tak muat, bar kontrol cepat (berisi pad) wajib tampil
+    for _ in range(4):
+        pg.set_input_files('#bgFileInput', wav); pg.wait_for_timeout(450)
+    pg.wait_for_timeout(300)
+    m4 = pg.evaluate('''() => { const cb = document.querySelector('.console-body'); const lb = document.querySelector('.live-bar');
+      return {fits: cb.scrollHeight <= cb.clientHeight + 1, bar: getComputedStyle(lb).display !== 'none',
+              pads: document.querySelectorAll('#lbPads .btn').length, pads4: document.querySelectorAll('#bgPadsGrid .bg-pad').length}; }''')
+    check('1440x900 + 4 pengiring: muat, atau bar kontrol cepat tampil dengan padnya',
+          m4['fits'] or (m4['bar'] and m4['pads'] == m4['pads4'] == 4), str(m4))
+    pg.set_viewport_size({'width': 1440, 'height': 700}); pg.wait_for_timeout(300)
+    check('1440x700: bar kontrol cepat tampil (konsol tak muat)', pg.evaluate(VISIBLE_JS, '.live-bar'))
+    pg.set_viewport_size({'width': 1440, 'height': 900}); pg.wait_for_timeout(300)
+
+    # menu "Lainnya"
+    more = pg.locator('#btnMore')
+    check('menu Lainnya: awalnya tertutup', more.count() == 1 and more.get_attribute('aria-expanded') == 'false'
+          and not pg.evaluate(VISIBLE_JS, '#moreMenu'))
+    if more.count() == 1:
+        more.click()
+        check('menu Lainnya: terbuka (aria-expanded + terlihat)', more.get_attribute('aria-expanded') == 'true'
+              and pg.evaluate(VISIBLE_JS, '#moreMenu'))
+        ids = ['btnOpenGDrive', 'btnCheck', 'btnFull', 'btnTheme', 'btnData', 'btnCopyRundown', 'btnReportPdf', 'btnShortcuts', 'btnClearAll']
+        inside = pg.evaluate('(ids) => ids.filter(i => !document.querySelector("#moreMenu #" + i))', ids)
+        check('menu Lainnya: berisi aksi sekunder dengan ID lama', not inside, str(inside))
+        unlabeled = pg.evaluate('''() => [...document.querySelectorAll('#moreMenu .btn')].filter(b => b.textContent.trim().replace(/[^\\p{L}]/gu, '').length < 3).map(b => b.id)''')
+        check('menu Lainnya: tiap aksi punya label teks', not unlabeled, str(unlabeled))
+        pg.keyboard.press('Escape')
+        check('menu Lainnya: Esc menutup dan fokus kembali', more.get_attribute('aria-expanded') == 'false'
+              and pg.evaluate("document.activeElement && document.activeElement.id") == 'btnMore')
+        more.click(); pg.mouse.click(700, 500)
+        check('menu Lainnya: klik di luar menutup', more.get_attribute('aria-expanded') == 'false')
+        more.click(); pg.locator('#moreMenu #btnShortcuts').click(); pg.wait_for_timeout(200)
+        check('menu Lainnya: memilih aksi menjalankannya lalu menutup menu',
+              pg.evaluate("document.getElementById('shortcutsModal').classList.contains('open')")
+              and more.get_attribute('aria-expanded') == 'false')
+        pg.keyboard.press('Escape')
+    check('1440x900: tanpa error JS', not errs, str(errs[:2]))
+    ctx.close()
+
+    # --- ponsel 390x844 ---
+    ctx, pg, errs = open_page({'width': 390, 'height': 844}, True)
+    m = pg.evaluate('''() => { const t = document.querySelector('.top-actions'), p = document.getElementById('playerStatusPill');
+      return {sw: t.scrollWidth, cw: t.clientWidth, hh: document.querySelector('header').getBoundingClientRect().height,
+              ph: p.getBoundingClientRect().height, pcut: p.scrollWidth > p.clientWidth + 1}; }''')
+    check('390x844: aksi header tanpa geser horizontal', m['sw'] <= m['cw'] + 1, f"{m['sw']} > {m['cw']}")
+    check('390x844: header <= 130 px', m['hh'] <= 130, f"{m['hh']} px")
+    check('390x844: pil status satu baris dan tidak terpotong', m['ph'] <= 30 and not m['pcut'], f"tinggi {m['ph']}, terpotong {m['pcut']}")
+    for sel in ('#btnEvent', '#btnPanic', '#btnMore'):
+        check(f'390x844: {sel} terlihat di header', pg.evaluate(VISIBLE_JS, sel))
+    in_menu = pg.evaluate('''() => ['btnAddFiles', 'btnOpenYT', 'btnAgenda', 'btnToggleLock'].filter(i => !document.querySelector('#moreMenu #' + i))''')
+    check('390x844: aksi tambahan pindah ke menu Lainnya', not in_menu, str(in_menu))
+    pg.tap('#btnMore'); pg.wait_for_timeout(200)
+    mm = pg.evaluate("""() => { const m = document.getElementById('moreMenu').getBoundingClientRect(), l = document.querySelector('.live-bar').getBoundingClientRect();
+      return {menuBottom: Math.round(m.bottom), barTop: Math.round(l.top)}; }""")
+    check('390x844: menu Lainnya tidak tertutup bar kontrol cepat', mm['menuBottom'] <= mm['barTop'], str(mm))
+    pg.keyboard.press('Escape')
+    pg.set_viewport_size({'width': 1440, 'height': 900}); pg.wait_for_timeout(300)
+    back = pg.evaluate('''() => ['btnAddFiles', 'btnOpenYT', 'btnAgenda', 'btnToggleLock'].filter(i => !document.querySelector('.top-actions > #' + i))''')
+    check('ponsel -> desktop: aksi kembali ke header', not back, str(back))
+    check('390x844: tanpa error JS', not errs, str(errs[:2]))
+    ctx.close()
+
+
 def main():
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, 'nada-tes.wav')
@@ -147,6 +241,8 @@ def main():
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         run(b, 'sumber: index.html', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run(b, 'gabungan: build.py', 'file://' + dist, wav)
+        run_layout(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
+        run_layout(b, 'gabungan', 'file://' + dist, wav)
         b.close()
     print('\nSEMUA LULUS' if not FAILS else f'\n{len(FAILS)} GAGAL: {FAILS}')
     sys.exit(1 if FAILS else 0)

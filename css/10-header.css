@@ -90,13 +90,6 @@ header {
   letter-spacing: 0.02em;
 }
 
-/* Tombol ikon tunggal (layar penuh, data, salin, pintasan, hapus) dibuat ringkas & seragam */
-header #btnFull,
-header #btnData,
-header #btnCopyRundown,
-header #btnShortcuts,
-header #btnClearAll { min-width: 36px; padding-left: 9px; padding-right: 9px; }
-
 /* STOP darurat: selalu mudah ditemukan, warna merah dari token (selector ID menang atas .btn) */
 header #btnPanic {
   background: var(--red-solid); border-color: var(--red-solid); color: var(--on-red);
@@ -112,12 +105,23 @@ header .btn-primary:not(#btnEvent):hover:not(:disabled) {
   background: var(--bg-card-hover); border-color: var(--border-strong); box-shadow: var(--shadow-sm);
 }
 
-/* Aksi merusak dipisah dari utilitas lain */
-header #btnClearAll { margin-left: 8px; position: relative; }
-header #btnClearAll::before {
-  content: ""; position: absolute; left: -7px; top: 22%; bottom: 22%;
-  width: 1px; background: var(--border-light);
+/* ---------- Menu "Lainnya": aksi sekunder (js/26-header-menu.js) ---------- */
+.more-wrap { position: relative; }
+.more-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  width: 260px; max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px); /* tidak tertutup bar bawah; gulir di dalam menu */
+  overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: var(--sp-2);
+  background: var(--bg-elevated); border: 1px solid var(--border-light);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
 }
+.more-menu[hidden] { display: none; }
+.more-menu .btn { width: 100%; justify-content: flex-start; text-align: left; min-height: 40px; white-space: nowrap; }
+.more-extra { display: flex; flex-direction: column; gap: 4px; padding-bottom: var(--sp-2); margin-bottom: var(--sp-1); border-bottom: 1px solid var(--border); }
+.more-extra:empty { display: none; }
+.more-sep { height: 1px; margin: var(--sp-1) 0; background: var(--border-light); }
 
 /* ---------- Saat tayang (lagu utama sedang diputar) ---------- */
 header { transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease); }
@@ -137,18 +141,15 @@ body.on-air .logo-badge { animation: pulseAlert 1.4s infinite; }
 @media (max-width: 700px) {
   header { padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); gap: 8px; }
   .event-title-input { width: 100%; max-width: 100%; font-size: 15px; }
-  .mini-progress-track { width: 64px; }
+  .event-progress-line { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+  .mini-progress-track { display: none; } /* teks "n / m selesai" sudah cukup; satu baris status */
 
-  .top-actions {
-    flex-wrap: nowrap;
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-  }
-  .top-actions > * { flex-shrink: 0; scroll-snap-align: start; }
+  /* hanya aksi inti di header: jam | MULAI ACARA | STOP | Lainnya (sisanya di menu) */
+  .top-actions { display: flex; flex-wrap: nowrap; width: 100%; gap: 6px; }
   .top-actions .btn { min-height: 40px; white-space: nowrap; }
-  header #btnClearAll { margin-left: 4px; }
+  .clock-box { padding: 6px 8px; font-size: 13px; letter-spacing: 0; }
+  #btnEvent { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #btnMore { min-width: 44px; padding-left: 10px; padding-right: 10px; }
+  .more-lbl { display: none; }
+  .more-menu .btn { min-height: 44px; }
 }
