@@ -23,7 +23,7 @@
 
   // ponsel: aksi tambahan (+File, +YouTube, Edit, Acara) pindah ke menu agar header tetap satu baris.
   // Elemen dipindah (bukan disalin), jadi ID dan pendengar klik tetap utuh.
-  const MOVABLE = ['btnAddFiles', 'btnOpenYT', 'btnToggleLock', 'btnAgenda'];
+  const MOVABLE = ['btnAddFiles', 'btnOpenYT', 'btnToggleLock', 'btnMode', 'btnAgenda'];
   const place = (phone) => MOVABLE.forEach(id => {
     const el = $(id);
     if (phone) extra.appendChild(el);

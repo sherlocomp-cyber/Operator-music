@@ -1558,6 +1558,20 @@ textarea.form-control { resize: vertical; font-family: var(--font-mono); font-si
   .ag-side select { max-width: none; }
   .agtab { flex: 1 1 0; min-width: 0; white-space: normal; text-align: center; }
 }
+
+/* --- css/96-mode-show.css --- */
+/* ===== 96-mode-show.css: Mode Tampil (js/27-mode-show.js) =====
+   Saat acara berjalan: sembunyikan kontrol persiapan/merusak; kontrol live (putar, fade, STOP, MC, pad) tetap. */
+body.mode-show #btnAddFiles,
+body.mode-show #btnOpenYT,
+body.mode-show #btnToggleLock,
+body.mode-show #btnOpenGDrive,
+body.mode-show #btnClearAll,
+body.mode-show #btnResetPlayed,
+body.mode-show #btnAddBgFiles,
+body.mode-show .cuepoints-input-row,
+body.mode-show .more-sep { display: none !important; }
+body.mode-show #btnMode { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan-text); }
 </style>
 </head>
 <body>
@@ -1584,6 +1598,7 @@ textarea.form-control { resize: vertical; font-family: var(--font-mono); font-si
       <input type="file" id="fileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
       <button class="btn btn-yt" id="btnOpenYT">+ Link YouTube</button>
       <button class="btn" id="btnToggleLock" title="Kunci/buka pengeditan rundown">🔓 Edit</button>
+      <button class="btn" id="btnMode" aria-pressed="false" title="Tampil: sembunyikan kontrol persiapan dan kunci rundown agar aman saat acara berjalan">🎬 Mode Tampil</button>
       <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
       <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)">🛑 STOP</button>
       <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
@@ -4355,7 +4370,7 @@ $('btnTestTone').addEventListener('click', () => {
 
   // ponsel: aksi tambahan (+File, +YouTube, Edit, Acara) pindah ke menu agar header tetap satu baris.
   // Elemen dipindah (bukan disalin), jadi ID dan pendengar klik tetap utuh.
-  const MOVABLE = ['btnAddFiles', 'btnOpenYT', 'btnToggleLock', 'btnAgenda'];
+  const MOVABLE = ['btnAddFiles', 'btnOpenYT', 'btnToggleLock', 'btnMode', 'btnAgenda'];
   const place = (phone) => MOVABLE.forEach(id => {
     const el = $(id);
     if (phone) extra.appendChild(el);
@@ -4364,6 +4379,34 @@ $('btnTestTone').addEventListener('click', () => {
   const mq = window.matchMedia('(max-width: 700px)');
   place(mq.matches);
   mq.addEventListener('change', (e) => { setOpen(false); place(e.matches); });
+})();
+
+/* --- js/27-mode-show.js --- */
+/* ===== 27-mode-show.js: sakelar Mode Siapkan / Tampil =====
+   Tampil = rundown terkunci (memakai isLocked yang sudah ada) + kontrol persiapan disembunyikan (css/96-mode-show.css).
+   Hanya tampilan: data tersimpan tidak berubah. Pilihan mode diingat di localStorage "stagecue_mode". */
+(function initModeShow() {
+  const KEY = 'stagecue_mode';
+  const btn = $('btnMode'), lockBtn = $('btnToggleLock');
+  let lockBefore = false;
+
+  const apply = (show, silent) => {
+    if (document.body.classList.contains('mode-show') === show) return;
+    document.body.classList.toggle('mode-show', show);
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    btn.textContent = show ? '🛠 Mode Siapkan' : '🎬 Mode Tampil';
+    if (show) { lockBefore = isLocked; isLocked = true; } else { isLocked = lockBefore; }
+    lockBtn.classList.toggle('btn-lock-active', isLocked);
+    lockBtn.textContent = isLocked ? '🔒 Terkunci' : '🔓 Edit';
+    renderCueList();
+    try { localStorage.setItem(KEY, show ? 'show' : 'prep'); } catch (e) { /* mode tetap berlaku di sesi ini */ }
+    if (!silent) showToast(show ? 'Mode Tampil: kontrol persiapan disembunyikan, rundown terkunci.' : 'Mode Siapkan: semua kontrol tersedia.', show ? 'warn' : 'success');
+  };
+
+  btn.addEventListener('click', () => apply(!document.body.classList.contains('mode-show')));
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* abaikan */ }
+  if (saved === 'show') apply(true, true);
 })();
 
 /* --- js/99-main.js --- */

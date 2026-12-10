@@ -1,0 +1,12 @@
+/* ===== 96-mode-show.css: Mode Tampil (js/27-mode-show.js) =====
+   Saat acara berjalan: sembunyikan kontrol persiapan/merusak; kontrol live (putar, fade, STOP, MC, pad) tetap. */
+body.mode-show #btnAddFiles,
+body.mode-show #btnOpenYT,
+body.mode-show #btnToggleLock,
+body.mode-show #btnOpenGDrive,
+body.mode-show #btnClearAll,
+body.mode-show #btnResetPlayed,
+body.mode-show #btnAddBgFiles,
+body.mode-show .cuepoints-input-row,
+body.mode-show .more-sep { display: none !important; }
+body.mode-show #btnMode { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan-text); }

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/70-toast.css" />
   <link rel="stylesheet" href="css/80-modals.css" />
   <link rel="stylesheet" href="css/95-agenda.css" />
+  <link rel="stylesheet" href="css/96-mode-show.css" />
 
 </head>
 <body>
@@ -41,6 +42,7 @@
       <input type="file" id="fileInput" multiple accept="audio/*,video/*,.zip,.mp3,.mp4,.m4a,.wav,.ogg,.webm,.mov,.aac,.flac,.opus,.3gp" hidden />
       <button class="btn btn-yt" id="btnOpenYT">+ Link YouTube</button>
       <button class="btn" id="btnToggleLock" title="Kunci/buka pengeditan rundown">🔓 Edit</button>
+      <button class="btn" id="btnMode" aria-pressed="false" title="Tampil: sembunyikan kontrol persiapan dan kunci rundown agar aman saat acara berjalan">🎬 Mode Tampil</button>
       <button class="btn btn-primary" id="btnEvent" title="Mulai/akhiri hitungan waktu acara">▶ MULAI ACARA</button>
       <button class="btn" id="btnPanic" title="Hentikan semua audio dengan fade (Shift+S)">🛑 STOP</button>
       <button class="btn btn-primary" id="btnAgenda" title="Rundown acara">📅 Acara</button>
@@ -436,6 +438,7 @@
   <script src="js/24-misc.js"></script>
   <script src="js/25-operator-tools.js"></script>
   <script src="js/26-header-menu.js"></script>
+  <script src="js/27-mode-show.js"></script>
   <script src="js/99-main.js"></script>
 </body>
 </html>

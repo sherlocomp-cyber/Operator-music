@@ -18,7 +18,7 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 - Phase 0 (audit): selesai.
 - Phase 1 (design system): sebagian. Token warna tema cerah selesai; tipografi, komponen, spacing, dan tema gelap bergaya hangat belum diubah.
 - Perbaikan bug audit 1-3: selesai.
-- Phase 2 (tata letak): sebagian. Selesai: Deck B tidak terpotong di 1440x900, header ponsel satu baris, pil On Air satu baris, menu "Lainnya" (langkah 3 `HANDOFF-ALUR.md`), simpan YouTube gagal. Belum: langkah 4 (layar "Siapkan" vs "Tampil").
+- Phase 2 (tata letak): sebagian. Selesai: Deck B tidak terpotong di 1440x900, header ponsel satu baris, pil On Air satu baris, menu "Lainnya" (langkah 3 `HANDOFF-ALUR.md`), simpan YouTube gagal. Mode Siapkan/Tampil (`js/27-mode-show.js`, keputusan Claude tanpa wawancara: sakelar tampilan di atas kunci edit yang ada, bukan dua layar terpisah). Belum: layar Tampil khusus yang lebih ringkas/besar bila operator menginginkannya.
 - Phase 3-6: belum.
 
 ## Status GitHub
@@ -40,12 +40,13 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 - Tidak ada service worker (muat ulang tanpa internet belum terjamin).
 - Pintasan global (`js/15-keyboard.js`) melepas fokus tombol saat Enter/Spasi sehingga tombol lain di header tak bisa diaktifkan dengan Enter dari keyboard (menu Lainnya sudah menanganinya sendiri).
 - Tata letak bergantung font: runner CI tanpa Inter/Segoe jatuh ke DejaVu (lebar). Header kini satu baris-status (info terakhir terpotong, jadwal didahulukan). Jangan andalkan ukuran piksel dari sandbox tanpa memaku font.
+- Mode Tampil di ponsel: sakelar ada di menu Lainnya. Kunci rundown sebelum Tampil tidak diingat setelah reload (kunci memang tidak disimpan).
 - Dengan 4 pengiring di 1440x900, konsol tetap menggulung; bar kontrol cepat otomatis muncul membawa pad pengiring.
 - Label kecil "Fade Pengiring & Putar Utama (X)" membungkus dua baris di Deck B.
 - API key Google Drive disimpan polos di localStorage; `renderCueList()` render penuh tiap perubahan status (lihat INITIAL_AUDIT).
 
 ## Next Actions
 1. Cek tab Actions untuk commit terbaru (Pages + APK) dan buka halaman produksi.
-2. Langkah 4 `HANDOFF-ALUR.md`: pisahkan layar "Siapkan" dan "Tampil" (rancang dulu dengan skill brainstorming; mode Operate).
+2. Minta masukan operator tentang mode Tampil (apa lagi yang perlu disembunyikan/diperbesar); uji di perangkat sungguhan.
 3. Phase 1 lanjutan: tipografi, komponen, dan tema gelap Warm Minimalist.
 4. Service worker/manifest untuk offline; rapikan pintasan keyboard Enter/Spasi pada tombol.

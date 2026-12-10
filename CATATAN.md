@@ -2,7 +2,7 @@
 
 ## Status
 Versi sumber: StageCue Pro v3.6 (judul di `index.html`; berkas asal bernama `stagecue-pro-v3_3.html`).
-Refactor terakhir: file tunggal 3195 baris dipecah menjadi 10 file CSS + 27 file JS (sejak Phase 2, 10 Des 2026). **Perilaku tidak diubah.**
+Refactor terakhir: file tunggal 3195 baris dipecah menjadi 11 file CSS + 28 file JS (sejak Phase 2, 10 Des 2026). **Perilaku tidak diubah.**
 Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berjalan (lihat "Dibuang").
 
 ## Peta kode (urutan muat)
@@ -35,6 +35,7 @@ Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berja
 | `js/24-misc.js` | beforeunload, cegah drop file liar, error media, salin rundown, bar kontrol cepat (di layar lebar hanya muncul bila konsol tak muat: kelas `body.live-bar-on`) |
 | `js/25-operator-tools.js` | auto-siap, volume per lagu, STOP darurat, layar penuh, wake lock/baterai, cek kesiapan |
 | `js/26-header-menu.js` | menu "Lainnya" di header (buka/tutup, Esc, klik luar, Enter/Spasi); di ponsel memindahkan `#btnAddFiles`, `#btnOpenYT`, `#btnToggleLock`, `#btnAgenda` ke menu |
+| `js/27-mode-show.js` | sakelar Mode Siapkan/Tampil (`#btnMode`): Tampil = `isLocked` true + kelas `body.mode-show`; kunci sebelumnya dipulihkan saat kembali; disimpan di `localStorage` `stagecue_mode`. Gaya di `css/96-mode-show.css` |
 | `js/99-main.js` | `initApp`, pemulihan lagu terakhir |
 
 CSS: `00-base` → `10-header` → `20-buttons` → `30-layout` → `40-rundown` → `50-deck-a` → `60-deck-b` → `70-toast` → `80-modals` → `95-agenda` (`90-overrides` sudah dilebur ke file asalnya, redesign langkah 11).

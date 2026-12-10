@@ -18,3 +18,4 @@ Tidak ada skill yang diketahui tidak tersedia. Alat pengujian: Playwright Chromi
 | superpowers:test-driven-development | 2 | Tes RED lebih dulu untuk YouTube dan tata letak, lalu GREEN | Semua tes baru gagal dulu, lalu lulus |
 | impeccable (mode Operate) | 2 | Referensi layout/craft-floor/operate dibaca; verifikasi visual dua tema dan dua ukuran. Launcher `impeccable context` gagal (Permission denied), dilanjutkan dengan membaca konteks proyek langsung | Menu berlabel teks, tanpa dekorasi baru |
 | superpowers:using-superpowers | 2 | Cek skill sebelum bertindak | - |
+| superpowers:brainstorming | 2 | Diinvokasi; pengguna memilih "lanjut" tanpa tanya-jawab, jadi keputusan dicatat sebagai keputusan Claude | Mode Siapkan/Tampil versi ringkas |

@@ -246,6 +246,56 @@ def run_layout(browser, name, url, wav, fonts=FONT_REF, strict=True):
     ctx.close()
 
 
+def run_mode(browser, name, url, wav):
+    """Mode Siapkan / Tampil: Tampil menyembunyikan kontrol persiapan dan mengunci rundown; kontrol live tetap."""
+    print(f'[mode Tampil - {name}]')
+    ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+    ctx.add_init_script('document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent=%s;document.head.appendChild(s)})' % json.dumps(font_css(FONT_REF)))
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(600)
+    pg.set_input_files('#fileInput', wav); pg.wait_for_timeout(900)
+    vis = lambda sel: pg.evaluate(VISIBLE_JS, sel)
+    check('mode: tombol sakelar ada dan awalnya Siapkan',
+          pg.locator('#btnMode').count() == 1 and pg.get_attribute('#btnMode', 'aria-pressed') == 'false'
+          and pg.evaluate("!document.body.classList.contains('mode-show')"))
+    check('mode Siapkan: tombol hapus lagu ada', pg.locator('.cue-card .btn-del').count() == 1)
+    if pg.locator('#btnMode').count() == 1:
+        pg.click('#btnMode'); pg.wait_for_timeout(200)
+        check('mode Tampil: aktif (body.mode-show, aria-pressed)', pg.evaluate("document.body.classList.contains('mode-show')")
+              and pg.get_attribute('#btnMode', 'aria-pressed') == 'true')
+        for sel in ('#btnAddFiles', '#btnOpenYT', '#btnToggleLock', '.cuepoints-input-row', '#btnResetPlayed'):
+            check(f'mode Tampil: {sel} tersembunyi', not pg.evaluate("(s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; }", sel))
+        check('mode Tampil: rundown terkunci (tanpa tombol hapus/edit)', pg.locator('.cue-card .btn-del').count() == 0
+              and pg.locator('.cue-card .btn-edit').count() == 0)
+        for sel in ('#btnPanic', '#btnEvent', '#btnPlayPause', '#btnFadePause', '#btnMore', '#btnMode', '.cue-card .btn-play-row'):
+            check(f'mode Tampil: {sel} tetap terlihat', pg.evaluate(VISIBLE_JS, sel))
+        pg.locator('.btn-play-row').first.click(); pg.wait_for_timeout(900)
+        check('mode Tampil: lagu tetap bisa diputar', pg.evaluate('!media.paused'))
+        pg.reload(); pg.wait_for_timeout(900)
+        check('mode Tampil: bertahan setelah reload', pg.evaluate("document.body.classList.contains('mode-show')")
+              and pg.evaluate("isLocked") is True)
+        pg.click('#btnMode'); pg.wait_for_timeout(200)
+        check('kembali ke Siapkan: kontrol persiapan muncul lagi', pg.evaluate(VISIBLE_JS, '#btnAddFiles')
+              and pg.evaluate(VISIBLE_JS, '#btnToggleLock') and pg.evaluate("isLocked") is False
+              and pg.locator('.cue-card .btn-del').count() == 1)
+    check('mode: tanpa error JS', not errs, str(errs[:2]))
+    ctx.close()
+
+    # ponsel: sakelar mode ada di menu Lainnya
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(600)
+    check('ponsel: sakelar mode ada di menu Lainnya', pg.locator('#moreMenu #btnMode').count() == 1)
+    if pg.locator('#moreMenu #btnMode').count() == 1:
+        pg.tap('#btnMore'); pg.tap('#btnMode'); pg.wait_for_timeout(200)
+        pg.tap('#btnMore'); pg.wait_for_timeout(200)
+        check('ponsel Tampil: sakelar mode tetap terlihat di menu (bisa kembali)', pg.evaluate(VISIBLE_JS, '#btnMode'))
+        pg.tap('#btnMode'); pg.wait_for_timeout(200)
+        check('ponsel: kembali ke Siapkan lewat menu', pg.evaluate("!document.body.classList.contains('mode-show')"))
+    ctx.close()
+
+
 def main():
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, 'nada-tes.wav')
@@ -258,6 +308,8 @@ def main():
         run(b, 'gabungan: build.py', 'file://' + dist, wav)
         run_layout(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_layout(b, 'gabungan', 'file://' + dist, wav)
+        run_mode(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
+        run_mode(b, 'gabungan', 'file://' + dist, wav)
         run_layout(b, 'font terlebar (DejaVu)', 'file://' + os.path.join(ROOT, 'index.html'), wav, FONT_WIDE, strict=False)
         b.close()
     print('\nSEMUA LULUS' if not FAILS else f'\n{len(FAILS)} GAGAL: {FAILS}')

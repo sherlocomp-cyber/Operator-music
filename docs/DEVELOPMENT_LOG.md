@@ -18,3 +18,9 @@
 - Tes baru: `run_layout` di `tests/smoke.py`. Semua lulus untuk sumber dan build.
 - Cara push: `git push origin main` berfungsi (catatan Phase 0 tentang `put_file` sudah usang).
 - CI pada f4367ce GAGAL (hanya tes tata letak; alur inti lulus): runner memakai font DejaVu yang lebih lebar daripada Inter di sandbox, baris status header membungkus (93 px) dan isi konsol 792 px. Direproduksi lokal dengan DejaVu. Akar masalah: baris status boleh membungkus. Perbaikan: baris status satu baris (jadwal didahulukan), tes memaku font Liberation + uji tekanan DejaVu (invarian).
+
+## 2026-12-10 (lanjutan) — Mode Siapkan / Tampil
+- Pengguna memilih lanjut tanpa wawancara; keputusan desain diambil Claude: sakelar tampilan (bukan layar terpisah) agar risiko rendah untuk aplikasi live. Default Siapkan = perilaku lama.
+- Tampil: kunci edit (`isLocked`) + sembunyikan +File, +YouTube, Edit, GDrive, Hapus Semua, Reset Status, Tambah Pengiring, input tanda detik.
+- Tes RED menemukan celah: di ponsel sakelar berada di wadah yang ikut disembunyikan sehingga tak bisa kembali; diperbaiki, tes ditambahkan.
+- Tes baru: `run_mode` di `tests/smoke.py` (sumber dan build).
