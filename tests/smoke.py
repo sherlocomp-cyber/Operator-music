@@ -11,7 +11,7 @@ Menguji versi sumber (index.html) DAN versi gabungan (hasil build.py):
   4. titik berhenti otomatis menghentikan lagu
 Keluar dengan kode 1 jika ada yang gagal.
 """
-import json, math, os, struct, subprocess, sys, tempfile, wave
+import functools, http.server, json, math, os, shutil, struct, subprocess, sys, tempfile, threading, wave
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -296,6 +296,51 @@ def run_mode(browser, name, url, wav):
     ctx.close()
 
 
+def run_offline(browser, dist, tmp):
+    """Service worker: setelah dikunjungi sekali lewat HTTP, aplikasi tetap terbuka saat offline."""
+    print('[offline: service worker]')
+    site = os.path.join(tmp, 'situs'); os.makedirs(site, exist_ok=True)
+    shutil.copy(dist, os.path.join(site, 'index.html'))
+    sw_src = os.path.join(ROOT, 'sw.js')
+    if os.path.exists(sw_src):
+        shutil.copy(sw_src, os.path.join(site, 'sw.js'))
+    class Diam(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a, **k):
+            pass
+    handler = functools.partial(Diam, directory=site)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f'http://localhost:{srv.server_address[1]}/'
+    ctx = browser.new_context()
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    try:
+        pg.goto(url); pg.wait_for_timeout(800)
+        ready = pg.evaluate("""async () => { if (!('serviceWorker' in navigator)) return false;
+          const r = await Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 5000))]); return r; }""")
+        check('service worker terdaftar dan aktif', ready)
+        pg.wait_for_timeout(500)
+        ctx.set_offline(True)
+        try:
+            pg.reload(); pg.wait_for_timeout(800)
+            ok = pg.evaluate("typeof startPlayback !== 'undefined' || typeof loadCue === 'function'") and pg.locator('#btnMode').count() == 1
+        except Exception as e:  # reload offline gagal tanpa SW
+            ok = False
+        check('offline: halaman terbuka dari cache setelah muat ulang', ok)
+        ctx.set_offline(False)
+        # online: harus mendapat versi terbaru dari server, bukan versi lama dari cache
+        idx = os.path.join(site, 'index.html')
+        html = open(idx, encoding='utf-8').read()
+        old_title = pg.title()
+        open(idx, 'w', encoding='utf-8').write(html.replace('<title>', '<title>VERSI-BARU ', 1))
+        pg.reload(); pg.wait_for_timeout(800)
+        check('online: muat ulang memberi versi terbaru (bukan cache lama)', pg.title().startswith('VERSI-BARU'), f'{old_title!r} -> {pg.title()!r}')
+        check('offline: tanpa error JS', not errs, str(errs[:2]))
+    finally:
+        ctx.close(); srv.shutdown()
+
+
 def main():
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, 'nada-tes.wav')
@@ -308,6 +353,7 @@ def main():
         run(b, 'gabungan: build.py', 'file://' + dist, wav)
         run_layout(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_layout(b, 'gabungan', 'file://' + dist, wav)
+        run_offline(b, dist, tmp)
         run_mode(b, 'sumber', 'file://' + os.path.join(ROOT, 'index.html'), wav)
         run_mode(b, 'gabungan', 'file://' + dist, wav)
         run_layout(b, 'font terlebar (DejaVu)', 'file://' + os.path.join(ROOT, 'index.html'), wav, FONT_WIDE, strict=False)

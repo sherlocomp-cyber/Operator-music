@@ -24,3 +24,7 @@
 - Tampil: kunci edit (`isLocked`) + sembunyikan +File, +YouTube, Edit, GDrive, Hapus Semua, Reset Status, Tambah Pengiring, input tanda detik.
 - Tes RED menemukan celah: di ponsel sakelar berada di wadah yang ikut disembunyikan sehingga tak bisa kembali; diperbaiki, tes ditambahkan.
 - Tes baru: `run_mode` di `tests/smoke.py` (sumber dan build).
+
+## 2026-12-10 (lanjutan) — Offline
+- `sw.js` network-first (online selalu versi terbaru; cache hanya cadangan). Didaftarkan dari `js/99-main.js` untuk http/https non-Capacitor. `pages.yml` menyalin `sw.js` ke `_site`.
+- Tes baru `run_offline` (server HTTP lokal + mode offline Playwright): terdaftar, terbuka offline, tidak menyajikan versi lama saat online.

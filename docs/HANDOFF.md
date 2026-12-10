@@ -30,6 +30,7 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 ## Uji
 - PASS: `python3 tests/smoke.py` (sumber dan build; tes tata letak memaku font Liberation = metrik Arial, plus uji tekanan DejaVu yang terlebar; ukuran bergantung font, jangan hapus pemakuan): alur inti, pintasan, gagal simpan (impor dan YouTube), tata letak 1440x900 / 1440x700 / 390x844 dengan 0 dan 4 pengiring, menu Lainnya (buka, Esc + fokus, klik luar, pilih aksi, relokasi ponsel <-> desktop, tidak tertutup bar bawah).
 - PASS (visual): desktop dan ponsel, tema gelap dan cerah, menu terbuka.
+- PASS (tambahan): service worker lewat server HTTP lokal: aktif, terbuka offline, versi baru terambil saat online.
 - NOT TESTED: kuota penuh asli di perangkat, YouTube sungguhan, Google Drive, ZIP, ekspor JSON, cetak PDF, APK di perangkat, Safari/iOS, layar 1366x768 secara visual (hanya dihitung lewat tes 1440x700).
 
 ## Batasan
@@ -37,7 +38,7 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 - Tombol header dipindah antara `.top-actions` dan `#moreExtra` oleh `js/26-header-menu.js`; jangan menyalin/menggandakan elemen (ID harus unik).
 
 ## Known issues
-- Tidak ada service worker (muat ulang tanpa internet belum terjamin).
+- Offline: `sw.js` (network-first, cadangan cache) hanya aktif di http/https (Pages), tidak di `file://`/APK. Hanya `index.html` yang di-cache; tombol YouTube/GDrive tetap butuh internet. Belum diuji di perangkat sungguhan/Safari.
 - Pintasan global (`js/15-keyboard.js`) melepas fokus tombol saat Enter/Spasi sehingga tombol lain di header tak bisa diaktifkan dengan Enter dari keyboard (menu Lainnya sudah menanganinya sendiri).
 - Tata letak bergantung font: runner CI tanpa Inter/Segoe jatuh ke DejaVu (lebar). Header kini satu baris-status (info terakhir terpotong, jadwal didahulukan). Jangan andalkan ukuran piksel dari sandbox tanpa memaku font.
 - Mode Tampil di ponsel: sakelar ada di menu Lainnya. Kunci rundown sebelum Tampil tidak diingat setelah reload (kunci memang tidak disimpan).
@@ -49,4 +50,4 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 1. Cek tab Actions untuk commit terbaru (Pages + APK) dan buka halaman produksi.
 2. Minta masukan operator tentang mode Tampil (apa lagi yang perlu disembunyikan/diperbesar); uji di perangkat sungguhan.
 3. Phase 1 lanjutan: tipografi, komponen, dan tema gelap Warm Minimalist.
-4. Service worker/manifest untuk offline; rapikan pintasan keyboard Enter/Spasi pada tombol.
+4. Manifest PWA (ikon, pasang ke layar utama); rapikan pintasan keyboard Enter/Spasi pada tombol.

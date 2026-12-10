@@ -35,3 +35,8 @@ initApp().then(() => {
   const id = localStorage.getItem('stagecue_last_cue'), c = cuesMap.get(id);
   if (c && c.sourceType === 'local' && c.objectUrl) loadCue(id, false);
 });
+
+// Offline: daftarkan service worker (sw.js) hanya di http/https; tidak di file:// maupun APK (Capacitor sudah memuat berkas lokal)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* gagal daftar tidak boleh mengganggu aplikasi */ });
+}
