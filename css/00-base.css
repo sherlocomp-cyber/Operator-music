@@ -9,7 +9,7 @@
    · Tipografi: serif display untuk "pertunjukan" (judul acara, lagu yang
      sedang tayang, judul dialog); sans untuk alat; mono tabular untuk waktu.
    · Kedalaman = lapisan terang + garis rambut 1px di tepi atas, bukan bayangan tebal.
-   Tema cerah ("kertas naskah") hanya menimpa token lewat [data-theme="light"].
+   Tema cerah (docs/DESIGN_REFERENCE.md) menimpa token lewat [data-theme="light"].
    Nama token lama (--bg-card, --text-muted, --amber-bg, dst.) dipertahankan
    karena masih dipakai inline oleh template JS.
    ========================================================================== */
@@ -94,58 +94,64 @@
 }
 
 /* ==========================================================================
-   Tema cerah "kertas naskah" — hanya menimpa token. Dipasang lewat
+   Tema cerah "Warm Minimalist" (clay & paper). Dipasang lewat
    <html data-theme="light"> (tombol 🌓; localStorage `stagecue_theme`).
-   Aksi utama = tinta pekat di atas kertas.
+   Aksi utama = terracotta; STOP tetap merah solid agar tidak tertukar.
    ========================================================================== */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg-app: #ebe7de;
-  --bg-panel: #f5f2eb;
-  --bg-card: #fcfaf6;
-  --bg-card-hover: #f2eee6;
-  --bg-elevated: #ffffff;
-  --bg-overlay: rgba(28, 24, 16, 0.5);
+  --bg-app: #F3E8D0;
+  --bg-panel: #FFF9ED;
+  --bg-card: #FFF9ED;
+  --bg-card-hover: #F7EEDB;
+  --bg-elevated: #FFFDF7;
+  --bg-overlay: rgba(41, 42, 45, 0.5);
 
-  --border: #ded8ca;
-  --border-light: #cdc6b5;
-  --border-strong: #a9a190;
+  --border: #DFD2BC;
+  --border-light: #D3C4A9;
+  --border-strong: #A8987C;
 
-  --text-main: #1c1a16;
-  --text-secondary: #49453b;
-  --text-muted: #686356;
+  --text-main: #292A2D;
+  --text-secondary: #414246;
+  --text-muted: #5F5A50;
 
-  --accent: #1f1d18;
-  --accent-hover: #000000;
-  --accent-text: #3a362b;
-  --accent-bg: rgba(31, 29, 24, 0.06);
-  --accent-glow: rgba(31, 29, 24, 0.2);
+  --accent: #AE5428;
+  --accent-hover: #92441F;
+  --accent-text: #8F431F;
+  --accent-bg: rgba(201, 107, 54, 0.12);
+  --accent-glow: rgba(201, 107, 54, 0.28);
 
-  --green: #2fb27a;
-  --green-dark: #209a66;
-  --green-text: #0d6a44;
-  --green-bg: rgba(47, 178, 122, 0.14);
+  --green: #557B5B;
+  --green-dark: #46674B;
+  --green-text: #3B5A40;
+  --green-bg: rgba(85, 123, 91, 0.14);
   --cyan: #2a9fb0;
   --cyan-text: #0c6877;
   --cyan-bg: rgba(42, 159, 176, 0.12);
-  --amber: #e5a52f;
-  --amber-text: #7f5200;
-  --amber-bg: rgba(229, 165, 47, 0.17);
-  --red: #d2424a;
-  --red-solid: #c2323a;
-  --red-text: #a8232b;
-  --red-bg: rgba(210, 66, 74, 0.1);
+  --amber: #C18A3D;
+  --amber-text: #74511C;
+  --amber-bg: rgba(193, 138, 61, 0.16);
+  --red: #B94C42;
+  --red-solid: #A63F36;
+  --red-text: #8E322B;
+  --red-bg: rgba(185, 76, 66, 0.12);
 
   --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(40, 32, 16, 0.1);
   --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 26px -12px rgba(40, 32, 16, 0.25);
   --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 28px 64px -18px rgba(40, 32, 16, 0.4);
 
-  --on-accent: #f6f2e8;
+  --on-accent: #FFFFFF;
 
   --scroll: #c6bfae;
   --scroll-hover: #a79f8c;
+  --on-solid: #FFFFFF;
 }
+
+/* teks di atas isi amber harus gelap; STOP darurat selalu merah solid */
+:root[data-theme="light"] :is(.btn-play-row, .btn-giant-play) { color: #fff; }
+:root[data-theme="light"] :is(.active-cue .btn-play-row, .btn-giant-play.is-playing) { color: #292A2D; }
+:root[data-theme="light"] :is(#btnPanic, .live-bar .lb-stop) { background: var(--red-solid); border-color: var(--red-solid); color: #fff; }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
