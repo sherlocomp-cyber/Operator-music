@@ -18,28 +18,33 @@ Perintah lanjut: **"Lanjut dari HANDOFF.md"**. Jika dokumen berbeda dengan kode,
 - Phase 0 (audit): selesai.
 - Phase 1 (design system): sebagian. Token warna tema cerah selesai; tipografi, komponen, spacing, dan tema gelap bergaya hangat belum diubah.
 - Perbaikan bug audit 1-3: selesai.
-- Phase 2-6: belum.
+- Phase 2 (tata letak): sebagian. Selesai: Deck B tidak terpotong di 1440x900, header ponsel satu baris, pil On Air satu baris, menu "Lainnya" (langkah 3 `HANDOFF-ALUR.md`), simpan YouTube gagal. Belum: langkah 4 (layar "Siapkan" vs "Tampil").
+- Phase 3-6: belum.
 
 ## Status GitHub
-- Branch `main`, push lewat `put_file` (satu file per commit). Commit kode terakhir: c6be1f6.
-- Status CI dan deploy: belum terverifikasi (batas API).
+- Branch `main`; `git push origin main` berfungsi (sesi 10 Des 2026, tanpa `put_file`).
+- Commit kode terakhir: lihat `git log` (fix YouTube, lalu feat menu Lainnya + tata letak). `dist/` dibangun ulang bersama kode.
+- Sebelum sesi ini: Actions hijau (Pages dan APK sukses di 2a3b5b9). Status Actions untuk commit sesi ini: cek tab Actions.
+- Halaman produksi tidak bisa dibuka dari sandbox (proxy memblokir github.io); verifikasi lewat Actions atau browser sendiri.
 
-## Uji (clone bersih, c6be1f6)
-- PASS: `tests/smoke.py` (sumber dan build), termasuk Spasi ditahan, Spasi saat modal, gagal simpan (disimulasikan dengan membatalkan transaksi).
-- PASS: tema cerah dicek visual di 1440x900 dan 390x844.
-- NOT TESTED: kuota penuh asli di perangkat, YouTube, Google Drive, ZIP, ekspor JSON, cetak PDF, APK.
+## Uji
+- PASS: `python3 tests/smoke.py` (sumber dan build): alur inti, pintasan, gagal simpan (impor dan YouTube), tata letak 1440x900 / 1440x700 / 390x844 dengan 0 dan 4 pengiring, menu Lainnya (buka, Esc + fokus, klik luar, pilih aksi, relokasi ponsel <-> desktop, tidak tertutup bar bawah).
+- PASS (visual): desktop dan ponsel, tema gelap dan cerah, menu terbuka.
+- NOT TESTED: kuota penuh asli di perangkat, YouTube sungguhan, Google Drive, ZIP, ekspor JSON, cetak PDF, APK di perangkat, Safari/iOS, layar 1366x768 secara visual (hanya dihitung lewat tes 1440x700).
 
 ## Batasan
-- Jangan ubah bentuk data tersimpan tanpa migrasi; jangan ubah urutan `js/`; tanpa CDN; jangan edit `dist/` manual.
-- `dist/` di repo masih lama (build di komputer lokal: `python3 build.py`). Pages dan APK membangun dari sumber.
+- Jangan ubah bentuk data tersimpan tanpa migrasi; jangan ubah urutan `js/`; tanpa CDN; jangan edit `dist/` manual (jalankan `python3 build.py`).
+- Tombol header dipindah antara `.top-actions` dan `#moreExtra` oleh `js/26-header-menu.js`; jangan menyalin/menggandakan elemen (ID harus unik).
 
 ## Known issues
-- Deck B terpotong oleh bar kontrol cepat di 1440x900.
-- Ponsel: header tergeser dan tulisan status On Air membungkus/terpotong.
-- Tombol tambah YouTube: bila simpan gagal, tombol tetap nonaktif dan tanpa pesan (`js/09-youtube.js`).
 - Tidak ada service worker (muat ulang tanpa internet belum terjamin).
+- Pintasan global (`js/15-keyboard.js`) melepas fokus tombol saat Enter/Spasi sehingga tombol lain di header tak bisa diaktifkan dengan Enter dari keyboard (menu Lainnya sudah menanganinya sendiri).
+- Dengan 4 pengiring di 1440x900, konsol tetap menggulung; bar kontrol cepat otomatis muncul membawa pad pengiring.
+- Label kecil "Fade Pengiring & Putar Utama (X)" membungkus dua baris di Deck B.
+- API key Google Drive disimpan polos di localStorage; `renderCueList()` render penuh tiap perubahan status (lihat INITIAL_AUDIT).
 
 ## Next Actions
-1. Cek tab Actions dan halaman produksi.
-2. Phase 2: perbaiki dua masalah tata letak di atas, gabungkan dengan langkah 3-4 `HANDOFF-ALUR.md`.
-3. Perbaiki simpan YouTube dan service worker.
+1. Cek tab Actions untuk commit terbaru (Pages + APK) dan buka halaman produksi.
+2. Langkah 4 `HANDOFF-ALUR.md`: pisahkan layar "Siapkan" dan "Tampil" (rancang dulu dengan skill brainstorming; mode Operate).
+3. Phase 1 lanjutan: tipografi, komponen, dan tema gelap Warm Minimalist.
+4. Service worker/manifest untuk offline; rapikan pintasan keyboard Enter/Spasi pada tombol.

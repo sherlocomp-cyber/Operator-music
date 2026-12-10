@@ -9,3 +9,11 @@
 - Halaman produksi dapat dibuka (v3.6). Status run GitHub Actions tidak terbaca (batas API tanpa login).
 - Perubahan: hanya dokumentasi di `docs/`. Kode aplikasi tidak diubah.
 - Cara push: `put_file` (satu file per commit, langsung ke `main`); `git push` tidak tersedia karena tanpa kredensial.
+
+## 2026-12-10 (sesi lanjut) — Phase 2: tata letak dan menu Lainnya
+- Basis: `main` di 2a3b5b9, Actions hijau. Baseline `tests/smoke.py` lulus.
+- Diagnosis (bukti ukur Playwright): 1440x900 isi konsol 778 px > area 638 px (header 115 px + bar kontrol cepat 65 px); 390x844 `.top-actions` 1244 px dalam 370 px dan pil On Air 41 px (membungkus).
+- fix: simpan YouTube gagal -> toast, tombol pulih (tes RED dulu, lalu hijau). Commit efbda9b.
+- feat: menu Lainnya (`js/26-header-menu.js`), bar kontrol cepat adaptif (`js/24-misc.js`), pemadatan jarak layar pendek, pil On Air nowrap, status header ponsel satu baris. Commit f4367ce.
+- Tes baru: `run_layout` di `tests/smoke.py`. Semua lulus untuk sumber dan build.
+- Cara push: `git push origin main` berfungsi (catatan Phase 0 tentang `put_file` sudah usang).
