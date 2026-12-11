@@ -432,6 +432,11 @@ def run_two_songs(browser, name, url):
     pg.evaluate("linkCue(agenda[0], %s, true, 3)" % json.dumps(ids['Lagu Tiga']))
     got3 = pg.evaluate("[agenda[0].cueId, agenda[0].cueId2, agenda[0].cueId3]")
     check('referensi hantu dibuang & slot dirapatkan', got3 == [ids['Lagu Dua'], ids['Lagu Satu'], ids['Lagu Tiga']] or got3[0] == ids['Lagu Dua'] and None not in got3[:len([x for x in got3 if x])], str(got3))
+    # klaster pintasan baris bawah
+    pg.evaluate("window.__k = []; toggleDuck = () => window.__k.push('duck'); toggleFadePauseResume = () => window.__k.push('fade'); seekRelative = (n) => window.__k.push('seek' + n); document.activeElement.blur(); document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'))")
+    for kk in ('c', 'v', 'z', 'm', 'f', 'd'):
+        pg.keyboard.press(kk)
+    check('pintasan baris bawah (C V Z M) + tombol lama (F D)', pg.evaluate('window.__k') == ['fade', 'duck', 'seek-5', 'seek5', 'fade', 'duck'], str(pg.evaluate('window.__k')))
     check('dua lagu: tanpa error JS', not errs, str(errs[:2]))
     ctx.close()
 

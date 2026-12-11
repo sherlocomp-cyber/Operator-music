@@ -11,10 +11,15 @@ document.addEventListener('keydown', (e) => {
   // modal terbuka: pintasan diam agar lagu tidak berubah di balik dialog ('?' tetap bisa menutup bantuan)
   if (document.querySelector('.modal-backdrop.open') && e.key !== '?') return;
   // tombol ditahan: hanya geser waktu (panah) yang boleh berulang
-  if (e.repeat && e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') { if (e.code === 'Space') e.preventDefault(); return; }
+  if (e.repeat && !['ArrowLeft', 'ArrowRight', 'KeyZ', 'KeyM'].includes(e.code)) { if (e.code === 'Space') e.preventDefault(); return; }
   if (tag === 'BUTTON' && (e.code === 'Space' || e.key === 'Enter')) ae.blur();
 
   if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
+  // Klaster baris bawah (satu tangan, di atas Spasi): Z mundur • X crossfade • C fade jeda/lanjut • V MC bicara • B fade pengiring • N berikutnya • M maju
+  else if (e.code === 'KeyZ') { e.preventDefault(); seekRelative(-5); }
+  else if (e.code === 'KeyM') { e.preventDefault(); seekRelative(5); }
+  else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); toggleFadePauseResume(); }
+  else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); toggleDuck(); }
   else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFadePauseResume(); }
   else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); toggleDuck(); }
   else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); fadeOutBacksound(); }

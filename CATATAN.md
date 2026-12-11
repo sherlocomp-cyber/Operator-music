@@ -23,7 +23,7 @@ Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berja
 | `js/12-modals.js` | Edit lagu, `closeModal`, klik backdrop |
 | `js/13-toolbar.js` | Kunci edit, filter, cari, reset status, hapus semua |
 | `js/14-gdrive.js` | Modal GDrive (scan/impor via API) |
-| `js/15-keyboard.js` | Pintasan keyboard |
+| `js/15-keyboard.js` | Pintasan keyboard. Klaster baris bawah: Z mundur, X crossfade, C fade jeda/lanjut, V MC bicara, B fade pengiring, N berikutnya, M maju; F/D/L/←/→ tetap |
 | `js/16-settings-json.js` | `buildSettings`, `importSettings` |
 | `js/17-agenda-timing.js` | `hm/hmss/fmtDur/tmin`, `logAg`, `agStats`, `startSeg/endSeg`, `autoSegStart`, `shiftFrom` |
 | `js/18-agenda-matching.js` | `matchScore`, `linkCue`, `autoMatch`, `syncOrderFromAgenda` |
