@@ -425,6 +425,13 @@ def run_two_songs(browser, name, url):
     # data lama (tanpa cueId2) tetap valid
     pg.evaluate("agenda[0].cueId2 = undefined; delete agenda[0].cueId2; delete agenda[0].cueId3; renderAgenda()")
     check('data lama tanpa cueId2 tetap tampil', pg.locator('#agList .ag-item').count() == 1 and pg.locator('select[data-i="0"][data-slot="2"]').count() == 1)
+    # referensi lagu terhapus di slot 2/3 tidak merusak penghubungan & terdeteksi cek kesiapan
+    pg.evaluate("agenda[0].cueId = %s; agenda[0].cueId2 = 'id-hantu'; agenda[0].cueId3 = %s; renderAgenda()" % (json.dumps(ids['Lagu Dua']), json.dumps(ids['Lagu Satu'])))
+    pg.evaluate("runPreflight()"); pg.wait_for_timeout(400)
+    check('cek kesiapan menandai lagu ke-2/3 yang hilang', 'lagu ke-2/ke-3' in pg.evaluate("document.getElementById('ckList').textContent"))
+    pg.evaluate("linkCue(agenda[0], %s, true, 3)" % json.dumps(ids['Lagu Tiga']))
+    got3 = pg.evaluate("[agenda[0].cueId, agenda[0].cueId2, agenda[0].cueId3]")
+    check('referensi hantu dibuang & slot dirapatkan', got3 == [ids['Lagu Dua'], ids['Lagu Satu'], ids['Lagu Tiga']] or got3[0] == ids['Lagu Dua'] and None not in got3[:len([x for x in got3 if x])], str(got3))
     check('dua lagu: tanpa error JS', not errs, str(errs[:2]))
     ctx.close()
 

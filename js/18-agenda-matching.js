@@ -11,7 +11,7 @@ function matchScore(it, c) {
 }
 // slot 1 = lagu utama segmen, slot 2 dan 3 = lagu tambahan (opsional). Slot selalu rapat: tidak ada slot kosong di antara lagu.
 function linkCue(it, cueId, doSave = true, slot = 1) {
-  const cur = [it.cueId || null, it.cueId2 || null, it.cueId3 || null];
+  const cur = [it.cueId, it.cueId2, it.cueId3].map(x => (x && cuesMap.has(x)) ? x : null); // buang referensi ke lagu yang sudah terhapus
   if (cueId && cur.some((x, k) => x === cueId && k !== slot - 1) && slot !== 1) { showToast(`Lagu ke-${slot} harus berbeda dari lagu lain di segmen ini.`, 'warn'); renderAgenda(); return; }
   const prev = cur[slot - 1];
   cur[slot - 1] = cueId || null;

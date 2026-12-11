@@ -100,6 +100,9 @@ async function runPreflight() {
   if (mainOrder.length) add(nostop ? 'warn' : 'ok', nostop ? `${nostop} lagu belum punya titik berhenti (abaikan jika diputar sampai habis)` : 'Semua lagu utama punya titik berhenti');
   if (agenda.length) {
     const bad = agenda.filter(a => a.needsMusic && (!a.cueId || !cuesMap.has(a.cueId)));
+    // lagu ke-2/ke-3 yang terhubung tapi sudah terhapus atau filenya belum ada
+    const badExtra = agenda.filter(a => [a.cueId2, a.cueId3].some(id => id && (!cuesMap.has(id) || (cuesMap.get(id).sourceType === 'local' && !cuesMap.get(id).objectUrl))));
+    if (badExtra.length) add('err', `${badExtra.length} segmen punya lagu ke-2/ke-3 yang hilang/filenya belum ada: ${badExtra.slice(0, 3).map(a => a.title).join(', ')}${badExtra.length > 3 ? '…' : ''}`);
     add(bad.length ? 'err' : 'ok', bad.length ? `${bad.length} segmen musik belum ada lagunya: ${bad.slice(0, 3).map(a => a.title).join(', ')}${bad.length > 3 ? '…' : ''}` : 'Semua segmen musik terhubung ke lagu');
   } else add('warn', 'Rundown acara belum diisi (opsional).');
   add(bgOrder.length ? 'ok' : 'warn', bgOrder.length ? `${bgOrder.length} lagu pengiring siap di Deck B` : 'Belum ada lagu pengiring di Deck B.');
