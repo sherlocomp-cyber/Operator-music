@@ -5,7 +5,7 @@ $('agList').addEventListener('change', (e) => {
 });
 $('agList').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-load]'); if (!b) return;
-  const a = agenda[+b.dataset.load], cid = a && (+b.dataset.slot === 2 ? a.cueId2 : a.cueId); if (!cid) return;
+  const a = agenda[+b.dataset.load], cid = a && a[agSlotKey(+b.dataset.slot || 1)]; if (!cid) return;
   if (!mainOrder.includes(cid)) { closeModal('agendaModal'); toggleBacksoundPad(cid); return; }
   const live = isCurrentYouTube() ? ytState === 1 : !media.paused;
   if (live && !confirm('Lagu utama sedang berputar. Ganti sekarang?')) return;
@@ -57,9 +57,10 @@ function renderAgenda() {
     if (f === 'nomusic' && !(a.needsMusic && !a.cueId)) return;
     if (f === 'todo' && a.done) return;
     const c = a.cueId ? cuesMap.get(a.cueId) : null, ready = c && (c.sourceType === 'youtube' || c.objectUrl), sp = getStopPoints(c);
-    const c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null, ready2 = c2 && (c2.sourceType === 'youtube' || c2.objectUrl);
+    const extra = [2, 3].map(n => { const x = a[agSlotKey(n)] ? cuesMap.get(a[agSlotKey(n)]) : null; return x ? { n, ready: x.sourceType === 'youtube' || x.objectUrl } : null; }).filter(Boolean);
+    const multi = extra.length > 0;
     const badges = (c ? (ready ? '<span class="badge badge-autonext">🎵 siap</span>' : '<span class="badge badge-miss">file belum ada</span>') + (sp.length ? `<span class="badge badge-done">⏹ ${formatTime(sp[sp.length - 1].time)}</span>` : '<span class="badge badge-warn">belum ada titik berhenti</span>')
-      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + (c2 ? `<span class="badge ${ready2 ? 'badge-autonext' : 'badge-miss'}">+ lagu ke-2${ready2 ? '' : ' (file belum ada)'}</span>` : '') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
+      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + extra.map(x => `<span class="badge ${x.ready ? 'badge-autonext' : 'badge-miss'}">+ lagu ke-${x.n}${x.ready ? '' : ' (file belum ada)'}</span>`).join('') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
     const label = i === cur ? (live ? 'SEKARANG' : 'BERIKUTNYA') : (live && i === nxt ? 'BERIKUTNYA' : '');
     const dur = a.actualStart && a.actualEnd ? Math.max(1, Math.round((a.actualEnd - a.actualStart) / 60000)) : null;
     const actual = a.actualStart ? `<div style="font-size:10.5px; color:var(--green-text); margin-top:3px;">▶ ${hm(a.actualStart)}${a.actualEnd ? ' → ' + hm(a.actualEnd) : ''}</div>` : '';
@@ -70,9 +71,9 @@ function renderAgenda() {
       <div><div class="ag-title">${escapeHtml(a.title)} <span class="badge badge-audio">${escapeHtml(a.type)}</span>${badges}${label ? `<span class="badge badge-next">${label}</span>` : ''}</div>
         <div class="ag-sub">${[a.performer, a.pic && 'PJ: ' + a.pic, a.durationMin && 'rencana ' + a.durationMin + ' mnt', dur && `aktual ${dur} mnt${a.durationMin ? ' (' + (dur - a.durationMin >= 0 ? '+' : '') + (dur - a.durationMin) + ')' : ''}`].filter(Boolean).map(escapeHtml).join(' • ')}</div>
         ${a.musicNote ? `<div class="ag-music">🎵 ${escapeHtml(a.musicNote)}</div>` : ''}${a.notes ? `<div class="ag-sub">📌 ${escapeHtml(a.notes)}</div>` : ''}</div>
-      <div class="ag-side">${selHtml(i, 1, a.cueId, '— hubungkan lagu —', false)}${selHtml(i, 2, a.cueId2, '— lagu ke-2 (opsional) —', !a.cueId)}
+      <div class="ag-side">${selHtml(i, 1, a.cueId, '— hubungkan lagu —', false)}${selHtml(i, 2, a.cueId2, '— lagu ke-2 (opsional) —', !a.cueId)}${selHtml(i, 3, a.cueId3, '— lagu ke-3 (opsional) —', !a.cueId2)}
         <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-          <button class="btn btn-primary" data-load="${i}" data-slot="1" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu${c2 ? ' 1' : ''}</button>${c2 ? `<button class="btn btn-primary" data-load="${i}" data-slot="2" ${ready2 ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu 2</button>` : ''}${seg}</div>
+          <button class="btn btn-primary" data-load="${i}" data-slot="1" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu${multi ? ' 1' : ''}</button>${extra.map(x => `<button class="btn btn-primary" data-load="${i}" data-slot="${x.n}" ${x.ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu ${x.n}</button>`).join('')}${seg}</div>
         <div style="display:flex; gap:4px;">
           <button class="btn-icon" data-act="up" data-n="${i}" title="Naik">▲</button><button class="btn-icon" data-act="down" data-n="${i}" title="Turun">▼</button>
           <button class="btn-icon" data-act="edit" data-n="${i}" title="Edit segmen">✏️</button><button class="btn-icon" data-act="shift" data-n="${i}" title="Geser jam dari segmen ini">⏩</button><button class="btn-icon" data-act="del" data-n="${i}" title="Hapus segmen">🗑</button>

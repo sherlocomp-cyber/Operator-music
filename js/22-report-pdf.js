@@ -39,8 +39,8 @@ function buildReportHtml() {
 
   // --- tabel segmen ---
   const segRows = agenda.map((a, i) => {
-    const c = a.cueId ? cuesMap.get(a.cueId) : null, c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null;
-    const song2 = c2 ? `<div class="sm" dir="auto">➕ Lagu ke-2: <b>${e(c2.title)}</b> • ${c2.duration ? formatTime(c2.duration) : '-'}${hasFile(c2) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` : '';
+    const c = a.cueId ? cuesMap.get(a.cueId) : null;
+    const song2 = [2, 3].map(n => { const x = a[agSlotKey(n)] ? cuesMap.get(a[agSlotKey(n)]) : null; return x ? `<div class="sm" dir="auto">➕ Lagu ke-${n}: <b>${e(x.title)}</b> • ${x.duration ? formatTime(x.duration) : '-'}${hasFile(x) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` : ''; }).join('');
     const planMs = (+a.durationMin || 0) * 60000;
     const act = a.actualStart ? (a.actualEnd || now) - a.actualStart : null;
     const status = a.actualStart ? (a.actualEnd ? 'Selesai' : 'Berjalan') : (a.done ? 'Ditandai selesai' : 'Belum');

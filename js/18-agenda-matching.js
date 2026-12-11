@@ -9,20 +9,19 @@ function matchScore(it, c) {
   if (n && +n[1] === +it.no) s += 0.4;
   return s;
 }
-// slot 1 = lagu utama segmen, slot 2 = lagu kedua (opsional)
+// slot 1 = lagu utama segmen, slot 2 dan 3 = lagu tambahan (opsional). Slot selalu rapat: tidak ada slot kosong di antara lagu.
 function linkCue(it, cueId, doSave = true, slot = 1) {
-  if (slot === 2) {
-    if (cueId && cueId === it.cueId) { showToast('Lagu ke-2 harus berbeda dari lagu ke-1.', 'warn'); renderAgenda(); return; }
-    it.cueId2 = cueId || null;
-  } else {
-    if (cueId && cueId === it.cueId2) it.cueId2 = null;           // dipindah dari slot 2 ke slot 1
-    it.cueId = cueId || null;
-    if (!cueId && it.cueId2) { it.cueId = it.cueId2; it.cueId2 = null; } // lagu 1 dilepas: lagu 2 naik jadi lagu 1
-  }
+  const cur = [it.cueId || null, it.cueId2 || null, it.cueId3 || null];
+  if (cueId && cur.some((x, k) => x === cueId && k !== slot - 1) && slot !== 1) { showToast(`Lagu ke-${slot} harus berbeda dari lagu lain di segmen ini.`, 'warn'); renderAgenda(); return; }
+  const prev = cur[slot - 1];
+  cur[slot - 1] = cueId || null;
+  if (cueId) for (let k = 0; k < AG_SLOTS; k++) if (k !== slot - 1 && cur[k] === cueId) cur[k] = null; // dipindah dari slot lain
+  const ids = cur.filter(Boolean);                                   // rapatkan: lagu yang dilepas membuat lagu berikutnya naik
+  for (let k = 0; k < AG_SLOTS; k++) it[agSlotKey(k + 1)] = ids[k] || null;
   if (cueId) it.needsMusic = true;
   const c = cueId && cuesMap.get(cueId);
   if (c && !c.teacherNote) { c.teacherNote = [it.performer, it.pic, it.musicNote].filter(Boolean).join(' • '); saveCueMetadata(c); }
-  if (doSave) { logAg(c ? `Lagu${slot === 2 ? ' ke-2' : ''} "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu${slot === 2 ? ' ke-2' : ''} dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
+  if (doSave) { const pc = prev && cuesMap.get(prev); logAg(c ? `Lagu${slot > 1 ? ' ke-' + slot : ''} "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu${slot > 1 ? ' ke-' + slot : ''}${pc ? ' "' + pc.title + '"' : ''} dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
 }
 function autoMatch(silent) {
   const used = new Set(agenda.flatMap(agCueIds)); let n = 0;

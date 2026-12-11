@@ -64,5 +64,7 @@ function isVideoFile(mime, name) {
 
 const $ = (id) => document.getElementById(id);
 
-// Segmen agenda boleh punya dua lagu: cueId (lagu 1) dan cueId2 (lagu 2, opsional; data lama tanpa cueId2 tetap valid)
-const agCueIds = (a) => [a.cueId, a.cueId2].filter(Boolean);
+// Segmen agenda boleh punya sampai tiga lagu: cueId (lagu 1), cueId2, cueId3 (opsional; data lama tanpa field itu tetap valid)
+const AG_SLOTS = 3;
+const agCueIds = (a) => [a.cueId, a.cueId2, a.cueId3].filter(Boolean);
+const agSlotKey = (slot) => slot === 1 ? 'cueId' : 'cueId' + slot;

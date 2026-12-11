@@ -2147,8 +2147,10 @@ function isVideoFile(mime, name) {
 
 const $ = (id) => document.getElementById(id);
 
-// Segmen agenda boleh punya dua lagu: cueId (lagu 1) dan cueId2 (lagu 2, opsional; data lama tanpa cueId2 tetap valid)
-const agCueIds = (a) => [a.cueId, a.cueId2].filter(Boolean);
+// Segmen agenda boleh punya sampai tiga lagu: cueId (lagu 1), cueId2, cueId3 (opsional; data lama tanpa field itu tetap valid)
+const AG_SLOTS = 3;
+const agCueIds = (a) => [a.cueId, a.cueId2, a.cueId3].filter(Boolean);
+const agSlotKey = (slot) => slot === 1 ? 'cueId' : 'cueId' + slot;
 
 /* --- js/04-audio-engine.js --- */
 /* ===== 04-audio-engine.js: Web Audio (gain, visualizer) dan volume efektif Deck A/B ===== */
@@ -3315,7 +3317,7 @@ function stopBadge(c) {
 }
 function agendaPill(id) {
   const it = agenda.find(a => agCueIds(a).includes(id));
-  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}${it.cueId2 === id ? ' (lagu 2)' : ''}</span>` : '';
+  return it ? `<span class="cue-note-pill" style="color:var(--cyan-text);background:var(--cyan-bg)">🕒 ${escapeHtml(it.time || '#' + it.no)} ${escapeHtml(it.title)}${it.cueId2 === id ? ' (lagu 2)' : it.cueId3 === id ? ' (lagu 3)' : ''}</span>` : '';
 }
 
 // --- auto-stop di titik berhenti ---
@@ -3648,7 +3650,7 @@ async function importSettings(d) {
   const mp = (ids) => (ids || []).map(i => idMap[i]).filter(Boolean);
   mainOrder = mp(d.mainOrder); bgOrder = mp(d.bgOrder);
   cuesMap.forEach((c, id) => { if (c.inMain && !mainOrder.includes(id)) mainOrder.push(id); if (c.inBacksound && !bgOrder.includes(id)) bgOrder.push(id); });
-  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null, cueId2: a.cueId2 ? (idMap[a.cueId2] || null) : null }));
+  agenda = (d.agenda || []).map(a => ({ ...a, cueId: a.cueId ? (idMap[a.cueId] || null) : null, cueId2: a.cueId2 ? (idMap[a.cueId2] || null) : null, cueId3: a.cueId3 ? (idMap[a.cueId3] || null) : null }));
   agendaMeta = d.agendaMeta || {}; agendaLog = d.agendaLog || [];
   if (d.event?.title) { $('eventTitleInput').value = d.event.title; localStorage.setItem('stagecue_event_title', d.event.title); }
   if (d.volumes) {
@@ -3742,20 +3744,19 @@ function matchScore(it, c) {
   if (n && +n[1] === +it.no) s += 0.4;
   return s;
 }
-// slot 1 = lagu utama segmen, slot 2 = lagu kedua (opsional)
+// slot 1 = lagu utama segmen, slot 2 dan 3 = lagu tambahan (opsional). Slot selalu rapat: tidak ada slot kosong di antara lagu.
 function linkCue(it, cueId, doSave = true, slot = 1) {
-  if (slot === 2) {
-    if (cueId && cueId === it.cueId) { showToast('Lagu ke-2 harus berbeda dari lagu ke-1.', 'warn'); renderAgenda(); return; }
-    it.cueId2 = cueId || null;
-  } else {
-    if (cueId && cueId === it.cueId2) it.cueId2 = null;           // dipindah dari slot 2 ke slot 1
-    it.cueId = cueId || null;
-    if (!cueId && it.cueId2) { it.cueId = it.cueId2; it.cueId2 = null; } // lagu 1 dilepas: lagu 2 naik jadi lagu 1
-  }
+  const cur = [it.cueId || null, it.cueId2 || null, it.cueId3 || null];
+  if (cueId && cur.some((x, k) => x === cueId && k !== slot - 1) && slot !== 1) { showToast(`Lagu ke-${slot} harus berbeda dari lagu lain di segmen ini.`, 'warn'); renderAgenda(); return; }
+  const prev = cur[slot - 1];
+  cur[slot - 1] = cueId || null;
+  if (cueId) for (let k = 0; k < AG_SLOTS; k++) if (k !== slot - 1 && cur[k] === cueId) cur[k] = null; // dipindah dari slot lain
+  const ids = cur.filter(Boolean);                                   // rapatkan: lagu yang dilepas membuat lagu berikutnya naik
+  for (let k = 0; k < AG_SLOTS; k++) it[agSlotKey(k + 1)] = ids[k] || null;
   if (cueId) it.needsMusic = true;
   const c = cueId && cuesMap.get(cueId);
   if (c && !c.teacherNote) { c.teacherNote = [it.performer, it.pic, it.musicNote].filter(Boolean).join(' • '); saveCueMetadata(c); }
-  if (doSave) { logAg(c ? `Lagu${slot === 2 ? ' ke-2' : ''} "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu${slot === 2 ? ' ke-2' : ''} dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
+  if (doSave) { const pc = prev && cuesMap.get(prev); logAg(c ? `Lagu${slot > 1 ? ' ke-' + slot : ''} "${c.title}" dihubungkan ke segmen "${it.title}"` : `Lagu${slot > 1 ? ' ke-' + slot : ''}${pc ? ' "' + pc.title + '"' : ''} dilepas dari segmen "${it.title}"`); syncOrderFromAgenda(); renderAgenda(); renderCueList(); }
 }
 function autoMatch(silent) {
   const used = new Set(agenda.flatMap(agCueIds)); let n = 0;
@@ -3797,7 +3798,7 @@ $('agList').addEventListener('change', (e) => {
 });
 $('agList').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-load]'); if (!b) return;
-  const a = agenda[+b.dataset.load], cid = a && (+b.dataset.slot === 2 ? a.cueId2 : a.cueId); if (!cid) return;
+  const a = agenda[+b.dataset.load], cid = a && a[agSlotKey(+b.dataset.slot || 1)]; if (!cid) return;
   if (!mainOrder.includes(cid)) { closeModal('agendaModal'); toggleBacksoundPad(cid); return; }
   const live = isCurrentYouTube() ? ytState === 1 : !media.paused;
   if (live && !confirm('Lagu utama sedang berputar. Ganti sekarang?')) return;
@@ -3849,9 +3850,10 @@ function renderAgenda() {
     if (f === 'nomusic' && !(a.needsMusic && !a.cueId)) return;
     if (f === 'todo' && a.done) return;
     const c = a.cueId ? cuesMap.get(a.cueId) : null, ready = c && (c.sourceType === 'youtube' || c.objectUrl), sp = getStopPoints(c);
-    const c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null, ready2 = c2 && (c2.sourceType === 'youtube' || c2.objectUrl);
+    const extra = [2, 3].map(n => { const x = a[agSlotKey(n)] ? cuesMap.get(a[agSlotKey(n)]) : null; return x ? { n, ready: x.sourceType === 'youtube' || x.objectUrl } : null; }).filter(Boolean);
+    const multi = extra.length > 0;
     const badges = (c ? (ready ? '<span class="badge badge-autonext">🎵 siap</span>' : '<span class="badge badge-miss">file belum ada</span>') + (sp.length ? `<span class="badge badge-done">⏹ ${formatTime(sp[sp.length - 1].time)}</span>` : '<span class="badge badge-warn">belum ada titik berhenti</span>')
-      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + (c2 ? `<span class="badge ${ready2 ? 'badge-autonext' : 'badge-miss'}">+ lagu ke-2${ready2 ? '' : ' (file belum ada)'}</span>` : '') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
+      : a.needsMusic ? '<span class="badge badge-miss">perlu lagu</span>' : '<span class="badge badge-done">tanpa musik</span>') + extra.map(x => `<span class="badge ${x.ready ? 'badge-autonext' : 'badge-miss'}">+ lagu ke-${x.n}${x.ready ? '' : ' (file belum ada)'}</span>`).join('') + (a.needsBacksound ? '<span class="badge badge-audio">🎹 pengiring</span>' : '');
     const label = i === cur ? (live ? 'SEKARANG' : 'BERIKUTNYA') : (live && i === nxt ? 'BERIKUTNYA' : '');
     const dur = a.actualStart && a.actualEnd ? Math.max(1, Math.round((a.actualEnd - a.actualStart) / 60000)) : null;
     const actual = a.actualStart ? `<div style="font-size:10.5px; color:var(--green-text); margin-top:3px;">▶ ${hm(a.actualStart)}${a.actualEnd ? ' → ' + hm(a.actualEnd) : ''}</div>` : '';
@@ -3862,9 +3864,9 @@ function renderAgenda() {
       <div><div class="ag-title">${escapeHtml(a.title)} <span class="badge badge-audio">${escapeHtml(a.type)}</span>${badges}${label ? `<span class="badge badge-next">${label}</span>` : ''}</div>
         <div class="ag-sub">${[a.performer, a.pic && 'PJ: ' + a.pic, a.durationMin && 'rencana ' + a.durationMin + ' mnt', dur && `aktual ${dur} mnt${a.durationMin ? ' (' + (dur - a.durationMin >= 0 ? '+' : '') + (dur - a.durationMin) + ')' : ''}`].filter(Boolean).map(escapeHtml).join(' • ')}</div>
         ${a.musicNote ? `<div class="ag-music">🎵 ${escapeHtml(a.musicNote)}</div>` : ''}${a.notes ? `<div class="ag-sub">📌 ${escapeHtml(a.notes)}</div>` : ''}</div>
-      <div class="ag-side">${selHtml(i, 1, a.cueId, '— hubungkan lagu —', false)}${selHtml(i, 2, a.cueId2, '— lagu ke-2 (opsional) —', !a.cueId)}
+      <div class="ag-side">${selHtml(i, 1, a.cueId, '— hubungkan lagu —', false)}${selHtml(i, 2, a.cueId2, '— lagu ke-2 (opsional) —', !a.cueId)}${selHtml(i, 3, a.cueId3, '— lagu ke-3 (opsional) —', !a.cueId2)}
         <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-          <button class="btn btn-primary" data-load="${i}" data-slot="1" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu${c2 ? ' 1' : ''}</button>${c2 ? `<button class="btn btn-primary" data-load="${i}" data-slot="2" ${ready2 ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu 2</button>` : ''}${seg}</div>
+          <button class="btn btn-primary" data-load="${i}" data-slot="1" ${ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu${multi ? ' 1' : ''}</button>${extra.map(x => `<button class="btn btn-primary" data-load="${i}" data-slot="${x.n}" ${x.ready ? '' : 'disabled'} style="padding:6px 10px;">▶ Muat Lagu ${x.n}</button>`).join('')}${seg}</div>
         <div style="display:flex; gap:4px;">
           <button class="btn-icon" data-act="up" data-n="${i}" title="Naik">▲</button><button class="btn-icon" data-act="down" data-n="${i}" title="Turun">▼</button>
           <button class="btn-icon" data-act="edit" data-n="${i}" title="Edit segmen">✏️</button><button class="btn-icon" data-act="shift" data-n="${i}" title="Geser jam dari segmen ini">⏩</button><button class="btn-icon" data-act="del" data-n="${i}" title="Hapus segmen">🗑</button>
@@ -4018,8 +4020,8 @@ function buildReportHtml() {
 
   // --- tabel segmen ---
   const segRows = agenda.map((a, i) => {
-    const c = a.cueId ? cuesMap.get(a.cueId) : null, c2 = a.cueId2 ? cuesMap.get(a.cueId2) : null;
-    const song2 = c2 ? `<div class="sm" dir="auto">➕ Lagu ke-2: <b>${e(c2.title)}</b> • ${c2.duration ? formatTime(c2.duration) : '-'}${hasFile(c2) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` : '';
+    const c = a.cueId ? cuesMap.get(a.cueId) : null;
+    const song2 = [2, 3].map(n => { const x = a[agSlotKey(n)] ? cuesMap.get(a[agSlotKey(n)]) : null; return x ? `<div class="sm" dir="auto">➕ Lagu ke-${n}: <b>${e(x.title)}</b> • ${x.duration ? formatTime(x.duration) : '-'}${hasFile(x) ? '' : ' • <span class="bad">file belum ada</span>'}</div>` : ''; }).join('');
     const planMs = (+a.durationMin || 0) * 60000;
     const act = a.actualStart ? (a.actualEnd || now) - a.actualStart : null;
     const status = a.actualStart ? (a.actualEnd ? 'Selesai' : 'Berjalan') : (a.done ? 'Ditandai selesai' : 'Belum');

@@ -38,7 +38,7 @@ Satu-satunya kode yang dihapus: 78 baris fungsi duplikat yang tidak pernah berja
 | `js/27-mode-show.js` | sakelar Mode Siapkan/Tampil (`#btnMode`): Tampil = `isLocked` true + kelas `body.mode-show`; kunci sebelumnya dipulihkan saat kembali; disimpan di `localStorage` `stagecue_mode`. Gaya di `css/96-mode-show.css` |
 | `manifest.webmanifest`, `icons/` | manifest PWA dan ikon (dibuat dari logo SC); ditautkan di `<head>` `index.html`, disalin ke `_site/` oleh `pages.yml` |
 | `sw.js` (akar repo) | service worker network-first; didaftarkan di akhir `js/99-main.js` hanya untuk http/https tanpa Capacitor; disalin ke `_site/` oleh `pages.yml` |
-| (agenda: dua lagu) | segmen agenda punya `cueId` (lagu 1) + `cueId2` (lagu 2, opsional, field aditif tanpa migrasi). Helper `agCueIds(a)` di `03-utils.js`; dipakai 11, 16, 17, 18, 19, 22. `linkCue(it, id, save, slot)`; pilihan lagu ke-2 di modal Rundown Acara |
+| (agenda: sampai tiga lagu) | segmen agenda punya `cueId` (lagu 1) + `cueId2`, `cueId3` (opsional, field aditif tanpa migrasi). Helper `agCueIds(a)`, `agSlotKey(slot)`, `AG_SLOTS` di `03-utils.js`; dipakai 11, 16, 17, 18, 19, 22. `linkCue(it, id, save, slot)` merapatkan slot (lagu yang dilepas membuat lagu berikutnya naik) dan menolak lagu dobel; pilihan lagu ke-2/ke-3 di modal Rundown Acara, tombol Muat Lagu 1/2/3 |
 | `js/99-main.js` | `initApp`, pemulihan lagu terakhir |
 
 CSS: `00-base` → `10-header` → `20-buttons` → `30-layout` → `40-rundown` → `50-deck-a` → `60-deck-b` → `70-toast` → `80-modals` → `95-agenda` (`90-overrides` sudah dilebur ke file asalnya, redesign langkah 11).
